@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/ai-research-lab/claims.schema.json",
+  "title": "AI Research Lab Claim Ledger",
+  "type": "object",
+  "required": ["schema_version", "updated_at", "protected_surfaces", "claims"],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "updated_at": {"type": "string", "format": "date"},
+    "protected_surfaces": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"type": "string", "minLength": 1},
+      "uniqueItems": true
+    },
+    "claims": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/$defs/claim"}
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "location": {
+      "type": "object",
+      "required": ["path", "marker"],
+      "properties": {
+        "path": {"type": "string", "minLength": 1},
+        "marker": {"type": "string", "minLength": 1}
+      },
+      "additionalProperties": false
+    },
+    "claim": {
+      "type": "object",
+      "required": [
+        "claim_id", "claim_type", "statement", "locations", "as_of",
+        "scope", "source_class", "sources", "status", "verified_at"
+      ],
+      "properties": {
+        "claim_id": {"type": "string", "pattern": "^CLM-[A-Z]+-[0-9]{3}$"},
+        "claim_type": {"enum": ["fact", "inference", "forecast"]},
+        "statement": {"type": "string", "minLength": 1},
+        "locations": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"$ref": "#/$defs/location"}
+        },
+        "as_of": {"type": "string", "format": "date"},
+        "scope": {"type": "string", "minLength": 1},
+        "source_class": {"enum": ["S", "A", "B", "Q"]},
+        "sources": {
+          "type": "array",
+          "items": {"type": "string", "minLength": 1},
+          "uniqueItems": true
+        },
+        "status": {"enum": ["verified", "partial", "disputed", "quarantined"]},
+        "verified_at": {"type": "string", "format": "date"},
+        "review_due": {"type": "string", "format": "date"},
+        "quarantine_patterns": {
+          "type": "array",
+          "items": {"type": "string", "minLength": 1},
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

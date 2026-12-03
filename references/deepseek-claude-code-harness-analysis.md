@@ -15,12 +15,12 @@ lang: zh-CN
 ## 目录
 
 1. [核心结论](#1-核心结论)
-2. [Harness 差异：Codex CLI vs Claude Code](#2-harness-差异 codex-cli-vs-claude-code)
+2. [Harness 差异：Codex CLI vs Claude Code](#2-harness-差异codex-cli-vs-claude-code)
 3. [DeepSeek V4 Pro 适配问题诊断](#3-deepseek-v4-pro-适配问题诊断)
 4. [问题关联矩阵](#4-问题关联矩阵)
 5. [优化方案](#5-优化方案)
 6. [快速检查清单](#6-快速检查清单)
-7. [元分析：Harness 如何塑造 Agent 的研究行为](#7-元分析 harness-如何塑造-agent-的研究行为)
+7. [元分析：Harness 如何塑造 Agent 的研究行为](#7-元分析harness-如何塑造-agent-的研究行为)
 8. [参考来源](#8-参考来源)
 
 ---

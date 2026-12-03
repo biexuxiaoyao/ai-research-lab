@@ -34,7 +34,7 @@ flowchart TB
     style CLI fill:#e8f0fe
     style IDE fill:#e8f5e9
     style Cloud fill:#fff3e0
-```mermaid
+```
 
 ### CLI 原生型：while-loop + 确定性基础设施
 
@@ -53,7 +53,7 @@ queryLoop() {
     }
   }
 }
-```javascript
+```
 
 VILA-Lab 对约 51.2 万行 TypeScript 源码的逆向分析揭示了一个关键发现：**仅 1.6% 的代码是 AI 决策逻辑，其余 98.4% 是确定性基础设施**——权限门控、上下文管理、工具路由、崩溃恢复和 Compaction 逻辑。这意味着 Harness 的可靠性不取决于模型，而取决于这 98.4% 的工程质量。
 
@@ -122,13 +122,13 @@ flowchart LR
     style L3 fill:#fce4ec
     style L4 fill:#e8f5e9
     style L5 fill:#f3e5f5
-```mermaid
+```
 
 ### ① 工具层 — Agent 的"手"
 
 Claude Code 内置 6 种工具类型（Read/Edit/Bash/Glob/Grep/WebSearch），每种工具有独立的输入 Schema 和输出格式。Cursor 通过 Composer Agent 模式提供多文件编辑能力——一个 Agent 调用可同时修改多个文件。Devin 拥有完整 Shell + 编辑器 + 浏览器工具链，使其能执行"打开浏览器查看前端渲染效果 → 修改代码 → 刷新验证"的完整闭环。
 
-**MCP（Model Context Protocol）** 将工具层从"内置"扩展为"开放生态"——9700 万 SDK 下载、21K+ 服务器（详见 [14.2 工具注册与 MCP 协议](142-工具注册与 MCP 协议.md)）。
+**MCP（Model Context Protocol）** 将工具层从"内置"扩展为"开放生态"——9700 万 SDK 下载、21K+ 服务器（详见 [14.2 工具注册与 MCP 协议](142-工具注册与MCP协议.md)）。
 
 ### ② 权限层 — Agent 的"门禁"
 
@@ -160,11 +160,11 @@ Codex CLI 在 macOS 上使用 Apple Seatbelt（`sandbox-exec`）实现进程级�
 
 ### ④ 编排层
 
-多 Agent 的并行调度、工作流定义和 Agent 间通信。详见 [14.6 多 Agent 编排引擎](146-多 Agent 编排引擎.md)。
+多 Agent 的并行调度、工作流定义和 Agent 间通信。详见 [14.6 多 Agent 编排引擎](146-多Agent编排引擎.md)。
 
 ### ⑤ 观测层
 
-Agent 行为的 Trace/Log/Metrics 三支柱、Token 成本归因和幻觉工具调用检测。详见 [14.7 Harness 可观测性](147-Harness 可观测性.md)。
+Agent 行为的 Trace/Log/Metrics 三支柱、Token 成本归因和幻觉工具调用检测。详见 [14.7 Harness 可观测性](147-Harness可观测性.md)。
 
 ---
 
@@ -188,6 +188,6 @@ Agent 行为的 Trace/Log/Metrics 三支柱、Token 成本归因和幻觉工具�
 
 ## 📎 被以下章节引用
 
-- [14.6 多 Agent 编排引擎](146-多 Agent 编排引擎.md)
-- [14.7 Harness 可观测性](147-Harness 可观测性.md)
+- [14.6 多 Agent 编排引擎](146-多Agent编排引擎.md)
+- [14.7 Harness 可观测性](147-Harness可观测性.md)
 - [141-Harness 架构模型](README.md)

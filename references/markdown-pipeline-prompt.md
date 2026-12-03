@@ -34,13 +34,13 @@ ai-research-lab/
 │   ├── 01-需求工程/README.md
 │   ├── 02-原型设计/README.md
 │   ├── 03-前端开发/README.md
-│   ├── 04-后端与 API/README.md
+│   ├── 04-后端与API/README.md
 │   ├── 05-数据库与数据层/README.md
-│   ├── 06-测试与 QA/README.md
-│   ├── 07-CICD 与 DevOps/README.md
+│   ├── 06-测试与QA/README.md
+│   ├── 07-CICD与DevOps/README.md
 │   ├── 08-生产运维/README.md
 │   ├── 09-角色重塑与治理/README.md
-│   └── 10-Markdown 工程化/README.md
+│   └── 10-Markdown工程化/README.md
 ├── references/
 │   ├── markdown-engineering-tools.md  # 工具生态全景（10 维度调研）
 │   └── markdown-pipeline-prompt.md    # 本文件

@@ -2,6 +2,7 @@
 """Heading structure auditor — checks heading hierarchy across all .md files."""
 
 import re
+import sys
 from pathlib import Path
 from collections import defaultdict
 
@@ -108,11 +109,13 @@ def check_heading_consistency(all_files_headings):
 def main():
     all_files = sorted(ROOT.rglob('*.md'))
     # Filter out generated files
-    skip_dirs = ['site/src', 'site/book', 'node_modules', '.git']
+    skip_dirs = ['site/src', 'site/book', 'reports/split', 'node_modules', '.git']
     files_to_check = []
     for f in all_files:
         fstr = str(f)
         if any(d in fstr for d in skip_dirs):
+            continue
+        if f.name == '研究报告-pdf-ready.md':
             continue
         files_to_check.append(f)
 
@@ -223,6 +226,8 @@ def main():
         print(f"\n  ⚠️  不一致：部分 README 使用 H1，部分使用 H2")
         print(f"     建议统一为一种风格")
 
+    return 1 if errors else 0
+
 
 if __name__ == '__main__':
-    main()
+    sys.exit(main())

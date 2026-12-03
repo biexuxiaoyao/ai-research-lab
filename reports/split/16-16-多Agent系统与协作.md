@@ -1,3 +1,9 @@
+---
+title: "第十六章：多 Agent 系统与协作模式"
+date: "2026-06-18"
+lang: zh-CN
+---
+
 ## 第十六章：多 Agent 系统与协作模式
 
 > **📌 TL;DR — 本章核心发现** · ⏱ 25 分钟（全章深读）
@@ -6,6 +12,7 @@
 > 2. **Agent 间通信协议是瓶颈** — 结构化输出（JSON Schema）比自然语言通信更可靠，但灵活性更低；共享内存/黑板模式在复杂协作中更高效
 > 3. **冲突检测是多 Agent 系统的核心挑战** — 多个 Agent 同时修改同一代码库时，传统 Git 合并策略无法处理语义冲突，需要 Agent 感知的冲突检测
 > 4. **Dapr Agents v1.0 是重要的标准化信号** — CNCF 孵化项目提供持久化工作流、状态管理和 Agent 间通信的标准基础设施
+> 5. **多 Agent 不是单 Agent 的默认升级** — 只有当可并行工作量和专业分工收益超过通信、冲突、状态同步与验证成本时，增加 Agent 才能提高经验证的有效吞吐量
 
 ### 第 1 层：现状与工具
 
@@ -13,11 +20,11 @@
 
 ## 目录
 
-- [16.1 多 Agent 架构拓扑](./161-多 Agent 架构拓扑.md)
-- [16.2 多 Agent 通信与协调](./162-多 Agent 通信与协调.md)
+- [16.1 多 Agent 架构拓扑](./161-多Agent架构拓扑.md)
+- [16.2 多 Agent 通信与协调](./162-多Agent通信与协调.md)
 - [16.3 角色分工与责任边界](./163-角色分工与责任边界.md)
 - [16.4 冲突检测与解决](./164-冲突检测与解决.md)
-- [16.5 多 Agent 系统的测试与验证](./165-多 Agent 系统的测试与验证.md)
+- [16.5 多 Agent 系统的测试与验证](./165-多Agent系统的测试与验证.md)
 
 > 综合来源：Nutakki Multi-Agent Survey (2026.2); MetaGPT ICLR 2024; Stanford Generative Agents; LangGraph Swarm; CodeCRDT Experiments; SEMAP APSEC 2025; MAT Framework arXiv:2603.18096; Vellaveto Engine; Dapr Agents v1.0 GA (2026.3); Gravitee 2026 Survey (900+ Orgs); ProgramBench (Stanford/Meta/Harvard 2026)
 
@@ -37,20 +44,26 @@
 
 ## 交叉引用
 
-- **04 后端与 API** — [架构漂移](../../topics/04-后端与 API/README.md)是多 Agent 场景的典型风险：各 Agent 局部最优 → 全局架构劣化。多 Agent 的"架构师 Agent"角色正是为解决此问题
-- **07 CI/CD 与 DevOps** — [Git 原语危机](../../topics/07-CICD 与 DevOps/README.md)在多 Agent 并行编辑场景下被指数放大，传统 merge 策略无法处理语义冲突
-- **14 Agent-Harness** — [多 Agent 编排引擎](../../topics/14-Agent-Harness 与运行时/146-多 Agent 编排引擎.md)是本节的 Harness 层对应实现
+- **04 后端与 API** — [架构漂移](../../topics/04-后端与API/README.md)是多 Agent 场景的典型风险：各 Agent 局部最优 → 全局架构劣化。多 Agent 的"架构师 Agent"角色正是为解决此问题
+- **07 CI/CD 与 DevOps** — [Git 原语危机](../../topics/07-CICD与DevOps/README.md)在多 Agent 并行编辑场景下被指数放大，传统 merge 策略无法处理语义冲突
+- **14 Agent-Harness** — [多 Agent 编排引擎](../../topics/14-Agent-Harness与运行时/146-多Agent编排引擎.md)是本节的 Harness 层对应实现
 - **09 角色重塑** — 多 Agent 系统的"角色分工"（16.3）与人类[角色转型路线图](../../topics/09-角色重塑与治理/README.md)形成对照
 
 ---
 
 ## 📎 被以下章节引用
 
-- [16.1 多 Agent 架构拓扑](161-多 Agent 架构拓扑.md)
-- [16.2 多 Agent 通信与协调](162-多 Agent 通信与协调.md)
+- [16.1 多 Agent 架构拓扑](161-多Agent架构拓扑.md)
+- [16.2 多 Agent 通信与协调](162-多Agent通信与协调.md)
 - [16.3 角色分工与责任边界](163-角色分工与责任边界.md)
 - [16.4 冲突检测与解决](164-冲突检测与解决.md)
-- [16.5 多 Agent 系统的测试与验证](165-多 Agent 系统的测试与验证.md)
+- [16.5 多 Agent 系统的测试与验证](165-多Agent系统的测试与验证.md)
+
+---
+title: "16.1 多 Agent 架构拓扑"
+date: "2026-06-18"
+lang: zh-CN
+---
 
 ## 16.1 多 Agent 架构拓扑
 
@@ -61,6 +74,54 @@
 ## 16.1.1 四种拓扑的详细对比
 
 现代多 Agent 架构可沿**集中化-去中心化**光谱排列。Sandeep Nutakki 在《The American Journal of Engineering and Technology》（2026 年 2 月）发表的系统综述中，对企业场景下四种拓扑进行了正式评估，发现多 Agent 协作相比单 Agent 基线在复杂任务上**任务完成率提升 34%**，但伴随**12-18%的协调开销**[1]。
+
+```mermaid
+block-beta
+    columns 4
+    block:HIERARCHY:1
+        columns 1
+        h["🏗️ 层级式 (Hierarchical)"]:1
+        hl["集中度 ~80%"]:1
+        hc["通信 O(n)"]:1
+        hf["容错性 中等"]:1
+        hs["代表: MetaGPT"]:1
+    end
+    block:PEER:1
+        columns 1
+        p["🌐 对等式 (P2P/Swarm)"]:1
+        pl["集中度 0%"]:1
+        pc["通信 全连接 O(n²)"]:1
+        pf["容错性 最高"]:1
+        ps["代表: LangGraph Swarm"]:1
+    end
+    block:BLACKBOARD:1
+        columns 1
+        b["📝 黑板式 (Blackboard)"]:1
+        bl["集中度 ~50%"]:1
+        bc["通信 仅读/写黑板"]:1
+        bf["容错性 中高"]:1
+        bs["代表: 专家系统"]:1
+    end
+    block:MARKET:1
+        columns 1
+        m["💰 市场式 (Auction)"]:1
+        ml["集中度 动态"]:1
+        mc["通信 投标/合同"]:1
+        mf["容错性 高"]:1
+        ms["代表: AutoGen"]:1
+    end
+    HIERARCHY --> PEER
+    PEER --> BLACKBOARD
+    BLACKBOARD --> MARKET
+```
+
+| 维度 | 层级式 | 对等式 | 黑板式 | 市场式 |
+|------|--------|--------|--------|--------|
+| **通信复杂度** | O(n)，每层仅与直系通信 | 全连接 O(n²)；Swarm 模式 O(k) | 仅读/写黑板 | 投标/合同机制 |
+| **集中化程度** | ~80% | 0% | ~50% | 动态 |
+| **容错性** | 中等（分支故障局部化） | 极高（无单点故障） | 中高 | 高 |
+| **适用场景** | 结构化流水线、多步骤协作 | 广度覆盖、探索性任务 | 专家协同、增量问题求解 | 资源分配、任务竞标 |
+| **主要风险** | 顶层 Orchestrator 单点故障 | 无限路由循环 | 黑板瓶颈 | 竞标开销 |
 
 ### 层级式（Hierarchical / Tree）
 
@@ -74,7 +135,7 @@ Planner/Orchestrator
         └── Worker B2
             ↓
         Reviewer (可选的质量把关层)
-```text
+```
 
 | 维度 | 特征 |
 |------|------|
@@ -184,7 +245,7 @@ while not task_finished:
     action = executor.run(plan)
     feedback = env.evaluate(action)
     memory.store(plan, action, feedback)
-```python
+```
 
 关键组件：Memory（上下文+任务存储）、Planner（决策+任务分解）、Executor（工具执行+代码运行）、Feedback Loop（错误检测+自我修正）。**DeepWiki**是 Devin 的核心创新——从代码库提取概念，构建基于图的表示（文件=节点，关系=边），使 Agent 能"一眼"理解架构结构[8]。
 
@@ -223,6 +284,12 @@ Devin 2.0（2025 年 4 月）支持**Parallel Devins**——旋转多个 Devin �
 ## 📎 被以下章节引用
 
 - [16.1 多 Agent 架构拓扑](README.md)
+
+---
+title: "16.2 多 Agent 通信与协调"
+date: "2026-06-18"
+lang: zh-CN
+---
 
 ## 16.2 多 Agent 通信与协调
 
@@ -362,8 +429,14 @@ CodeCRDT（Pugachev, arXiv: 2510.18893, October 2025）是**首个将 CRDT 应�
 
 ## 📎 被以下章节引用
 
-- [16.2 多 Agent 通信与协调](../../topics/14-Agent-Harness 与运行时/146-多 Agent 编排引擎.md)
+- [16.2 多 Agent 通信与协调](../../topics/14-Agent-Harness与运行时/146-多Agent编排引擎.md)
 - [16.2 多 Agent 通信与协调](README.md)
+
+---
+title: "16.3 角色分工与责任边界"
+date: "2026-06-18"
+lang: zh-CN
+---
 
 ## 16.3 角色分工与责任边界
 
@@ -468,8 +541,14 @@ CodeRabbit 的核心差异化：**上下文工程学**——每个审查中代�
 
 ## 📎 被以下章节引用
 
-- [16.3 角色分工与责任边界](../../topics/14-Agent-Harness 与运行时/146-多 Agent 编排引擎.md)
+- [16.3 角色分工与责任边界](../../topics/14-Agent-Harness与运行时/146-多Agent编排引擎.md)
 - [16.3 角色分工与责任边界](README.md)
+
+---
+title: "16.4 冲突检测与解决"
+date: "2026-06-18"
+lang: zh-CN
+---
 
 ## 16.4 冲突检测与解决
 
@@ -498,6 +577,27 @@ CodeRabbit 的核心差异化：**上下文工程学**——每个审查中代�
 | 二进制、lockfiles、`node_modules/` | 跳过 |
 
 对比`git merge-file`：aura-merge 不产生 reordered keys 的虚假冲突、自动跳过 lockfiles、零依赖纯 Rust。
+
+```mermaid
+sequenceDiagram
+    participant A1 as 🤖 Agent A
+    participant A2 as 🤖 Agent B
+    participant Git as 📦 Git 仓库
+    participant Merge as 🔀 aura-merge
+    participant Human as 👤 仲裁者
+
+    A1->>Git: 修改 package.json<br/>添加依赖 X
+    A2->>Git: 修改 package.json<br/>添加依赖 Y
+    Git->>Merge: 检测到同文件并发修改
+    Merge->>Merge: Key 级深度合并<br/>(非行级 3-way merge)
+    alt 合并成功 (无冲突)
+        Merge-->>Git: ✅ 自动合并<br/>X + Y 共存
+    else Key 级别冲突
+        Merge-->>Human: ⚠️ 同一 Key 不同值<br/>需人工仲裁
+        Human->>Git: 裁决后合并
+    end
+    Note over A1,Human: aura-merge 语义感知策略<br/>.json/.yaml/.toml → Key 级合并<br/>.rs/.py/.ts → Scaffold 提取
+```
 
 ### weave-crdt：实体级语义合并
 
@@ -586,6 +686,12 @@ Agent Cluster Control 框架给出了一个量化的诊断：声称约**80%的 T
 ## 📎 被以下章节引用
 
 - [16.4 冲突检测与解决](README.md)
+
+---
+title: "16.5 多 Agent 系统的测试与验证"
+date: "2026-06-18"
+lang: zh-CN
+---
 
 ## 16.5 多 Agent 系统的测试与验证
 
@@ -686,7 +792,7 @@ arXiv 论文（2603.18096）提出**Message-Action Trace（MAT）框架**[24]：
 外部圈（不可控）
     → 中层（LLM——非确定性）
         → 内核（确定性代码——100%可测试）
-```text
+```
 
 - **内核层**：所有 Agent 调度、消息路由、状态机转换、Schema 验证、护栏逻辑——传统单元测试覆盖
 - **LLM 层**：使用 Snapshot 录制和语义漂移检测，而非 Exact Match

@@ -8,14 +8,14 @@ lang: zh-CN
 
 > **📌 TL;DR — 本章核心发现** · ⏱ 5 分钟（全章深读）
 >
-> 1. **Markdown 从"轻量标记语言"升级为"AI Agent 的核心交互格式"** — CLAUDE.md、AGENTS.md、Spec 文档、研究知识库全部是 Markdown，这催生了完整的工程化工具体系
-> 2. **Markdown 工具链与代码工具链形成完整对等映射** — AST 解析（tree-sitter/Marksman LSP）→ 结构化搜索（ast-grep）→ 语义 Diff（SemShift）→ CI 质量门禁（markdownlint+lychee+vale），与 Java/代码工程体系一一对应
+> 1. **Markdown 是 AI Agent 的重要交互格式之一** — 它适合人机共同维护的指令和规格，但结构化约束仍需要 JSON Schema、类型系统、数据库或专用 DSL
+> 2. **Markdown 可以借鉴代码工程方法** — AST、LSP、Lint、链接检查和 CI 能提高可靠性，但自然语言语义不能被编译器式工具完全验证
 > 3. **Wiki-Link `[[双向链接]]` 是 Markdown 工程化的范式突破** — 从"文件夹层级"到"网络化知识管理"，但需要权衡工具链兼容性和长期可维护性
 > 4. **DOA（Dead-On-Arrival）检测和 SemShift（语义变更追踪）是前沿方向** — 自动检测过时文档、追踪文档语义变更，类比代码的"deprecation warning"和"semantic versioning"
 
 ### 摘要
 
-AI 的爆发使 Markdown 从"轻量标记语言"升级为"AI Agent 的核心交互格式"。`CLAUDE.md`、`AGENTS.md`、Spec 文档、研究知识库——全部是 Markdown。这催生了完整的 Markdown 工程化工具链（AST → LSP → Lint → CI → MCP），与 Java/代码工程化体系形成完整对等映射。
+AI Agent 广泛使用 Markdown 维护指令、规格和研究知识，使它从普通说明文档变成需要工程治理的共享制品。Markdown 可以获得 AST、LSP、Lint 和 CI 支持，但它仍以自然语言为主，不能替代强类型接口、策略引擎和机器可验证 Schema。
 
 ## 核心发现
 
@@ -24,7 +24,7 @@ AI 的爆发使 Markdown 从"轻量标记语言"升级为"AI Agent 的核心交�
 ```text
 传统认知：Markdown = 带格式的文本文件
 工程认知：Markdown = 有 AST / 索引 / 引用图 / Diff 的工程制品
-```text
+```
 
 - tree-sitter 和 remark 都提供了完整的 Markdown AST 解析
 - LSP（Marksman）提供了 Go to Definition / Find References / Rename
@@ -102,7 +102,7 @@ CLI + AI (Claude Code) ──→ VS Code + Marksman ──→ Typora 预览
                               │
                         Pandoc 多格式编译
                         (PDF/HTML/DOCX/EPUB)
-```text
+```
 
 ### 4. 2026 年 AI 原生趋势
 
@@ -116,7 +116,7 @@ CLI + AI (Claude Code) ──→ VS Code + Marksman ──→ Typora 预览
 - [Markdown 工程化工具全景](../../references/markdown-engineering-tools.md) — 10 个维度的详细工具调研
 - [第 01 章：需求工程](../01-需求工程/README.md) — Markdown Spec 文档是 SDD（规范驱动开发）的核心载体，需求规格的 Markdown 化是 AI Agent 可消费需求的前提
 - [第 09 章：角色重塑与治理](../09-角色重塑与治理/README.md) — `CLAUDE.md` / `AGENTS.md` 作为 Agent 护栏，Markdown 指令文件是治理框架的基础设施载体
-- [第 14 章：Agent Harness 与运行时](../14-Agent-Harness 与运行时/README.md) — CLAUDE.md 是 Harness 层的核心配置格式：指令文件通过 Harness 的 Hooks 和权限系统被强制执行，Markdown 从"文档"变身为"可执行治理代码"
+- [第 14 章：Agent Harness 与运行时](../14-Agent-Harness与运行时/README.md) — CLAUDE.md 是 Harness 层的核心配置格式：指令文件通过 Harness 的 Hooks 和权限系统被强制执行，Markdown 从"文档"变身为"可执行治理代码"
 - [第 18 章：提示工程与上下文工程](../18-提示工程与上下文工程/README.md) — AGENTS.md/CLAUDE.md 是指令文件生态的核心：Markdown 格式的指令文件如何被组织、分层、继承和自动化维护
 
 ## 待深入方向
@@ -139,7 +139,7 @@ CLI + AI (Claude Code) ──→ VS Code + Marksman ──→ Typora 预览
 
 **工程建议**：
 
-- **AI Agent 消费场景（CLAUDE.md / AGENTS.md / Spec 文档）**：优先使用 `[text](./path.md)` 标准语法 — 它是唯一能被所有 AI 模型可靠解析的格式，且死链可被 CI 自动检测。
+- **AI Agent 消费场景（CLAUDE.md / AGENTS.md / Spec 文档）**：优先使用 `[text](./path.md)` 标准语法。它具有最广泛的解析器兼容性，且死链可被 CI 自动检测；具体模型是否正确理解链接内容仍需验证。
 - **个人知识库场景**：`[[wiki-link]]` 的简洁性和自动重命名支持使其成为最佳选择 — 个人知识库不需要跨工具互操作。
 - **团队文档库场景**：混合方案 — 核心导航使用 `[text](./path.md)`（CI 可验证），内部交叉引用使用 `[[wiki-link]]`（配合 Marksman LSP 和 md-kit 自动修复）。
 
@@ -192,36 +192,36 @@ CLI + AI (Claude Code) ──→ VS Code + Marksman ──→ Typora 预览
 
 ---
 
-### 4. Markdown 作为 AI Agent "统一中间表示" 的可能性论证
+### 4. Markdown 作为 AI Agent 协作载体的适用边界
 
-**2025-2026 年，Markdown 实质上已成为 AI Agent 的事实统一中间表示（IR）** — 这不是设计的结果，而是涌现的共识。
+Markdown 已成为 AI Agent 指令、规格和知识库中的常见载体，但不能据此称为“统一中间表示”。它适合人机共读和版本控制；当工具需要确定性输入、复杂约束或稳定兼容性时，JSON Schema、类型系统、策略语言和领域 DSL 更合适。
 
-**为什么 Markdown 赢了**（beam.ai 2026 年分析）：
+**为什么 Markdown 被广泛采用**（以下效果数字来自特定公开分析，需按任务与评测口径复核）：
 
 1. **Token 经济性**：将 HTML 转为 Markdown 可减少 68%（清洁内容）至 87%（真实网页）的 token 消耗。Cloudflare 推出了 "Markdown for Agents" 功能，专门在将网页内容送入 AI 系统前剥离 HTML 转为 Markdown。
 2. **机器理解准确率**：GPT 级模型对 Markdown 表格的提取准确率为 **60.7%**，而 HTML 仅为 53.6%。RAG 管线中使用 Markdown 比原始 HTML 提升最高 **35% 的准确率**。
 3. **版本控制友好**：Markdown 的纯文本特性使其天然适合 Git diff、代码审查和自动化 CI 管线。
 
-**2026 年的 HTML 反冲**：
+**HTML 与富界面的补充价值**：
 
-一股重要思潮挑战了 Markdown 的一统天下。Anthropic 的 Claude Code 工程负责人 Thariq Shihipar 发表《The Unreasonable Effectiveness of HTML》，称"已完全停止在 AI 生成输出中使用 Markdown"。Andrej Karpathy 建议要求 LLM 输出 HTML 以便浏览器查看。其核心论据：
+部分实践者主张在人类消费端使用 HTML 或富界面，以改善高密度信息的扫描、比较和交互。这并不意味着 HTML 会替代所有 Markdown，而是说明生成、交换、存储和呈现可能需要不同格式。
 
 - **认知科学依据**：人类大脑皮层约 30% 用于视觉处理。Markdown 的视觉工具仅粗体/标题/列表 — 难以有效传达 AI 生成的海量内容。
 - **"AI 脑烧"（AI Brain Fry）**：哈佛商业评论（2026 年 3 月）发现，高 AI 监督工作者报告 **19% 更多信息过载** 和 **33% 更多决策疲劳** — 部分原因是在终端中滚动阅读 AI 生成的 Markdown 长文。
 
-**新兴的双格式架构共识**：
+**按交互对象选择格式的参考架构**：
 
-| 通信方向 | 最优格式 | 理由 |
+| 通信方向 | 常见适用格式 | 理由 |
 |---------|---------|------|
-| **Agent ↔ Agent** | **Markdown** | Token 更省、解析准确率高、版本控制好 |
+| **Agent ↔ Agent** | **Schema 约束的数据 / Markdown** | 前者适合确定性交换，后者适合包含自然语言语境的协作 |
 | **Agent → 人类** | **HTML / 富 UI** | 视觉清晰、信息密度高、减轻认知负荷 |
 | **Agent → 工具** | **结构化 JSON / 函数调用** | 确定性、可验证 |
 
-平台层负责格式转换 — Agent 内部以 Markdown/结构化数据推理和通信，人类消费输出被渲染为富交互式可视化格式。
+平台层可以负责格式转换：Agent 和工具之间优先使用可验证的结构化数据，人机共同维护的内容可使用 Markdown，人类消费端再按任务渲染为富交互界面。
 
-**DOA（文档导向架构）学术框架**：2026 年 2 月 Zenodo 发表的学术论文正式将 Markdown 定位为多 Agent 生态系统中的协调与代码生成层。核心论断：**"Markdown 不再是文档格式，而是架构意图的声明层 — 它成为合同，而代码是其表现形式。"**
+**文档导向架构情景**：有研究与实践尝试把版本化文档作为多 Agent 协调和代码生成的声明层。这种方法适合表达意图与解释，但只有可被工具解析和验证的部分才能充当强约束；自然语言文档本身不能自动成为合同。
 
-**对本研究项目的启示**：`RESEARCH-OUTLINE.md` 本质上就是一个 DOA 实例 — 它既是人类可读的研究地图，也是 AI Agent 的"状态空间"和"决策上下文"。通过 tree-sitter AST 解析，Agent 可以结构化地读取覆盖状态、识别空白区域、决策下探方向 — 这正是"Markdown 作为 Agent IR"的生产级实践。
+**对本研究项目的启示**：`RESEARCH-OUTLINE.md` 同时服务于人类导航和 Agent 上下文。通过 AST 解析可以读取覆盖状态、识别空白区域和规划下探方向；涉及固定字段、状态约束和证据关系时，则应像本项目的 `evidence/claims.json` 一样使用 Schema 可验证的结构化数据补足 Markdown。
 
 > 来源：beam.ai "HTML vs Markdown for AI Agents" (2026)；Nagib Sabbag Filho "Documentation-Oriented Architectures" (Zenodo, 2026)；Harvard Business Review "AI Brain Fry" (2026/03)；Thariq Shihipar "The Unreasonable Effectiveness of HTML"
 

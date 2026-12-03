@@ -1,3 +1,9 @@
+---
+title: "18.6 DESIGN.md 与意图工程"
+date: "2026-06-18"
+lang: zh-CN
+---
+
 ## 18.6 DESIGN.md 与意图工程
 
 > ⚠️ **方法限定**：DESIGN.md 是 2026 年社区新兴提案，非正式标准。结构性门禁的 "~100% 合规率" 数据来自社区 312+ 任务实测，非经同行评审。
@@ -18,7 +24,7 @@
 编码实现（代码承载了思考路径）             代码只承载结果
     ↓
 后人可追溯、可质疑、可演进
-```text
+```
 
 AI 代码天然缺失一整层信息：**为什么这样写**。代码能跑，但团队积累的是"知识债务"——组织内没有人能捍卫或演进它。
 
@@ -76,13 +82,13 @@ arXiv 2604.16323（Casserini et al., 2026, CHI Workshop）提出 Agentic Entropy
             → AI 写设计文档 → 人确认方案
             → AI 写任务列表 → 人确认步骤
             → AI 逐任务实现 → 每步可验证
-```text
+```
 
 **已落地工具**：Claude Code Plan Mode、Cursor Plan Mode、Amazon Kiro 三阶段、Devin 2.0、JetBrains Junie——均强制或强烈建议 "先计划、再执行"。
 
 ### 第二层：推理溯源（Reasoning Provenance）
 
-arXiv 2603.21692（2026年3月）提出了 AER（Agent Execution Record）标准：每一步记录三个一等公民字段——`intent`（意图）、`observation`（观察）、`inference`（推理）。核心结论：推理过程不能事后还原，必须是 Agent 执行时的一等公民结构化数据。
+arXiv 2603.21692（2026 年 3 月）提出了 AER（Agent Execution Record）标准：每一步记录三个一等公民字段——`intent`（意图）、`observation`（观察）、`inference`（推理）。核心结论：推理过程不能事后还原，必须是 Agent 执行时的一等公民结构化数据。
 
 **工程含义**：
 - 调试方式转变：不再读代码理解逻辑，而是读 trace 理解 Agent 的决策
@@ -98,13 +104,13 @@ arXiv 2603.21692（2026年3月）提出了 AER（Agent Execution Record）标准
 ```text
 L1 — 任务门禁（Task Gate）
   没有 task.md → 禁止 Edit/Write
-  
+
 L2 — 设计门禁（Design Gate）
   新建模块/引入依赖/改数据模型 → 必须先更新 DESIGN.md
-  
+
 L3 — 审查门禁（Review Gate）
   PR 提交前 → 自动检查是否缺少 DESIGN.md 更新
-```text
+```
 
 **实测数据**（⚠️ 社区 312+ 任务实测，非系统性研究）：
 
@@ -121,7 +127,7 @@ L3 — 审查门禁（Review Gate）
 AGENTS.md   → 怎么做事（操作层面：build、test、lint、commit）
 CLAUDE.md   → 行为边界（约束层面：不能做什么、架构红线）
 DESIGN.md   → 为什么这样设计（意图层面：方案选择、拒绝的替代方案、权衡）
-```text
+```
 
 **ADR 格式**：选择什么 + 考虑过但拒绝什么 + 权衡是什么 + 约束条件。修改已有代码前先读 DESIGN.md 中的相关决策；如果认为某决策不再适用，新增一条决策记录说明变更理由，不得直接修改原有决策。
 
@@ -170,8 +176,8 @@ AI Agent 工程学的四个支柱：
 
 ## 📎 被以下章节引用
 
-- [18.6 DESIGN.md与意图工程](../09-角色重塑与治理/README.md)
+- [18.6 DESIGN.md 与意图工程](../09-角色重塑与治理/README.md)
 - [12.5 速度 vs 质量悖论](../12-横切主题/README.md)
 - [14.3 权限模型与沙盒](../14-Agent-Harness与运行时/143-权限模型与沙盒.md)
-- [18.6 DESIGN.md与意图工程](183-指令文件工程.md)
-- [18.6 DESIGN.md与意图工程](README.md)
+- [18.6 DESIGN.md 与意图工程](183-指令文件工程.md)
+- [18.6 DESIGN.md 与意图工程](README.md)

@@ -2,6 +2,7 @@
 """Anchor link checker — scans all .md files for broken #anchor links."""
 
 import re
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).parent
@@ -28,8 +29,6 @@ def extract_heading_title(line):
     for st in ['✅', '\U0001f504', '⬜', '\U0001f512']:
         if st in title:
             title = title[:title.index(st)].strip()
-    # Strip leading number like '1.1.1 '
-    title = re.sub(r'^\d+(?:\.\d+)*\s*', '', title)
     return title
 
 
@@ -40,7 +39,11 @@ def build_heading_index():
 
     for f in all_files:
         fstr = str(f)
-        if 'site/src' in fstr or 'site/book' in fstr or 'node_modules' in fstr:
+        if any(part in fstr for part in (
+            'site/src', 'site/book', 'reports/split', 'node_modules'
+        )):
+            continue
+        if '研究报告-pdf-ready.md' in fstr:
             continue
         try:
             content = f.read_text(encoding='utf-8')
@@ -71,7 +74,9 @@ def find_anchor_links():
     for f in all_files:
         fstr = str(f)
         # Skip generated files
-        if 'site/src' in fstr or 'site/book' in fstr or 'node_modules' in fstr:
+        if any(part in fstr for part in (
+            'site/src', 'site/book', 'reports/split', 'node_modules'
+        )):
             continue
         if '研究报告-pdf-ready.md' in fstr:
             continue  # assembled report: internal links can't resolve in flat output
@@ -140,7 +145,7 @@ def main():
 
     if not broken:
         print("All anchor links are valid!")
-        return
+        return 0
 
     # Group by error type
     file_not_found = [b for b in broken if b['error'] == 'FILE_NOT_FOUND']
@@ -173,6 +178,8 @@ def main():
         print(f"  OUTSIDE ROOT ({len(outside)} issues)")
         print(f"{'='*60}")
 
+    return 1
+
 
 if __name__ == '__main__':
-    main()
+    sys.exit(main())

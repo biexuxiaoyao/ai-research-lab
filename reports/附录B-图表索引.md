@@ -15,7 +15,7 @@ lang: zh-CN
 | 3 | Ch01 需求工程 | `flowchart LR` | SDD 与传统需求工程对比 | topic:36 |
 | 4 | Ch02 原型设计 | `quadrantChart` | 设计工具三圈层矩阵 | topic:16 |
 | 5 | Ch03 前端开发 | `pie` | 前端 AI 工具五类用户分布 | topic:23 |
-| 6 | Ch04 后端与 API | `flowchart LR` | API Contract = 真相源 — 价值锚点转移 | topic:34 |
+| 6 | Ch04 后端与 API | `flowchart LR` | API Contract 作为关键可执行约束 — 价值锚点转移 | topic:34 |
 | 7 | Ch04 后端与 API | `flowchart LR` | 无 Contract 的 AI 架构漂移 | topic:47 |
 | 8 | Ch04 后端与 API | `sequenceDiagram` | API Contract-First Agent 交互流程 | topic:48 |
 | 9 | Ch05 数据库 | `flowchart LR` | Text-to-SQL 基准鸿沟：Benchmark vs Production | topic:22 |
@@ -30,7 +30,7 @@ lang: zh-CN
 | 18 | Ch10 安全工程 | `flowchart LR` | AI 安全工具体系 | topic:47 |
 | 19 | Ch10 安全工程 | `block-beta` | AI 安全四层防御体系 | topic:25 |
 | 20 | Ch11 法律合规 | `gantt` | EU AI Act 分阶段执行时间线 | topic:84 |
-| 21 | Ch12 横切主题 | `flowchart TB` | 2020 vs 2026 SDLC 瓶颈全局位移 | topic:19 |
+| 21 | Ch12 横切主题 | `flowchart TB` | 2020 vs 2026 SDLC 瓶颈条件性迁移 | topic:19 |
 | 22 | Ch12 横切主题 | `flowchart TB` | 信号体系崩溃与重建 | topic:40 |
 | 23 | Ch13 Markdown 工程化 | `mindmap` | Markdown 工程化工具栈全景 | topic:41 |
 | 24 | Ch14 Agent-Harness | `flowchart TB` | Harness 五层架构模型 | 141:11 |
@@ -52,7 +52,7 @@ lang: zh-CN
 
 ```mermaid
 pie title Mermaid 图表类型分布（37 张）
-    "flowchart (流程/架构)" : 20
+    "flowchart (流程/架构)" : 24
     "sequenceDiagram (时序)" : 3
     "timeline (时间线)" : 2
     "block-beta (块图)" : 2
@@ -65,4 +65,5 @@ pie title Mermaid 图表类型分布（37 张）
 
 ---
 
-> **总计**：37 张 Mermaid 图表，覆盖 9 种类型，18 章全覆盖 | **更新日期**：2026-06-18
+<!-- claim:CLM-META-002 -->
+> **总计**：37 张 Mermaid 图表，覆盖 9 种类型，18 章全覆盖 | **更新日期**：2026-07-26

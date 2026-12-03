@@ -142,5 +142,5 @@ CodeCRDT（Pugachev, arXiv: 2510.18893, October 2025）是**首个将 CRDT 应�
 
 ## 📎 被以下章节引用
 
-- [16.2 多 Agent 通信与协调](../14-Agent-Harness 与运行时/146-多 Agent 编排引擎.md)
+- [16.2 多 Agent 通信与协调](../14-Agent-Harness与运行时/146-多Agent编排引擎.md)
 - [16.2 多 Agent 通信与协调](README.md)

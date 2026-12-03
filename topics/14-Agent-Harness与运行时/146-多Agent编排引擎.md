@@ -44,7 +44,7 @@ lang: zh-CN
 
 **纯 Prompt 式**：Cursor 的 Composer 指令、Windsurf 的 Cascade 对话指令、Spec Kit/OpenSpec/BMAD-Method 的记忆文件和模板编排。
 
-Declarative 方案的 YAML frontmatter 已成为事实标准的 Agent 配置格式——Claude Code、OpenClaw、DevFlow、MCP Agent Swarm 均采用此模式。Dapr Agents v1.0 则代表了另一种方向：将 Agent 编排完全融入云原生基础设施。Cognition（Devin/Windsurf 母公司）明确拒绝了"非结构化的协商 Agent 群"——称其"基本上是干扰"，坚持写入单线程化、智能并行化。
+YAML frontmatter 是声明式 Agent 配置中的一种常见模式，Claude Code、OpenClaw、DevFlow、MCP Agent Swarm 等工具采用了相似方案，但字段语义与兼容性尚未形成统一标准。Dapr Agents v1.0 代表另一种方向：将 Agent 编排融入云原生基础设施。Cognition 的公开实践则强调控制非结构化协商，优先采用单线程主线和有边界的并行化。这些分歧说明编排形态仍在竞争，而不是已经收敛。
 
 ---
 
@@ -55,15 +55,15 @@ Declarative 方案的 YAML frontmatter 已成为事实标准的 Agent 配置格�
 ## 交叉引用
 
 - [14.4 上下文与状态管理](144-上下文与状态管理.md) — 子 Agent 的上下文隔离机制
-- [16.3 角色分工与责任边界](../16-多 Agent 系统与协作/163-角色分工与责任边界.md) — 多 Agent 系统中的角色专业化
-- [16.2 多 Agent 通信与协调](../16-多 Agent 系统与协作/162-多 Agent 通信与协调.md) — Agent 间通信协议的深入分析
+- [16.3 角色分工与责任边界](../16-多Agent系统与协作/163-角色分工与责任边界.md) — 多 Agent 系统中的角色专业化
+- [16.2 多 Agent 通信与协调](../16-多Agent系统与协作/162-多Agent通信与协调.md) — Agent 间通信协议的深入分析
 
 ---
 
 ## 📎 被以下章节引用
 
-- [14.6 多 Agent 编排引擎](141-Harness 架构模型.md)
+- [14.6 多 Agent 编排引擎](141-Harness架构模型.md)
 - [14.4 上下文与状态管理](144-上下文与状态管理.md)
 - [146-多 Agent 编排引擎](README.md)
-- [16.2 多 Agent 通信与协调](../16-多 Agent 系统与协作/162-多 Agent 通信与协调.md)
-- [16.3 角色分工与责任边界](../16-多 Agent 系统与协作/163-角色分工与责任边界.md)
+- [16.2 多 Agent 通信与协调](../16-多Agent系统与协作/162-多Agent通信与协调.md)
+- [16.3 角色分工与责任边界](../16-多Agent系统与协作/163-角色分工与责任边界.md)

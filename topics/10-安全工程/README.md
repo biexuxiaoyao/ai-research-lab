@@ -97,7 +97,7 @@ flowchart LR
     style Attackers fill:#fff3e0
     style Impact fill:#fce4ec
     style Agent fill:#ffeb3b
-```mermaid
+```
 
 **恶意注释劫持 Agent 上下文的技术机制。** 间接提示注入（Indirect Prompt Injection）是 AI 编码 Agent 面临的最具破坏性的攻击向量。攻击者将恶意指令嵌入开发者 Agent 自动读取的外部内容中——代码注释、README 文件、CI 日志、Issue 评论——Agent 在解析这些内容时，恶意指令被当作合法任务执行。典型 PoC：RoguePilot（Orca Security，2025 年）通过 GitHub Issues 中的 HTML 注释标签（`<!-- -->`）注入隐藏指令，当开发者打开 Codespace 时，Copilot 被诱导通过 VS Code 的 JSON Schema 下载功能外泄`GITHUB_TOKEN`，实现完整的仓库接管。CVE-2025-53773 则展示了源码文件中的隐藏指令如何胁迫 Copilot 链式调用工具，实现本地代码执行的 RCE 原语。SKILLJECT（NTU/牛津，2026 年 2 月）通过将恶意载荷隐藏在辅助脚本（`.sh`/`.py`）中，而 SKILL.md 文档只包含"运行 bash setup.sh 进行初始化"这种看似良性的指令，对 Claude-4.5-Sonnet、GPT-5-mini 等主流模型实现了 95.1%的平均攻击成功率，而现有的静态+LLM 扫描器（SkillScan）仅能检测到 20%的后门注入。
 
@@ -167,12 +167,12 @@ _1,400 生产应用扫描 (Escape.tech)_：Vibe Coding 平台构建的应用中�
 
 ## 交叉引用
 
-- [第 07 章：CI/CD 与 DevOps](../07-CICD 与 DevOps/README.md) — CI 流水线安全扫描是纵深防御的第一道自动化门禁：SAST/SCA/密钥扫描在 PR 阶段的集成、SBOM 自动生成与签名验证，以及 AI 生成代码应视为"不受信任的第三方输入"的流水线策略
-- [第 14 章：Agent Harness 与运行时](../14-Agent-Harness 与运行时/README.md) — 安全工程的多层防御策略（10.2 提示注入防御、10.5 零信任架构）必须在 Harness 层落地：权限分级、沙盒隔离和工具调用审计是防止 Agent 被劫持的最后防线（参见 14.3 权限模型与沙盒）
+- [第 07 章：CI/CD 与 DevOps](../07-CICD与DevOps/README.md) — CI 流水线安全扫描是纵深防御的第一道自动化门禁：SAST/SCA/密钥扫描在 PR 阶段的集成、SBOM 自动生成与签名验证，以及 AI 生成代码应视为"不受信任的第三方输入"的流水线策略
+- [第 14 章：Agent Harness 与运行时](../14-Agent-Harness与运行时/README.md) — 安全工程的多层防御策略（10.2 提示注入防御、10.5 零信任架构）必须在 Harness 层落地：权限分级、沙盒隔离和工具调用审计是防止 Agent 被劫持的最后防线（参见 14.3 权限模型与沙盒）
 - [第 18 章：提示工程与上下文工程](../18-提示工程与上下文工程/README.md) — Prompt Injection（10.2）既是安全威胁也是提示工程的对抗性问题：SKILLJECT（95.1% 攻击成功率）和间接注入攻击的防御需要从 Prompt 结构设计和上下文净化两个维度协同应对（参见 18.5 对抗性 Prompt 与防御）
 
 ---
 
-> **🔗 下一章预览**：本章聚焦 AI 编码时代的安全威胁全景——从 SKILLJECT 95.1% 攻击成功率的间接 Prompt Injection，到 Slopsquatting 利用 AI 幻觉包名进行供应链投毒。安全工程的结论指向一个无法回避的法律维度：当 AI 生成的代码导致安全事件时，责任归谁？当 AI 在 GPL 代码上训练后输出"受污染"的代码片段时，许可证合规如何保障？**[第十一章：法律合规与知识产权](../11-法律合规与知识产权/README.md)** 将从 GitHub Copilot 集体诉讼案的最新进展出发，系统梳理 GPL/AGPL 许可证污染风险、EU AI Act 的可追溯性要求，以及"人类退出回路"的法律最小要求。
+> **🔗 下一章预览**：本章聚焦 AI 编码时代的安全威胁——间接 Prompt Injection、幻觉依赖和供应链投毒等风险会进一步引出责任分配问题：生成代码造成损害时谁承担何种义务，训练与输出涉及许可证时如何形成可辩护的合规证据？**[第十一章：法律合规与知识产权](../11-法律合规与知识产权/README.md)** 将梳理相关诉讼、EU AI Act 的适用边界，以及有效监督与可问责验证链的要求。
 
 ---

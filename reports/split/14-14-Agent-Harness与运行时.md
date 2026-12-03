@@ -1,9 +1,15 @@
+---
+title: "第十四章：Agent Harness 与运行时基础设施"
+date: "2026-06-18"
+lang: zh-CN
+---
+
 ## 第十四章：Agent Harness 与运行时基础设施
 
 > **📌 TL;DR — 本章核心发现** · ⏱ 25 分钟（全章深读）
 >
-> 1. **Harness 是 Agent 的"操作系统"** — 工具注册、权限控制、沙盒隔离、生命周期管理、多 Agent 编排，五层架构模型承托所有上层 Agent 行为
-> 2. **MCP 协议生态爆发** — 9700 万 SDK 下载、21K+ 服务器、IANA 注册表标准化，MCP 正在成为 Agent 工具注册的事实标准
+> 1. **Harness 类似 Agent 的运行时与控制平面** — “操作系统”是帮助理解权限、工具、状态和生命周期的类比，不是统一行业分层
+> 2. **MCP 互操作性正在扩大** — 它是重要协议选项，但生态规模、注册表治理和跨厂商兼容性仍需持续验证
 > 3. **Harness 可靠性需要防御纵深** — 幻觉工具调用、权限泄露路径、上下文污染、Agent 崩溃恢复，Harness 层必须提供独立于模型稳健性的安全保障
 > 4. **Meta-Harness（AI 管理 AI 的规则）是 2026 Q2 的新趋势** — 三阶段自动化（Init → Audit → Retrospective），但自治理陷阱和成熟度评估仍是开放问题
 
@@ -13,21 +19,21 @@
 
 | 文件 | 内容 |
 |------|------|
-| [141-Harness 架构模型](141-Harness 架构模型.md) | CLI/IDE/Cloud 三条演进路径、五层架构模型、部署拓扑对比 |
-| [142-工具注册与 MCP 协议](142-工具注册与 MCP 协议.md) | MCP 生态爆发（9700 万 SDK 下载/21K+服务器）、标准化进展、工具定义规范 |
+| [141-Harness 架构模型](141-Harness架构模型.md) | CLI/IDE/Cloud 三条演进路径、五层架构模型、部署拓扑对比 |
+| [142-工具注册与 MCP 协议](142-工具注册与MCP协议.md) | MCP 生态爆发（9700 万 SDK 下载/21K+服务器）、标准化进展、工具定义规范 |
 | [143-权限模型与沙盒](143-权限模型与沙盒.md) | 7 级权限谱系、四种沙盒方案对比、权限泄露路径与最小权限强制方案 |
 | [144-上下文与状态管理](144-上下文与状态管理.md) | 上下文窗口预算分配、三层记忆架构、上下文污染检测与隔离 |
-| [145-Agent 生命周期管理](145-Agent 生命周期管理.md) | 正式状态机、长时间运行监控、崩溃恢复与断点续传（Dapr Agents/Devin） |
-| [146-多 Agent 编排引擎](146-多 Agent 编排引擎.md) | 编排拓扑对比、Agent 间通信协议、工作流定义语言三种范式 |
-| [147-Harness 可观测性](147-Harness 可观测性.md) | Trace/Log/Metrics 三支柱、Token 消耗与成本归因、幻觉工具调用运行时检测 |
+| [145-Agent 生命周期管理](145-Agent生命周期管理.md) | 正式状态机、长时间运行监控、崩溃恢复与断点续传（Dapr Agents/Devin） |
+| [146-多 Agent 编排引擎](146-多Agent编排引擎.md) | 编排拓扑对比、Agent 间通信协议、工作流定义语言三种范式 |
+| [147-Harness 可观测性](147-Harness可观测性.md) | Trace/Log/Metrics 三支柱、Token 消耗与成本归因、幻觉工具调用运行时检测 |
 | [148-指令文件加载机制](148-指令文件加载机制.md) | ⚠️ 社区逆向分析：Harness 拦截层、Read 事件驱动触发、新建文件陷阱、paths 格式要求、Compaction 持久性 |
-| [149-Meta-Harness 自动化治理](149-Meta-Harness 自动化治理.md) | ⚠️ 社区新兴概念：三阶段自动化（Init→Audit→Retrospective）、自治理陷阱、成熟度评估 |
+| [149-Meta-Harness 自动化治理](149-Meta-Harness自动化治理.md) | ⚠️ 社区新兴概念：三阶段自动化（Init→Audit→Retrospective）、自治理陷阱、成熟度评估 |
 
 ---
 
 ## 核心发现
 
-Agent Harness 基础设施在 2025-2026 年的核心进程是从"模型包装器"向"确定性工程系统"的转型——Claude Code 的 98.4% 确定性代码、Dapr Agents 的持久化工作流、Devin 的 Hypervisor 沙盒、MCP 的 IANA 注册表标准化共同指向一个方向：**Agent 的可靠性不再依赖于模型的稳健性，而是依赖于 Harness 层的防御纵深、状态持久性和可观测性。**
+Agent Harness 基础设施正在从“模型包装器”向可治理运行时转型。Agent 的可靠性不能只依赖模型表现，还取决于 Harness 层的权限强制、沙盒、状态持久性、失败恢复和可观测性；模型能力与运行时控制是互补关系，而不是后者完全取代前者。
 
 2026 年 Q2 的新趋势是 **Meta-Harness（AI 管理 AI 的规则）** 概念的出现，将 Harness 工程本身纳入 AI 辅助的范围——但仍以人为最终裁决者。
 
@@ -35,8 +41,8 @@ Agent Harness 基础设施在 2025-2026 年的核心进程是从"模型包装器
 
 ## 交叉引用
 
-- [第 04 章：后端与 API](../../topics/04-后端与 API/README.md) — Harness 的权限模型（14.3）与后端的"API Contract = 真相源"共享同一安全哲学：约束先行，执行后验
-- [第 06 章：测试与 QA](../../topics/06-测试与 QA/README.md) — [环形验证问题](../../topics/06-测试与 QA/README.md)在 Harness 层的对应：用同一模型做代码生成+代码审查 = 虚假安全感
+- [第 04 章：后端与 API](../../topics/04-后端与API/README.md) — Harness 权限模型与 API Contract 共享“约束先行、执行后验”的安全哲学
+- [第 06 章：测试与 QA](../../topics/06-测试与QA/README.md) — [环形验证问题](../../topics/06-测试与QA/README.md)在 Harness 层的对应：用同一模型做代码生成+代码审查 = 虚假安全感
 - [第 09 章：角色重塑](../../topics/09-角色重塑与治理/README.md) — Harness 改变了"谁来操作、谁担责"的分工，[问责制黑洞](../../topics/09-角色重塑与治理/README.md)是 Harness 治理的直接输入
 - [第 18 章：提示工程与上下文工程](../../topics/18-提示工程与上下文工程/README.md) — 指令文件的设计哲学与工程实践
 - [第 15 章：模型选型与评估](../../topics/15-模型选型与评估/README.md) — 模型能力如何影响 Harness 设计选择
@@ -53,18 +59,24 @@ Agent Harness 基础设施在 2025-2026 年的核心进程是从"模型包装器
 ## 📎 被以下章节引用
 
 - [第 12 章：横切主题](../../topics/12-横切主题/README.md)
-- [141-Harness 架构模型](141-Harness 架构模型.md)
-- [142-工具注册与 MCP 协议](142-工具注册与 MCP 协议.md)
+- [141-Harness 架构模型](141-Harness架构模型.md)
+- [142-工具注册与 MCP 协议](142-工具注册与MCP协议.md)
 - [143-权限模型与沙盒](143-权限模型与沙盒.md)
 - [144-上下文与状态管理](144-上下文与状态管理.md)
-- [145-Agent 生命周期管理](145-Agent 生命周期管理.md)
-- [146-多 Agent 编排引擎](146-多 Agent 编排引擎.md)
-- [147-Harness 可观测性](147-Harness 可观测性.md)
+- [145-Agent 生命周期管理](145-Agent生命周期管理.md)
+- [146-多 Agent 编排引擎](146-多Agent编排引擎.md)
+- [147-Harness 可观测性](147-Harness可观测性.md)
 - [148-指令文件加载机制](148-指令文件加载机制.md)
-- [149-Meta-Harness 自动化治理](149-Meta-Harness 自动化治理.md)
+- [149-Meta-Harness 自动化治理](149-Meta-Harness自动化治理.md)
 - [第 15 章：模型选型与评估](../../topics/15-模型选型与评估/README.md)
 - [第 17 章：可观测性与评估](../../topics/17-可观测性与评估/README.md)
 - [第 18 章：提示工程与上下文工程](../../topics/18-提示工程与上下文工程/README.md)
+
+---
+title: "14.1 Harness 架构模型"
+date: "2026-06-18"
+lang: zh-CN
+---
 
 ## 14.1 Harness 架构模型
 
@@ -96,7 +108,7 @@ flowchart TB
     style CLI fill:#e8f0fe
     style IDE fill:#e8f5e9
     style Cloud fill:#fff3e0
-```mermaid
+```
 
 ### CLI 原生型：while-loop + 确定性基础设施
 
@@ -115,7 +127,7 @@ queryLoop() {
     }
   }
 }
-```javascript
+```
 
 VILA-Lab 对约 51.2 万行 TypeScript 源码的逆向分析揭示了一个关键发现：**仅 1.6% 的代码是 AI 决策逻辑，其余 98.4% 是确定性基础设施**——权限门控、上下文管理、工具路由、崩溃恢复和 Compaction 逻辑。这意味着 Harness 的可靠性不取决于模型，而取决于这 98.4% 的工程质量。
 
@@ -184,13 +196,13 @@ flowchart LR
     style L3 fill:#fce4ec
     style L4 fill:#e8f5e9
     style L5 fill:#f3e5f5
-```mermaid
+```
 
 ### ① 工具层 — Agent 的"手"
 
 Claude Code 内置 6 种工具类型（Read/Edit/Bash/Glob/Grep/WebSearch），每种工具有独立的输入 Schema 和输出格式。Cursor 通过 Composer Agent 模式提供多文件编辑能力——一个 Agent 调用可同时修改多个文件。Devin 拥有完整 Shell + 编辑器 + 浏览器工具链，使其能执行"打开浏览器查看前端渲染效果 → 修改代码 → 刷新验证"的完整闭环。
 
-**MCP（Model Context Protocol）** 将工具层从"内置"扩展为"开放生态"——9700 万 SDK 下载、21K+ 服务器（详见 [14.2 工具注册与 MCP 协议](142-工具注册与 MCP 协议.md)）。
+**MCP（Model Context Protocol）** 将工具层从"内置"扩展为"开放生态"——9700 万 SDK 下载、21K+ 服务器（详见 [14.2 工具注册与 MCP 协议](142-工具注册与MCP协议.md)）。
 
 ### ② 权限层 — Agent 的"门禁"
 
@@ -222,11 +234,11 @@ Codex CLI 在 macOS 上使用 Apple Seatbelt（`sandbox-exec`）实现进程级�
 
 ### ④ 编排层
 
-多 Agent 的并行调度、工作流定义和 Agent 间通信。详见 [14.6 多 Agent 编排引擎](146-多 Agent 编排引擎.md)。
+多 Agent 的并行调度、工作流定义和 Agent 间通信。详见 [14.6 多 Agent 编排引擎](146-多Agent编排引擎.md)。
 
 ### ⑤ 观测层
 
-Agent 行为的 Trace/Log/Metrics 三支柱、Token 成本归因和幻觉工具调用检测。详见 [14.7 Harness 可观测性](147-Harness 可观测性.md)。
+Agent 行为的 Trace/Log/Metrics 三支柱、Token 成本归因和幻觉工具调用检测。详见 [14.7 Harness 可观测性](147-Harness可观测性.md)。
 
 ---
 
@@ -250,9 +262,15 @@ Agent 行为的 Trace/Log/Metrics 三支柱、Token 成本归因和幻觉工具�
 
 ## 📎 被以下章节引用
 
-- [14.6 多 Agent 编排引擎](146-多 Agent 编排引擎.md)
-- [14.7 Harness 可观测性](147-Harness 可观测性.md)
+- [14.6 多 Agent 编排引擎](146-多Agent编排引擎.md)
+- [14.7 Harness 可观测性](147-Harness可观测性.md)
 - [141-Harness 架构模型](README.md)
+
+---
+title: "14.2 工具注册与 MCP 协议"
+date: "2026-06-18"
+lang: zh-CN
+---
 
 ## 14.2 工具注册与 MCP 协议
 
@@ -303,6 +321,12 @@ MCP 创下 AI 协议史上最快采纳速度——SDK 月下载量从 2024.11 �
 
 - [142-工具注册与 MCP 协议](README.md)
 
+---
+title: "14.3 权限模型与沙盒"
+date: "2026-06-18"
+lang: zh-CN
+---
+
 ## 14.3 权限模型与沙盒
 
 > Agent 的安全基础设施在 2025-2026 年出现了两种根本不同的哲学路线：**"门控命令+沙盒进程"**和**"门控环境+内部全权"**。
@@ -347,10 +371,16 @@ OWASP Agentic Skills Top 10 平台对比（2026 年 3 月更新）揭示了两�
 
 ## 📎 被以下章节引用
 
-- [14.3 权限模型与沙盒](147-Harness 可观测性.md)
+- [14.3 权限模型与沙盒](147-Harness可观测性.md)
 - [14.3 权限模型与沙盒](148-指令文件加载机制.md)
 - [143-权限模型与沙盒](README.md)
-- [14.3 权限模型与沙盒](../../topics/18-提示工程与上下文工程/186-DESIGN.md 与意图工程.md)
+- [14.3 权限模型与沙盒](../../topics/18-提示工程与上下文工程/186-DESIGN.md与意图工程.md)
+
+---
+title: "14.4 上下文与状态管理"
+date: "2026-06-18"
+lang: zh-CN
+---
 
 ## 14.4 上下文与状态管理
 
@@ -403,10 +433,16 @@ Anthropic 平台级的 Context Editing 能力（`clear_tool_uses_20250919`）在
 
 ## 📎 被以下章节引用
 
-- [14.4 上下文与状态管理](146-多 Agent 编排引擎.md)
+- [14.4 上下文与状态管理](146-多Agent编排引擎.md)
 - [14.4 上下文与状态管理](148-指令文件加载机制.md)
-- [14.4 上下文与状态管理](149-Meta-Harness 自动化治理.md)
+- [14.4 上下文与状态管理](149-Meta-Harness自动化治理.md)
 - [144-上下文与状态管理](README.md)
+
+---
+title: "14.5 Agent 生命周期管理"
+date: "2026-06-18"
+lang: zh-CN
+---
 
 ## 14.5 Agent 生命周期管理
 
@@ -439,7 +475,7 @@ flowchart LR
     style COMPLETED fill:#e8f5e9
     style FAILED fill:#fce4ec
     style TIMED_OUT fill:#fff3e0
-```mermaid
+```
 
 ### 各框架的状态机对比
 
@@ -505,7 +541,7 @@ flowchart TB
     style Normal fill:#e8f5e9
     style Crash fill:#fce4ec
     style DB fill:#e3f2fd
-```mermaid
+```
 
 **四项核心机制**：
 
@@ -541,6 +577,12 @@ Devin 定义了递增的四级恢复策略，从自动化到人工介入：
 ## 📎 被以下章节引用
 
 - [145-Agent 生命周期管理](README.md)
+
+---
+title: "14.6 多 Agent 编排引擎"
+date: "2026-06-18"
+lang: zh-CN
+---
 
 ## 14.6 多 Agent 编排引擎
 
@@ -582,7 +624,7 @@ Devin 定义了递增的四级恢复策略，从自动化到人工介入：
 
 **纯 Prompt 式**：Cursor 的 Composer 指令、Windsurf 的 Cascade 对话指令、Spec Kit/OpenSpec/BMAD-Method 的记忆文件和模板编排。
 
-Declarative 方案的 YAML frontmatter 已成为事实标准的 Agent 配置格式——Claude Code、OpenClaw、DevFlow、MCP Agent Swarm 均采用此模式。Dapr Agents v1.0 则代表了另一种方向：将 Agent 编排完全融入云原生基础设施。Cognition（Devin/Windsurf 母公司）明确拒绝了"非结构化的协商 Agent 群"——称其"基本上是干扰"，坚持写入单线程化、智能并行化。
+YAML frontmatter 是声明式 Agent 配置中的一种常见模式，Claude Code、OpenClaw、DevFlow、MCP Agent Swarm 等工具采用了相似方案，但字段语义与兼容性尚未形成统一标准。Dapr Agents v1.0 代表另一种方向：将 Agent 编排融入云原生基础设施。Cognition 的公开实践则强调控制非结构化协商，优先采用单线程主线和有边界的并行化。这些分歧说明编排形态仍在竞争，而不是已经收敛。
 
 ---
 
@@ -593,18 +635,24 @@ Declarative 方案的 YAML frontmatter 已成为事实标准的 Agent 配置格�
 ## 交叉引用
 
 - [14.4 上下文与状态管理](144-上下文与状态管理.md) — 子 Agent 的上下文隔离机制
-- [16.3 角色分工与责任边界](../../topics/16-多 Agent 系统与协作/163-角色分工与责任边界.md) — 多 Agent 系统中的角色专业化
-- [16.2 多 Agent 通信与协调](../../topics/16-多 Agent 系统与协作/162-多 Agent 通信与协调.md) — Agent 间通信协议的深入分析
+- [16.3 角色分工与责任边界](../../topics/16-多Agent系统与协作/163-角色分工与责任边界.md) — 多 Agent 系统中的角色专业化
+- [16.2 多 Agent 通信与协调](../../topics/16-多Agent系统与协作/162-多Agent通信与协调.md) — Agent 间通信协议的深入分析
 
 ---
 
 ## 📎 被以下章节引用
 
-- [14.6 多 Agent 编排引擎](141-Harness 架构模型.md)
+- [14.6 多 Agent 编排引擎](141-Harness架构模型.md)
 - [14.4 上下文与状态管理](144-上下文与状态管理.md)
 - [146-多 Agent 编排引擎](README.md)
-- [16.2 多 Agent 通信与协调](../../topics/16-多 Agent 系统与协作/162-多 Agent 通信与协调.md)
-- [16.3 角色分工与责任边界](../../topics/16-多 Agent 系统与协作/163-角色分工与责任边界.md)
+- [16.2 多 Agent 通信与协调](../../topics/16-多Agent系统与协作/162-多Agent通信与协调.md)
+- [16.3 角色分工与责任边界](../../topics/16-多Agent系统与协作/163-角色分工与责任边界.md)
+
+---
+title: "14.7 Harness 的可观测性"
+date: "2026-06-18"
+lang: zh-CN
+---
 
 ## 14.7 Harness 的可观测性
 
@@ -657,7 +705,7 @@ LangCost（开源 npm 包）代表了本地成本智能方向——6 条浪费�
 
 ## 交叉引用
 
-- [17.1 Agent 可观测性三支柱](../../topics/17-可观测性与评估/171-Agent 可观测性三支柱.md) — 更深入的可观测性框架分析
+- [17.1 Agent 可观测性三支柱](../../topics/17-可观测性与评估/171-Agent可观测性三支柱.md) — 更深入的可观测性框架分析
 - [17.3 成本可观测性](../../topics/17-可观测性与评估/173-成本可观测性.md) — Token 消耗与成本归因的详细实践
 - [14.3 权限模型与沙盒](143-权限模型与沙盒.md) — 工具执行收据与权限控制的结合
 
@@ -665,11 +713,17 @@ LangCost（开源 npm 包）代表了本地成本智能方向——6 条浪费�
 
 ## 📎 被以下章节引用
 
-- [14.7 Harness 可观测性](141-Harness 架构模型.md)
+- [14.7 Harness 可观测性](141-Harness架构模型.md)
 - [14.3 权限模型与沙盒](143-权限模型与沙盒.md)
 - [147-Harness 可观测性](README.md)
-- [17.1 Agent 可观测性三支柱](../../topics/17-可观测性与评估/171-Agent 可观测性三支柱.md)
+- [17.1 Agent 可观测性三支柱](../../topics/17-可观测性与评估/171-Agent可观测性三支柱.md)
 - [17.3 成本可观测性](../../topics/17-可观测性与评估/173-成本可观测性.md)
+
+---
+title: "14.8 指令文件加载机制"
+date: "2026-06-18"
+lang: zh-CN
+---
 
 ## 14.8 指令文件加载机制
 
@@ -699,7 +753,7 @@ LangCost（开源 npm 包）代表了本地成本智能方向——6 条浪费�
 │  - 接收 Harness 组装好的上下文           │
 │  - 不知道路径规则是动态注入的 ☆          │
 └──────────────────────────────────────────┘
-```text
+```
 
 Harness 的五项核心职责：(1) 会话初始化——加载 CLAUDE.md、CLAUDE.local.md、父目录 CLAUDE.md、rules/*.md（无 paths 者），(2) 上下文组装——拼装 System Prompt + 对话历史，(3) 工具调用拦截——权限检查→Hook 执行→实际操作，(4) 路径规则匹配——仅在 Read 工具调用时触发，(5) 上下文压缩——从磁盘重读 CLAUDE.md 和 rules/。
 
@@ -734,7 +788,7 @@ Step 3: ★ Harness 拦截层 —— 路径规则生效时刻 ★
 
 Step 4: Harness 把 tool_result 发回 API
         Claude 看到：文件代码 + controller.md 约束
-```text
+```
 
 **哪些工具触发路径匹配**：
 
@@ -774,7 +828,7 @@ Harness 检查：
   → controller.md 不加载
 
 后果：Claude 写 ProductController 时看不到 controller.md 的约束
-```text
+```
 
 社区将此问题跟踪为 `anthropics/claude-code#23478`。已知缓解方案是通过 PreToolUse Hook 强制新建文件前先 Read：
 
@@ -788,7 +842,7 @@ Harness 检查：
     }]
   }
 }
-```json
+```
 
 原理：Hook 阻止 Write → 提示 "请先 Read" → Claude 执行 Read（文件不存在但路径匹配触发）→ 规则注入 → 再次 Write 时规则已在上下文中。这种"rules-on-create Hook"实际中将新建文件的规则覆盖率从 ~0% 提升至接近 100%。
 
@@ -810,7 +864,7 @@ paths:
 ---
 paths: "**/controller/**,**/*Controller.java"
 ---
-```yaml
+```
 
 这是社区发现的最常见的配置错误。`tools:`、`disallowedTools:`、`allowed-tools:` 字段同理。
 
@@ -849,6 +903,12 @@ Claude Code 的 Read 触发模式是**唯一按需注入**的实现——在当�
 - [148-指令文件加载机制](README.md)
 - [14.8 指令文件加载机制](../../topics/18-提示工程与上下文工程/183-指令文件工程.md)
 
+---
+title: "14.9 Meta-Harness：AI 管理 AI 的规则"
+date: "2026-06-18"
+lang: zh-CN
+---
+
 ## 14.9 Meta-Harness：AI 管理 AI 的规则
 
 > ⚠️ **方法限定**：Meta-Harness 是 2026 年社区新兴概念，非正式学科。所述工具为社区维护的 npm 包，成熟度各异。done-gate.js 案例为单一个人实验，普适性待验证。
@@ -866,7 +926,7 @@ Harness 工程本身也是一个软件工程问题。Meta-Harness 的核心命�
 Meta-Harness：
   AI 分析项目 → AI 起草规则 → 人审查 → AI 执行巡检 →
   AI 发现腐化 → AI 提议修改 → 人审批 → AI 应用变更
-```text
+```
 
 人从**执行者**变成**裁决者**。这直接呼应了 VILA-Lab 的发现——如果 98.4% 的 Harness 代码是确定性基础设施，那么这 98.4% 的创建和维护本身可以部分自动化。
 
@@ -910,7 +970,7 @@ Step 3: 人工审查（不可跳过）
   □ Hook 逻辑是否正确？边界条件是否覆盖？
 
 Step 4: 提交 → PR 合入仓库
-```text
+```
 
 ### 阶段 2：日常巡检（Audit）
 
@@ -930,7 +990,7 @@ Step 4: 提交 → PR 合入仓库
 每次 Review 重复意见   → 建议创建一个 Skill
 每次 Bug 溜过门禁     → 建议新增一个 Hook
 每次发现防御性规则堆积 → 建议删除为一次性事故添加的规则
-```text
+```
 
 ---
 
@@ -992,7 +1052,7 @@ Step 4: 提交 → PR 合入仓库
 
 Meta-Harness 概念与多个现有主题交叉：
 
-- [12.4 Agent 指令文件成为基础设施](../../topics/12-横切主题/README.md#124-agent 指令文件成为基础设施) — Meta-Harness 代表了指令文件演进的第 5 阶段
+- [12.4 Agent 指令文件成为基础设施](../../topics/12-横切主题/README.md#124-agent-指令文件成为基础设施) — Meta-Harness 代表了指令文件演进的第 5 阶段
 - [17.4 回归检测与告警](../../topics/17-可观测性与评估/174-回归检测与告警.md) — 巡检和复盘本质上是针对 Harness 规则的质量回归检测
 - [14.4 上下文与状态管理](144-上下文与状态管理.md) — Auto Memory 是 Meta-Harness 的数据基础
 

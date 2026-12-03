@@ -8,8 +8,8 @@ lang: zh-CN
 
 > **📌 TL;DR — 本章核心发现** · ⏱ 30 分钟（全章深读）
 >
-> 1. **Agent 可观测性需要新三支柱** — 传统 Trace/Log/Metrics 不足以覆盖 Agent 行为，需要增加：推理链追踪（Chain-of-Thought Trace）、工具调用审计（Tool Call Audit）、幻觉检测（Hallucination Detection）
-> 2. **LLM-as-Judge 是评估的支柱但有盲区** — 用 LLM 评估 LLM 输出存在自我偏好偏差，需要多模型交叉验证 + 人工抽样校准
+> 1. **Agent 可观测性需要扩展传统三支柱** — 重点记录上下文来源、决策摘要、工具调用、状态变化和策略判定，不依赖不可稳定获取的隐藏思维链
+> 2. **LLM-as-Judge 是可扩展的辅助评估器** — 它存在自我偏好和相关错误，需要确定性指标、独立数据与人工抽样校准
 > 3. **成本归因是 Agent 可观测性的独特维度** — 每个 Agent 调用的 Token 消耗、工具调用次数、端到端延迟需要精确追踪和归因到具体任务/用户
 > 4. **OpenTelemetry GenAI Semantic Conventions 正在标准化** — 2026 年发布的语义约定为 Agent 追踪提供了统一的数据模型，Langfuse/Arize/W&B Weave 等工具正在接入
 
@@ -19,7 +19,7 @@ lang: zh-CN
 
 ## 目录
 
-- [17.1 Agent 可观测性三支柱](./171-Agent 可观测性三支柱.md)
+- [17.1 Agent 可观测性三支柱](./171-Agent可观测性三支柱.md)
 - [17.2 质量评估体系](./172-质量评估体系.md)
 - [17.3 成本可观测性](./173-成本可观测性.md)
 - [17.4 回归检测与告警](./174-回归检测与告警.md)
@@ -43,17 +43,17 @@ lang: zh-CN
 
 ## 交叉引用
 
-- **06 测试与 QA** — [覆盖率信号贬值](../06-测试与 QA/README.md)与本章"行为覆盖率"（17.2.3）形成信号体系的完整迁移路径：从代码覆盖率 → 突变测试 → Agent 行为覆盖率
+- **06 测试与 QA** — [覆盖率信号贬值](../06-测试与QA/README.md)与本章"行为覆盖率"（17.2.3）形成信号体系的完整迁移路径：从代码覆盖率 → 突变测试 → Agent 行为覆盖率
 - **08 生产运维** — [闭环学习架构](../08-生产运维/README.md)（Observe→Detect→Diagnose→Remediate→Verify→Learn）是 Agent 可观测性的应用场景；FinOps（08.5.6）是成本可观测性（17.3）的运维实例
-- **14 Agent-Harness** — [Harness 可观测性](../14-Agent-Harness 与运行时/147-Harness 可观测性.md)是本章三支柱的 Harness 层实现
+- **14 Agent-Harness** — [Harness 可观测性](../14-Agent-Harness与运行时/147-Harness可观测性.md)是本章三支柱的 Harness 层实现
 - **12 横切主题** — [信号体系崩溃与重建](../12-横切主题/README.md)是本章度量迁移的宏观背景
 
 ---
 
 ## 📎 被以下章节引用
 
-- [第 17 章：可观测性与评估](../14-Agent-Harness 与运行时/README.md)
-- [17.1 Agent 可观测性三支柱](171-Agent 可观测性三支柱.md)
+- [第 17 章：可观测性与评估](../14-Agent-Harness与运行时/README.md)
+- [17.1 Agent 可观测性三支柱](171-Agent可观测性三支柱.md)
 - [17.2 质量评估体系](172-质量评估体系.md)
 - [17.3 成本可观测性](173-成本可观测性.md)
 - [17.4 回归检测与告警](174-回归检测与告警.md)

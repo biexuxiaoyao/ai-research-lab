@@ -90,7 +90,7 @@ lang: zh-CN
 
 ```text
 检索(Retrieve) → 选择(Select) → 排序(Order) → 格式化(Format) → 校准(Calibrate)
-```text
+```
 
 | 阶段 | 方法 | 代表工作 | 关键数据 |
 |------|------|---------|---------|

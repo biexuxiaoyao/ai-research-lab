@@ -97,6 +97,6 @@ lang: zh-CN
 
 ## 交叉引用
 
-- [14.8 指令文件加载机制](../topics/14-Agent-Harness 与运行时/148-指令文件加载机制.md) — Harness 拦截层与路径规则触发机制
-- [14.9 Meta-Harness 自动化治理](../topics/14-Agent-Harness 与运行时/149-Meta-Harness 自动化治理.md) — Harness 本身的自动化维护
+- [14.8 指令文件加载机制](../topics/14-Agent-Harness与运行时/148-指令文件加载机制.md) — Harness 拦截层与路径规则触发机制
+- [14.9 Meta-Harness 自动化治理](../topics/14-Agent-Harness与运行时/149-Meta-Harness自动化治理.md) — Harness 本身的自动化维护
 - [18.3 指令文件工程](../topics/18-提示工程与上下文工程/183-指令文件工程.md) — CLAUDE.md 的设计哲学与治理最佳实践

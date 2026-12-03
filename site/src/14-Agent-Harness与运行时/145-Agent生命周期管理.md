@@ -1,3 +1,9 @@
+---
+title: "14.5 Agent 生命周期管理"
+date: "2026-06-18"
+lang: zh-CN
+---
+
 ## 14.5 Agent 生命周期管理
 
 > Agent 生命周期管理在 2025-2026 年从"尽力而为"到"正式状态机 + 崩溃恢复"完成了关键跃迁。Dapr Agents v1.0 的持久化工作流代表了当前最成熟的工程方案——Agent 不再是一次性的"函数调用"，而是可暂停、可恢复、可审计的长期运行实体。
@@ -29,7 +35,7 @@ flowchart LR
     style COMPLETED fill:#e8f5e9
     style FAILED fill:#fce4ec
     style TIMED_OUT fill:#fff3e0
-```mermaid
+```
 
 ### 各框架的状态机对比
 
@@ -95,7 +101,7 @@ flowchart TB
     style Normal fill:#e8f5e9
     style Crash fill:#fce4ec
     style DB fill:#e3f2fd
-```mermaid
+```
 
 **四项核心机制**：
 
@@ -130,4 +136,4 @@ Devin 定义了递增的四级恢复策略，从自动化到人工介入：
 
 ## 📎 被以下章节引用
 
-- [145-Agent生命周期管理](README.md)
+- [145-Agent 生命周期管理](README.md)

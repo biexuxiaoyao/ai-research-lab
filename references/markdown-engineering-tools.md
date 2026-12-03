@@ -169,7 +169,7 @@ steps:
 RESEARCH-OUTLINE.md 中的节点编号（如 1.1.1）
     ↓ 被交叉引用
 topics/01-需求工程/README.md  ← 定义节点
-topics/04-后端与 API/README.md  ← "如 1.1.1 节所述"
+topics/04-后端与API/README.md  ← "如 1.1.1 节所述"
 reports/10-交叉洞察.md        ← "SDD 三层模型揭示了..."
     ↓ 使用 wiki-link 语法
 [[01-需求工程#1.1.1 SDD 三层成熟度模型]]

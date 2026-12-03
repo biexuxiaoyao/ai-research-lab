@@ -10,14 +10,52 @@
 """
 
 import json
-import os
 import re
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).parent
-MD_FILES = list(ROOT.glob("**/*.md"))
 EXIT_CODE = 0
+
+
+def source_markdown_files():
+    """Return canonical Markdown sources, excluding generated publication copies."""
+    files = []
+    for path in ROOT.rglob("*.md"):
+        rel_text = str(path.relative_to(ROOT)).replace("\\", "/")
+        if any(part in rel_text for part in (
+            "site/src", "site/book", "reports/split", "node_modules", ".git"
+        )):
+            continue
+        if path.name == "研究报告-pdf-ready.md":
+            continue
+        files.append(path)
+    return sorted(files)
+
+
+def mask_code(text):
+    """Mask fenced and inline code while preserving offsets for line reporting."""
+    masked = []
+    in_fence = False
+    fence_marker = None
+
+    for line in text.splitlines(keepends=True):
+        stripped = line.lstrip()
+        marker = stripped[:3] if stripped.startswith(("```", "~~~")) else None
+
+        if marker and (not in_fence or marker == fence_marker):
+            in_fence = not in_fence
+            fence_marker = marker if in_fence else None
+            masked.append("".join("\n" if ch == "\n" else " " for ch in line))
+            continue
+
+        if in_fence:
+            masked.append("".join("\n" if ch == "\n" else " " for ch in line))
+            continue
+
+        masked.append(re.sub(r'`[^`\n]*`', lambda m: " " * len(m.group(0)), line))
+
+    return "".join(masked)
 
 
 def extract_links(filepath):
@@ -25,10 +63,7 @@ def extract_links(filepath):
     text = filepath.read_text(encoding="utf-8")
     links = []
 
-    # 移除代码块区域（```...```)
-    cleaned = re.sub(r'```[^`]*```', '', text, flags=re.DOTALL)
-    # 移除内联代码 (`...`)
-    cleaned = re.sub(r'`[^`]+`', '', cleaned)
+    cleaned = mask_code(text)
 
     # [text](path.md) 或 [text](path.md#anchor)
     for m in re.finditer(r'\[([^\]]*)\]\(([^)]+)\)', cleaned):
@@ -125,7 +160,7 @@ def main():
     total_links = 0
     broken = []
 
-    for md_file in sorted(MD_FILES):
+    for md_file in source_markdown_files():
         rel = md_file.relative_to(ROOT)
         links = extract_links(md_file)
 

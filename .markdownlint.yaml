@@ -1,19 +1,24 @@
-# MD013: line length - relaxed for Chinese text
-MD013:
-  line_length: 300
-  code_blocks: false
-  tables: false
-  headings: false
+# MD013: Chinese prose and source tables are intentionally not hard-wrapped
+MD013: false
 
-# MD024: multiple headings with same content - allowed for chapter structure
-MD024:
-  siblings_only: true
+# MD024: repeated letter headings and assembled chapter fragments are intentional
+MD024: false
 
 # MD033: inline HTML - allowed for Mermaid and special formatting
 MD033: false
 
 # MD041: first line heading - not required for topic fragments
 MD041: false
+
+# MD025: YAML frontmatter titles are metadata, not duplicate visible H1 headings
+MD025: false
+
+# MD034/MD036: research notes use source URLs and bold lead-ins intentionally
+MD034: false
+MD036: false
+
+# MD051: custom anchor checker handles CJK/Pandoc anchor behavior
+MD051: false
 
 # MD046: code block style - fenced only
 MD046:
@@ -34,3 +39,6 @@ MD022: false
 
 # MD032: blanks around lists - relaxed for checklists
 MD032: false
+
+# MD028: multi-paragraph blockquotes are used for audit notes
+MD028: false

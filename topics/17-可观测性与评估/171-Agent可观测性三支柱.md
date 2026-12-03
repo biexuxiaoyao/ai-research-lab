@@ -26,7 +26,7 @@ flowchart TB
         end
         subgraph LOG["📝 Log — 结构化日志"]
             L1["📋 五大类别 Schema<br/>决策/请求/响应/错误/性能"]
-            L2["🧠 reasoning 思考链记录"]
+            L2["🧾 决策摘要与证据引用"]
             L3["⚠️ error.type 分类<br/>timeout/rate_limit/api_error"]
             L4["🔍 全文检索 + 关联查询"]
         end
@@ -34,7 +34,7 @@ flowchart TB
             M1["✅ 成功率 / 延迟 P50 P95 P99"]
             M2["💰 Token 消耗 + 成本归因"]
             M3["🎯 LLM-as-Judge 质量评分"]
-            M4["🚨 告警：连续失败率 >10%"]
+            M4["🚨 告警：相对基线的异常变化"]
         end
     end
     TRACE -->|"Span 关联"| LOG
@@ -79,7 +79,7 @@ OpenTelemetry 社区和 OpenInference 项目共同定义了 GenAI Span 的标准
   "llm.usage.total_tokens": 557, "llm.usage.cost": 0.012 }
 // 响应属性
 { "llm.response.status": "completed", "llm.response.duration": 2300 }
-```json
+```
 
 2025 年的最佳实践共识是：**Langfuse 做 Trace 存储+Prompt 管理，Promptfoo 做 CI 回归测试，两者配对是目前最成熟的开源方案。**
 
@@ -169,6 +169,7 @@ OpenTelemetry 社区和 OpenInference 项目共同定义了 GenAI Span 的标准
 **定义**：从触发/请求到任务完成的端到端耗时。
 
 **子指标：**
+
 | 子指标 | 定义 | 用途 |
 |---|---|---|
 | Time to First Token (TTFT) | Agent 产生第一个 Response Token 前的延迟 | 感知性能和用户体验 |
@@ -199,5 +200,5 @@ OpenTelemetry 社区和 OpenInference 项目共同定义了 GenAI Span 的标准
 
 ## 📎 被以下章节引用
 
-- [17.1 Agent 可观测性三支柱](../14-Agent-Harness 与运行时/147-Harness 可观测性.md)
+- [17.1 Agent 可观测性三支柱](../14-Agent-Harness与运行时/147-Harness可观测性.md)
 - [17.1 Agent 可观测性三支柱](README.md)

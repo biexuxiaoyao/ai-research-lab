@@ -20,7 +20,7 @@
   - [上下文与状态管理](14-Agent-Harness与运行时/144-上下文与状态管理.md)
   - [Agent 生命周期管理](14-Agent-Harness与运行时/145-Agent生命周期管理.md)
   - [多 Agent 编排引擎](14-Agent-Harness与运行时/146-多Agent编排引擎.md)
-  - [Harness可观测性](14-Agent-Harness与运行时/147-Harness可观测性.md)
+  - [Harness 可观测性](14-Agent-Harness与运行时/147-Harness可观测性.md)
   - [指令文件加载机制](14-Agent-Harness与运行时/148-指令文件加载机制.md)
   - [Meta-Harness 自动化治理](14-Agent-Harness与运行时/149-Meta-Harness自动化治理.md)
 - [模型选型与评估](15-模型选型与评估/README.md)
