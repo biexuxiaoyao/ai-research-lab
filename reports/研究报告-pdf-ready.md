@@ -1,6 +1,6 @@
 ---
 title: 'AI 驱动软件工程范式变革 — 完整研究报告'
-date: '2026-06-17'
+date: '2026-12-03'
 lang: zh-CN
 toc: true
 toc-depth: 3
@@ -5198,7 +5198,7 @@ lang: zh-CN
 - **Promptfoo** (回归/红队) + **Braintrust** (实验+评分)
 - **Langfuse** (链路+Prompt) + 独立 eval runner (DeepEval/Promptfoo)
 
-_来源: [futureagi.com Best Prompt Testing Frameworks 2026](https://futureagi.com/blog/best-prompt-testing-frameworks-2026/), [futureagi.com Langfuse Alternatives](https://futureagi.com/blog/langfuse-alternatives-2026/), [Youngju Agent Evaluation Systems 2026](https://www.youngju.dev/blog/culture/2026-05-14-agent-evaluation-systems-2026-inspect-ai-promptfoo-phoenix-langsmith-openai-evals-deep-dive-2026.en)_
+_来源: [futureagi.com Best Prompt Testing Frameworks 2026](https://futureagi.com/blog/best-prompt-testing-frameworks-2026/), [futureagi.com Langfuse Alternatives](https://futureagi.com/blog/langfuse-alternatives-2026/)_
 
 ## 15.3.2 LLM-as-Judge 的可靠性
 
@@ -5393,7 +5393,7 @@ _来源: [Anthropic 定价](https://platform.claude.com/docs/en/about-claude/pri
 - **OpenAI 自动缓存**：简单工作负载首选，零工程投入；但 GPT-6 的缓存写入按 1.25× 计费，短 TTL 场景要算净收益
 - **Anthropic 显式缓存**：生产级长提示系统首选（缓存读取约为基价 2.5-10%，即 90-97.5% 折扣）；按 2026-12 价目，同等 3B 输入下 Opus 5.5 全命中约 $600 vs GPT-6 全命中约 $3,000，约 **5 倍**差距（推算，未计写入与命中率）
 
-_来源: [Don't Break the Cache (arXiv:2601.06007)](https://browse-export.arxiv.org/abs/2601.06007v1), [Anthropic 定价与缓存](https://platform.claude.com/docs/en/about-claude/pricing), [OpenAI GPT-6 Astra](https://developers.openai.com/api/docs/models/gpt-6-astra), [UsageBox](https://usagebox.com/articles/prompt-caching-cost-optimization-claude-gpt-gemini-2026), [Dev.to Production Guide](https://dev.to/alexcloudstar/prompt-caching-in-2026-anthropic-vs-openai-vs-gemini-for-production-apps-433i)_
+_来源: [Don't Break the Cache (arXiv:2601.06007)](https://browse-export.arxiv.org/abs/2601.06007v1), [Anthropic 定价与缓存](https://platform.claude.com/docs/en/about-claude/pricing), [OpenAI GPT-6 Astra](https://developers.openai.com/api/docs/models/gpt-6-astra), [Dev.to Production Guide](https://dev.to/alexcloudstar/prompt-caching-in-2026-anthropic-vs-openai-vs-gemini-for-production-apps-433i)_
 
 ## 15.4.3 自托管 vs API 模型 TCO 对比
 

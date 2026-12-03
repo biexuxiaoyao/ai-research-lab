@@ -80,7 +80,7 @@ owner: "verifier-e"
 
 ### E07 · 成立但口径需限定
 - **位置**：`topics/11-法律合规与知识产权/README.md:34`。
-- **三票**：A ✅ [GitHub 官方博客](https://github.blog/news-insights/product-news/introducing-code-referencing-for-github-copilot/)：开启过滤器时，将约 150 字符上下文的建议与公开代码比对，约 1% 命中；B ✅ [第九巡回法院判例解读](https://www.haynesboone.com/news/alerts/ai-legal-news-ninth-circuit-rejects-dmca-section-1202b-theory.pdf) 引 GitHub 150 字符去重过滤器；C ❌ "1% 的训练数据逐字匹配"简化过度：官方是"约 1% 的建议匹配**公开代码**"，且限定在启用过滤器、带上下文的条件。
+- **三票**：A ✅ [GitHub 官方博客](https://github.blog/news-insights/product-news/introducing-code-referencing-for-github-copilot/)：开启过滤器时，将约 150 字符上下文的建议与公开代码比对，约 1% 命中；B ✅ [第九巡回法院判例解读](https://www.haynesboone.com/news/alerts/ai-legal-news-ninth-circuit-rejects-dmca-section-1202%28b%29-theory.pdf) 引 GitHub 150 字符去重过滤器；C ❌ "1% 的训练数据逐字匹配"简化过度：官方是"约 1% 的建议匹配**公开代码**"，且限定在启用过滤器、带上下文的条件。
 - **口径差**：原口径 1% ≈ 长建议中匹配公开代码的比例（可被过滤器拦下的那部分）；报告写成"1% 情况下可能生成训练数据逐字匹配"，易被读成全部补全输出的 1%。
 - **改法**：改为"GitHub 披露：启用重复检测时，约 1% 的长建议（≥150 字符）匹配公开代码；该比例不能外推为全部输出"。
 

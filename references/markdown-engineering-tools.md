@@ -127,7 +127,7 @@ steps:
 |------|------|----------|------|
 | **[lychee](https://github.com/lycheeverse/lychee)** ⭐ | Rust | 外部 URL + 本地路径 + 锚点 | 速度最快，官方 GitHub Action，生态最成熟 |
 | **[Linkspector](https://github.com/UmbrellaDocs/linkspector)** | TS | 外部 URL + JS 渲染页面 | Puppeteer 渲染 SPA 页面，**误报率极低** |
-| **[Zenzic](https://github.com/PythonWoods/zenzic)** | Python | 链接 + 锚点 + 孤立文件 + 安全 | **安全扫描**—检测泄露的 API Key、路径遍历攻击 |
+| **[Zenzic](https://pypi.org/project/zenzic/)** | Python | 链接 + 锚点 + 孤立文件 + 安全 | **安全扫描**—检测泄露的 API Key、路径遍历攻击 |
 | **[md-kit](https://www.npmjs.com/package/@safetnsr/md-kit)** | TS | `[[wikilinks]]` + 相对路径 | **自动修复**—`md-kit fix` 修正断链，`md-kit mv` 移动文件并更新所有引用 |
 
 ### 4.2 快速对比
@@ -217,7 +217,7 @@ rule:
 
 | 工具 | 核心能力 |
 |------|----------|
-| **[sem](https://github.com/tom-doerr/sem_cli)** | tree-sitter 实体级 diff。支持 Markdown。`sem diff`（语义 diff）/ `sem entities`（列出实体）/ `sem impact`（变更影响传播分析）/ `sem context`（为 LLM 优化的 token 预算上下文） |
+| **[sem](https://github.com/Ataraxy-Labs/sem)** | tree-sitter 实体级 diff。支持 Markdown。`sem diff`（语义 diff）/ `sem entities`（列出实体）/ `sem impact`（变更影响传播分析）/ `sem context`（为 LLM 优化的 token 预算上下文） |
 | **[SemShift](https://pypi.org/project/semshift/)** | 语义漂移检测。按标题对齐文档 → 检测含义变化（如 "do not share" → "may share" → 标记 CRITICAL）。专为 Markdown 文档/策略/研究草稿设计 |
 | **[aura-merge](https://crates.io/crates/aura-merge)** | 按文件类型选择合并策略——`.md` 用结构感知合并、`.json` 用 Key 级深度合并。为"多 AI Agent 并行编辑同一文件"场景设计 |
 

@@ -67,7 +67,8 @@ def extract_links(filepath):
     cleaned = mask_code(text)
 
     # [text](path.md) 或 [text](path.md#anchor)
-    for m in re.finditer(r'\[([^\]]*)\]\(([^)]+)\)', cleaned):
+    # 允许 URL 内出现一层括号（如 .../section-1202(b)-theory.pdf）
+    for m in re.finditer(r'\[([^\]]*)\]\(((?:[^()\s]|\([^()\s]*\))+)\)', cleaned):
         target = m.group(2)
         # 跳过外部 URL
         if target.startswith(("http://", "https://", "mailto:", "#")):
@@ -160,7 +161,7 @@ def resolve_link(filepath, link_type, target):
 EXTERNAL_TIMEOUT = 10
 EXTERNAL_WORKERS = 8
 # 这些状态码视为「目标存活但不欢迎探测」，不算死链
-BLOCKED_CODES = {401, 403, 418, 429, 999}
+BLOCKED_CODES = {401, 402, 403, 418, 429, 999}
 
 
 def collect_external_links():
@@ -169,7 +170,7 @@ def collect_external_links():
 
     for md_file in source_markdown_files():
         text = mask_code(md_file.read_text(encoding="utf-8"))
-        for m in re.finditer(r'\[[^\]]*\]\((https?://[^)\s]+)\)', text):
+        for m in re.finditer(r'\[[^\]]*\]\((https?://(?:[^()\s]|\([^()\s]*\))+)\)', text):
             url = m.group(1).rstrip('.,;')
             urls.setdefault(url, []).append(str(md_file.relative_to(ROOT)))
     return urls
@@ -181,14 +182,34 @@ def probe_external(url):
     try:
         result = subprocess.run(
             ["curl", "-sS", "-o", "/dev/null", "-L", "-m", str(EXTERNAL_TIMEOUT),
-             "-A", "Mozilla/5.0 (link-check)", "-w", "%{http_code}", url],
+             "-A", ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
+                    "AppleWebKit/537.36 (KHTML, like Gecko) "
+                    "Chrome/158.0.0.0 Safari/537.36"),
+             "-H", "Accept: text/html,application/xhtml+xml,application/pdf,*/*",
+             "-w", "%{http_code}", url],
             capture_output=True, text=True, timeout=EXTERNAL_TIMEOUT + 5,
         )
         code = (result.stdout or "").strip()
         if code.isdigit():
             code = int(code)
             if code == 0:
-                return 0, True          # 连接失败 / DNS 失败
+                # 并发下偶发连接失败：重试一次，避免把慢站误判为死链
+                import time
+                time.sleep(1.5)
+                result = subprocess.run(
+                    ["curl", "-sS", "-o", "/dev/null", "-L", "-m", str(EXTERNAL_TIMEOUT),
+                     "-A", ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
+                            "AppleWebKit/537.36 (KHTML, like Gecko) "
+                            "Chrome/158.0.0.0 Safari/537.36"),
+                     "-w", "%{http_code}", url],
+                    capture_output=True, text=True, timeout=EXTERNAL_TIMEOUT + 5,
+                )
+                retry = (result.stdout or "").strip()
+                if retry.isdigit():
+                    code = int(retry)
+                    if 200 <= code < 400 or code in BLOCKED_CODES:
+                        return code, False
+                return 0, True
             if 200 <= code < 400:
                 return code, False
             if code in BLOCKED_CODES:

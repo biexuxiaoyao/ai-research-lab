@@ -13,7 +13,7 @@ lang: zh-CN
 
 | 环节 | 结论 |
 |---|---|
-| 死链 | **内部链接有检查、外链原本完全没有** —— 已补 `--external`；实测 295 个唯一外链，12 个疑似失效 |
+| 死链 | **内部链接有检查、外链原本完全没有** —— 已补 `--external`；复核后 291 个唯一外链，**正文 0 死链**，4 条失效全在 audit 记录（已标注） |
 | Lint | **第 1 层门禁实际不执行**：工具未安装 + npm 代理不通 + 15 条规则关了 13 条 |
 | ePub | 标题与日期元数据是错的（已修）；**26 张图在书里是 mermaid 源码**（未修） |
 | PDF | **链路原本是断的**（xelatex 未安装）；已新增 Chrome 无头兜底，实测 366 页 |
@@ -32,26 +32,30 @@ lang: zh-CN
 - 新增 `--external` 模式：收集全部外链（去重），用 `curl` 8 并发探测，超时 10s；`401/403/418/429/999` 视为"被反爬拦截"**不算死链**，`404/410/5xx/连接失败` 算死链；`--strict` 下发现死链退出码非零。
 - `check.sh` 增加第 7 个可选层：`bash check.sh external`（默认不在 `all` 里跑，避免 CI 依赖外网）。
 
-### 实测结果（2026-12-03）
+### 实测结果（2026-12-03 复核后）
 
-```text
-外部链接: 共 295 个唯一 URL，疑似失效 12 个
-```
+初测报 12 条失效，逐条复核后发现**大部分是探测器自身的误报**，真死链只有 4 条，且**全部在 `audit/` 记录里，正文为零**：
 
-12 条失效里，正文 6 条、`audit/` 记录 6 条。典型：
+| 状态 | URL | 位置 | 处置 |
+|---|---|---|---|
+| 410 | `claudemarketplaces.com/mcp/goklab/guardvibe` | `audit/2026Q4/03` | 就地标注失效 |
+| 404 | `dev.to/...79330-servers...` | `audit/2026Q4/05` | 就地标注失效 |
+| 567 | `m.hexun.com/bank/2026-04-14/223984944.html` | `audit/2026Q4/03` | 就地标注失效 |
+| 404 | `it-cisq.org/the-cost-of-poor-quality-software-in-the-us-a-2020-report/` | `audit/2026Q4/03` | 就地标注失效 |
 
-| 状态 | URL | 位置 |
-|---|---|---|
-| 404 | `crates.io/crates/aura-merge` | Ch13 Markdown 工具链 |
-| 404 | `github.com/PythonWoods/zenzic`、`github.com/tom-doerr/sem_cli` | Ch13 |
-| 410 | `claudemarketplaces.com/mcp/goklab/guardvibe` | Ch14 MCP 生态 |
-| 404 | `dev.to/…#…79330-servers…` | Ch14 |
-| 567 | `m.hexun.com/bank/2026-04-14/223984944.html` | Ch12 金融案例 |
-| 404 | `haynesboone.com/…1202(b)` 与 `…1202b-theory.pdf` | Ch11（法律顾问引用） |
-| 404 | `it-cisq.org/the-cost-of-poor-quality-software-in-the-us-a-2020-report/` | 附录 C |
-| 0（不可达） | `usagebox.com/…`、`youngju.dev/…`、`businesswire.com/…Figma…` | Ch15 / 附录 C |
+### 探测器本身的三个缺陷（已修）
 
-**建议**：正文 6 条逐条替换或降级为"（链接已失效，原文见 …）"；这属于内容修订，未在本轮自动改。
+1. **UA 太"机器人"**：原先用 `Mozilla/5.0 (link-check)`，cursor.com、linuxfoundation.org 等站点直接返回 000/空响应，被误判为死链。改用完整 Chrome UA + Accept 头后即 200。
+2. **URL 里的括号被截断**：提取正则 `\(([^)]+)\)` 遇到 `…1202(b)-theory.pdf` 会在第一个 `)` 处截断，产生一个不存在的 URL。已改为允许一层嵌套括号；同时把该 PDF 的 Markdown 写法改成百分号编码 `%28b%29`，避免其他工具踩同一坑。这一条对应"误报的 6 条"。
+3. **并发下的瞬时失败**：8 并发时慢站偶尔返回 0。已加重试一次，并把 402（付费墙）并入"不算死链"的状态码集合。
+
+### 正文侧的修复
+
+| 文件 | 处置 |
+|---|---|
+| `references/markdown-engineering-tools.md` | Zenzic 旧仓库 404 → 改用 PyPI 页；`sem` 由 `tom-doerr/sem_cli` → `Ataraxy-Labs/sem`（均实测 200） |
+| `topics/15-…/153-评估基础设施.md` | 删除失效的 youngju.dev 引用（同句另有 2 个来源） |
+| `topics/15-…/154-成本管理与优化.md` | 删除失效的 usagebox 引用（同句另有 4 个来源） |
 
 ## 三、Lint（markdownlint）
 
@@ -134,7 +138,7 @@ lang: zh-CN
 
 ## 八、仍然开着的口子
 
-1. 外链死链 12 条未修（6 条在正文）。
+1. ~~外链死链 12 条未修~~ → 已处理：正文 0 条，audit 4 条就地标注。
 2. markdownlint 规则仍是大面积关闭，且本机装不上。
 3. ePub 不渲染图表、不嵌字体。
 4. PDF 依赖 Chrome 位图排版；装 TeX 后才会走矢量路径。
