@@ -16,7 +16,7 @@ lang: zh-CN
 | 死链 | **内部链接有检查、外链原本完全没有** —— 已补 `--external`；复核后 291 个唯一外链，**正文 0 死链**，4 条失效全在 audit 记录（已标注） |
 | Lint | **第 1 层门禁实际不执行**：工具未安装 + npm 代理不通 + 15 条规则关了 13 条 |
 | ePub | 标题与日期元数据是错的（已修）；图表已预渲染成 PNG 嵌入（25 张，ePub 3.0 MB） |
-| PDF | **链路原本是断的**（xelatex 未安装）；已新增 Chrome 无头兜底，实测 366 页 |
+| PDF | 已补 Chrome 无头兜底；mermaid 改渲染 SVG 后图也是矢量，实测 321 页 / 5109 个矢量对象 |
 | 站点 | 编辑链接曾全 404（已修）；HTML 内部锚点 412 条全部有效 |
 | 思维导图 | 节点数口径与 stats 对齐；**已内联为离线单文件**（1.1 MB，断网可渲染 650 节点） |
 
@@ -124,9 +124,14 @@ lang: zh-CN
 |---|---|
 | **链路原本是断的** | `env-check` 显示 `xelatex ❌ 未安装`；`assemble.py` 也没有 `pdf` 子命令，只有 `pdf-ready` 与一段手工 pandoc 命令 |
 | 新增兜底 | `assemble.py pdf`：有 xelatex 走 pandoc，没有则用 Chrome/Chromium 无头打印 HTML |
-| 实测 | Chrome 158 生成 `reports/研究报告.pdf`，**366 页 / 8.5 MB**，中文正常（用系统字体，无需 TeX） |
+| 新增 `html` 模式 | `assemble.py html`：先把 mermaid 渲染成 **SVG**，再 pandoc 内联为 data URI，产出单文件 HTML |
+| 矢量校验 | PDF 321 页 / 10.6 MB：全文 `flowchart` 出现 **0** 次（图不再以源码形式出现），含 **5109 个矢量绘图对象**；文本本身一直是矢量（Chrome 打印不是位图） |
 
-注意：Chrome 路径的产物是位图化排版（目录可点、文本可搜），但不是矢量排版；正式出版物仍建议装 TeX。
+> 更正上一版说法：Chrome 打印的 PDF **文字一直是矢量**，之前的问题不是"位图化"，而是**图没有渲染**——HTML/PDF 链路里 mermaid 仍是源码块。现在改走 SVG 后，图也是矢量的。
+
+顺带修了两处表格损坏（缺表头分隔行会被 Markdown 当普通段落）：
+- `topics/07-CICD与DevOps/README.md`：表格分隔行被一段来源引用从中间截断，引文已移到表后；
+- `topics/13-Markdown工程化/README.md`：「核心发现」的 10 行表缺表头与分隔行，已补。
 
 ## 六、站点与思维导图
 
@@ -163,5 +168,5 @@ errors: []
 1. ~~外链死链 12 条未修~~ → 已处理：正文 0 条，audit 4 条就地标注。
 2. markdownlint 规则仍是大面积关闭，且本机装不上。
 3. ePub 已渲染图表；仍未内嵌 CJK 字体。
-4. PDF 依赖 Chrome 位图排版；装 TeX 后才会走矢量路径。
+4. PDF 走 Chrome 打印 + SVG 图，已是矢量；TeX 只在需要 LaTeX 级排版（交叉引用、公式、脚注）时才必要。
 5. 思维导图已离线化（`assets/markmap/` 约 1 MB 随仓库分发）。

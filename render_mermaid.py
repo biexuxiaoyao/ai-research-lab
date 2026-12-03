@@ -84,13 +84,14 @@ def candidates(source):
 
 
 def render_one(source, out_png, puppeteer_cfg, scale, workdir):
-    """渲染单个图，成功返回 True。失败时自动做一次引号清洗重试。"""
+    """渲染单个图，成功返回 True。失败时按候选清洗方案自动重试。"""
     mmd = Path(workdir) / (out_png.stem + ".mmd")
     mmd.write_text(source, encoding="utf-8")
 
     def run(src_path):
-        cmd = [str(MMDC), "-i", str(src_path), "-o", str(out_png),
-               "-s", str(scale), "-b", "white"]
+        cmd = [str(MMDC), "-i", str(src_path), "-o", str(out_png), "-b", "white"]
+        if out_png.suffix.lower() == ".png":
+            cmd += ["-s", str(scale)]
         if puppeteer_cfg is not None:
             cmd += ["-p", str(puppeteer_cfg)]
         return subprocess.run(cmd, capture_output=True, text=True, timeout=180)
@@ -113,6 +114,8 @@ def main():
     ap.add_argument("--assets", default=None, help="图片输出目录（默认：输出文件同级的 <name>-assets）")
     ap.add_argument("--scale", type=float, default=2, help="渲染倍率，默认 2")
     ap.add_argument("--limit", type=int, default=0, help="只处理前 N 张（调试用）")
+    ap.add_argument("--format", choices=("png", "svg"), default="png",
+                    help="输出格式：png（ePub 兼容性好）或 svg（矢量，适合 HTML/PDF）")
     args = ap.parse_args()
 
     src_path = Path(args.input)
@@ -147,7 +150,7 @@ def main():
             digest = hashlib.sha1(source.encode("utf-8")).hexdigest()[:12]
             if digest in rendered:
                 continue
-            name = f"mermaid-{len(rendered) + 1:02d}-{digest}.png"
+            name = f"mermaid-{len(rendered) + 1:02d}-{digest}.{args.format}"
             out_png = assets / name
             ok, note = render_one(source, out_png, puppeteer_cfg, args.scale, tmpdir)
             if ok:

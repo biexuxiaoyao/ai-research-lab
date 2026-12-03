@@ -1716,15 +1716,15 @@ CI/CD 管线集成层已形成 MCP 原生扫描架构：
 2026 年多项独立基准测试（12 工具/50 PR、5 工具/100 PR、Entelligence Bug 基准、Greptile 2025）的聚合数据：
 
 | 工具 | 误报率 | 精度 | 特点 |
-|------|--------|------|---> 综合来源：CircleCI 2026 State of Software Delivery (28M+ Workflows); DORA 2025 Report; Faros AI Engineering Impact Report (2025/2026); AlixPartners 2026 Enterprise Software Predictions; KubeCon EU 2026 (Spotify/Dropbox); GenOps Framework; 12-Tool AI Code Review Benchmark (2026); jj/Jujutsu (Google); Sapling (Meta); Braintrust vs Langfuse Eval Gate Comparison
-
----|
+|------|--------|------|------|
 | SonarQube AI | ~5% | 95% | 最低误报，静态分析 + AI 增强 |
 | Snyk Code | ~12% | 88% | 安全审查最优，受监管行业首选 |
 | CodeRabbit | 11-28% | 73-82% | 整体最佳纯代码审查，学习后误报降 40% |
 | Qodo (CodiumAI) | 9-25% | 76-78% | AI 测试生成 + 审查组合，多 Agent 架构 |
 | GitHub Copilot CR | 14-35% | 65-74% | 零设置摩擦，企业 GitHub 用户自然选择 |
 | 人工审查（基线） | ~8% | 92% | 黄金标准 |
+
+> 来源汇总：CircleCI 2026 State of Software Delivery (28M+ Workflows); DORA 2025 Report; Faros AI Engineering Impact Report (2025/2026); AlixPartners 2026 Enterprise Software Predictions; KubeCon EU 2026 (Spotify/Dropbox); GenOps Framework; 12-Tool AI Code Review Benchmark (2026); jj/Jujutsu (Google); Sapling (Meta); Braintrust vs Langfuse Eval Gate Comparison
 
 关键发现：层叠工具（CodeRabbit 深度审查 + Snyk 安全扫描）优于单一工具；无工具能完全替代人工审查——人工 92% 精度/8% 误报率仍是最优。
 
@@ -3465,6 +3465,9 @@ mindmap
 ```
 
 ### 核心发现
+
+| 传统 IDE / 构建工具能力 | Markdown 时代的对应物 |
+|---|---|
 | IntelliJ 符号表 | Marksman LSP |
 | Checkstyle / ESLint | markdownlint / remark-lint |
 | 编译依赖检查 | lychee (死链检查) |

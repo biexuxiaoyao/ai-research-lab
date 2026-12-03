@@ -17,7 +17,8 @@
   python assemble.py markmap [output.html] # 增强版 markmap（可点击节点+内容预览）
   python assemble.py pdf-help              # 打印 PDF 转换指南（中文 + 锚点）
   python assemble.py epub [output.epub]     # 生成 ePub 电子书（需要 Pandoc）
-  python assemble.py pdf [output.pdf]       # 生成 PDF（xelatex 优先，缺失时用 Chrome 无头）
+  python assemble.py html [output.html]     # 自包含 HTML（mermaid 预渲染为 SVG 矢量）
+  python assemble.py pdf [output.pdf]       # 生成 PDF（xelatex 优先，缺失时由 HTML 打印）
   python assemble.py publish               # 🚀 一键发布（site + epub + pdf + split + markmap）
   python assemble.py env-check             # 检查发布环境（Pandoc/mdBook/Git 是否就绪）
   python assemble.py status                # 扫描文件，输出大小/行数/健康度
@@ -1393,6 +1394,61 @@ def show_pdf_help():
     print()
 
 
+def assemble_html(output_file=None):
+    """生成自包含 HTML：mermaid 图预渲染为 SVG，以矢量形式嵌入。
+
+    与直接 pandoc 的差别：原始 Markdown 里 mermaid 是代码块，浏览器不跑 mermaid.js
+    就只会显示源码；这里先把图渲染成 SVG，再交给 pandoc 内联为 data URI。
+    """
+    import subprocess
+    if output_file is None:
+        output_file = REPORTS_DIR / "研究报告.html"
+    output_file = Path(output_file)
+
+    md_src = REPORTS_DIR / "研究报告-pdf-ready.md"
+    if not md_src.exists():
+        assemble_pdf_ready(md_src)
+
+    work_md = REPORTS_DIR / "_html-src.md"
+    assets = REPORTS_DIR / "html-assets"
+    renderer = ROOT / "render_mermaid.py"
+    src_md = md_src
+
+    if renderer.exists() and (ROOT / "node_modules" / ".bin" / "mmdc").exists():
+        print("  预渲染 mermaid 图为 SVG …")
+        result = subprocess.run(
+            [sys.executable, str(renderer), str(md_src), str(work_md),
+             "--format", "svg", "--assets", str(assets)],
+            capture_output=True, text=True,
+        )
+        tail = (result.stdout or "").strip().splitlines()
+        if result.returncode == 0 and work_md.exists():
+            src_md = work_md
+            print(f"   ✅ {tail[-1] if tail else '渲染完成'}")
+        else:
+            print("   ⚠️  部分图表渲染失败，未渲染的图保留源码块")
+    else:
+        print("  ℹ️  未安装 mermaid-cli，HTML 中的图表将保持源码块")
+
+    cmd = [
+        "pandoc", str(src_md), "-o", str(output_file),
+        "--standalone", "--embed-resources", "--toc", "--toc-depth=2",
+        "-V", "lang=zh-CN", "--metadata", "title=AI 驱动软件工程范式变革",
+        "--resource-path", str(REPORTS_DIR),
+    ]
+    result = subprocess.run(cmd, capture_output=True, text=True)
+    for temp in (work_md,):
+        try:
+            temp.unlink(missing_ok=True)
+        except OSError:
+            pass
+    if result.returncode != 0 or not output_file.exists():
+        print(f"❌ HTML 生成失败：{(result.stderr or '')[:300]}")
+        return None
+    print(f"✅ HTML 已生成: {output_file} ({output_file.stat().st_size / 1024:.0f} KB)")
+    return output_file
+
+
 def _find_chrome():
     """返回可用于无头打印的 Chrome/Chromium 可执行文件路径。"""
     import shutil
@@ -1447,12 +1503,11 @@ def assemble_pdf(output_file=None):
         print("   → 安装 TeX: https://tug.org/mactex/ ，或安装 Chrome 后重试")
         return None
 
-    if not html_file.exists():
-        print("HTML 不存在，先由 pdf-ready 生成 …")
-        assemble_pdf_ready(pdf_ready)
-        subprocess.run(["pandoc", str(pdf_ready), "-o", str(html_file), "--standalone",
-                        "--embed-resources", "--toc", "--toc-depth=2"],
-                       capture_output=True, text=True)
+    if True:
+        # 始终重建 HTML，确保图表是最新的矢量 SVG
+        built = assemble_html(html_file)
+        if built is None:
+            return None
 
     with tempfile.TemporaryDirectory(prefix="dsh-chrome-") as profile:
         cmd = [chrome, "--headless", "--disable-gpu", "--no-sandbox",
@@ -1989,6 +2044,10 @@ def main():
     elif mode == "backlinks":
         inject = "--inject" in sys.argv
         generate_backlinks(inject=inject)
+
+    elif mode == "html":
+        output = sys.argv[2] if len(sys.argv) > 2 else None
+        assemble_html(output)
 
     elif mode == "pdf":
         output = sys.argv[2] if len(sys.argv) > 2 else None

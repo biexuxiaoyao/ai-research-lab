@@ -79,6 +79,9 @@ mindmap
 ```
 
 ### 核心发现
+
+| 传统 IDE / 构建工具能力 | Markdown 时代的对应物 |
+|---|---|
 | IntelliJ 符号表 | Marksman LSP |
 | Checkstyle / ESLint | markdownlint / remark-lint |
 | 编译依赖检查 | lychee (死链检查) |

@@ -28,3 +28,5 @@ notes/
 .npm-cache/
 reports/*-epub-assets/
 reports/研究报告-epub.md
+reports/html-assets/
+reports/_html-src.md
