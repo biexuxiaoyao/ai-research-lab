@@ -57,7 +57,7 @@ python3 assemble.py site [dir]               # 生成 mdBook 站点
 python3 assemble.py markmap [output.html]    # 思维导图
 python3 assemble.py epub [output.epub]       # ePub（需要 Pandoc）
 python3 assemble.py pdf [output.pdf]         # 生成 PDF（xelatex 优先，缺失时用 Chrome 无头）
-python3 assemble.py publish                  # 一键发布（site+epub+pdf-ready+split+markmap+html+pdf）
+python3 assemble.py publish                  # 一键发布（委托 mdtool，站点/导图由 mdtool.toml 接回）
 
 # 体检与统计
 python3 assemble.py stats                    # ★ 研究节点统计（文档里所有节点数以此为准）

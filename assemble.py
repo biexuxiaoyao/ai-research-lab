@@ -739,6 +739,56 @@ def generate_index():
         print_node(root_node)
 
 
+def build_manifest():
+    """导出章节清单（JSON），供通用工具链 mdtool 消费。
+
+    契约包含三部分：
+      sections — 全书装配顺序（文件路径已排序），供 pdf-ready/ePub/HTML/PDF 使用
+      parts    — 按 L1 分卷（id/name/files），供 split 使用
+      tree     — 层级树，供思维导图使用
+    """
+    full = assemble_full()
+    rel = lambda p: str(p.relative_to(ROOT)) if p.is_absolute() else str(p)
+
+    sections = [{"title": f.stem, "files": [rel(f)]} for f in full]
+
+    parts = []
+    nodes = parse_outline()
+    l1_seen = []
+    for node in nodes:
+        l1 = l1_number(node["number"])
+        if l1 and l1 not in l1_seen:
+            l1_seen.append(l1)
+    for l1 in sorted(l1_seen, key=int):
+        files = assemble_topic([l1])
+        if not files:
+            continue
+        name = L1_DIR_MAP.get(l1, f"topic-{l1}")
+        parts.append({
+            "id": l1,
+            "name": f"{l1}-{name}",
+            "title": next((n["title"] for n in nodes if n["number"] == l1), name),
+            "files": [rel(p) for p in files],
+        })
+
+    def ser(n):
+        return {"number": n["number"], "title": n["title"], "status": n["status"],
+                "children": [ser(c) for c in n["children"]]}
+
+    tree = {"title": "AI 驱动软件工程范式变革", "status": "", "children": [
+        ser(n) for n in build_tree([x for x in nodes if x["depth"] >= 2])
+    ]}
+
+    return {
+        "title": "AI 驱动软件工程范式变革",
+        "author": "AI Research Lab",
+        "lang": "zh-CN",
+        "sections": sections,
+        "parts": parts,
+        "tree": tree,
+    }
+
+
 def assemble_pdf_ready(output_file):
     """
     生成 Pandoc PDF 转换优化的单文件 Markdown。
@@ -2064,6 +2114,10 @@ def main():
     elif mode == "index":
         generate_index()
 
+    elif mode == "manifest":
+        import json as _json
+        print(_json.dumps(build_manifest(), ensure_ascii=False, indent=2))
+
     elif mode == "pdf-ready":
         output = sys.argv[2] if len(sys.argv) > 2 else "reports/研究报告-pdf-ready.md"
         assemble_pdf_ready(output)
@@ -2100,7 +2154,15 @@ def main():
         assemble_pdf(output)
 
     elif mode == "publish":
-        assemble_publish()
+        # 发布链已迁至独立工具链 mdtool；此处仅做转调（站点由 mdtool.toml 的 [build] site 接回）
+        import subprocess as _sp
+        toolkit = os.environ.get("MDTOOL_HOME", str(Path.home() / "Projects/active/python/md-toolkit"))
+        env = dict(os.environ)
+        if Path(toolkit, "mdtool").is_dir():
+            env["PYTHONPATH"] = toolkit + ((":" + env["PYTHONPATH"]) if env.get("PYTHONPATH") else "")
+        code = _sp.run([sys.executable, "-m", "mdtool", "--root", str(ROOT), "build", "publish"],
+                       env=env, cwd=str(ROOT)).returncode
+        sys.exit(code)
 
     elif mode == "env-check":
         show_env_check()

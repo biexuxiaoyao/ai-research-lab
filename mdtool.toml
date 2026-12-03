@@ -16,6 +16,13 @@ author = "AI Research Lab"
 lang = "zh-CN"
 # 项目提供章节清单（JSON），由工具链消费
 manifest = "python3 assemble.py manifest"
+# 产物命名沿用本项目既有名称
+basename = "研究报告"
+mindmap = "research-map-enhanced.html"
+# 本项目的思维导图带右侧预览面板，功能强于通用实现，故用项目命令
+markmap_cmd = "python3 assemble.py markmap"
+# 站点生成与项目版式强相关，仍由项目提供命令
+site = "python3 assemble.py site"
 exclude = ["node_modules", "site/book", "reports/split"]
 
 [check]
@@ -31,7 +38,7 @@ lint_ignore = [
   "node_modules/**",
   ".npm-cache/**",
   "site/book/**",
-  "reports/研究报告-pdf-ready.md",
+  "reports/*-pdf-ready.md",
   "reports/研究报告-epub.md",
 ]
 assemble = "python3 assemble.py full /dev/null"

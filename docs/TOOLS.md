@@ -13,14 +13,14 @@ lang: zh-CN
 
 | 工具 | 一句话 | 谁在用 |
 |---|---|---|
-| `assemble.py` | 装配、统计、发布的**总引擎**（19 个模式） | 人、`check.sh` 第 6 层、`publish` |
+| `assemble.py` | **项目适配器**：大纲装配、统计、站点、思维导图；发布已委托 mdtool | 人、`check.sh` 第 6 层、mdtool `publish` |
 | `check.sh` | 门禁薄壳，转调 `mdtool` | 人、`hooks/pre-push` |
 | `mdtool.checks.headings` | 标题层级与编号体检 | mdtool / `check.sh` 第 2 层 |
 | `mdtool.checks.links` | 内部链接 / 图片 /（可选）外链体检 | mdtool / `check.sh` 第 3 层 |
 | `mdtool.checks.anchors` | 跨文档 `#锚点` 体检 | mdtool / `check.sh` 第 4 层 |
 | `mdtool.checks.claims` | **主张证据台账**校验（含隔离与逾期） | mdtool / `check.sh` 第 5 层 |
 | `gen_appendices.py` | 附录 B/D 从源文件**自动生成** | 人、`publish` 前置 |
-| `render_mermaid.py` | mermaid → PNG/SVG 预渲染 | `assemble.py epub/html/pdf` |
+| `render_mermaid.py` | mermaid → PNG/SVG 预渲染 | 已被 mdtool `render` 取代（保留兼容） |
 | `hooks/pre-push` + `install.sh` | 推送前自动跑门禁 | git |
 
 ---
