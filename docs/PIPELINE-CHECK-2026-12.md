@@ -34,7 +34,7 @@ lang: zh-CN
 
 ### 实测结果（2026-12-03）
 
-```
+```text
 外部链接: 共 295 个唯一 URL，疑似失效 12 个
 ```
 
@@ -55,19 +55,31 @@ lang: zh-CN
 
 ## 三、Lint（markdownlint）
 
-| 发现 | 证据 |
-|---|---|
-| 工具未安装 | `command -v markdownlint-cli2` 无结果，`npm ls -g` 里没有 |
-| npm 不可用 | 代理指向 `127.0.0.1:6696` 但无进程监听 → `npx markdownlint-cli2` 报 `ECONNREFUSED` |
-| 规则几乎全关 | `.markdownlint.yaml` 共 15 条配置，**13 条是 `false`**，只有 MD046 / MD048 / MD028 生效 |
-| 三条生效规则实测 | 扫 107 个 md：MD046 0 处、MD048 0 处、MD028 0 处 |
+### 根因：npm 代理指向一个不存在的端口
 
-**结论**：第 1 层"结构 Lint"目前是**名义门禁**——本机跑不了，跑起来也只查三条风格规则。
+`~/.npmrc` 里有 `proxy=http://127.0.0.1:6696` 与同值的 `https-proxy`，但 **6696 端口没有服务**；真实代理在本机 7890（macOS 系统代理也是它）。这导致所有 npm/npx 操作 `ECONNREFUSED`，进而 markdownlint、markmap-cli 都装不上。
 
-**建议**：
-1. 先修本机 npm 代理（或改用 `registry.npmmirror.com` 直连），让 `markdownlint-cli2` 可安装；
-2. 分批重新启用规则：先 `MD001`（标题跳级）、`MD009`（行尾空格）、`MD012`（连续空行）、`MD047`（文件末尾换行）；
-3. 把 lint 放进 CI（`deploy.yml` 那份待提交的改动已经写了 `npm install --global markdownlint-cli2`，方向是对的）。
+处置（2026-12-03）：
+1. 备份后删除 `~/.npmrc` 的 `proxy` / `https-proxy` 两行（直连 npmmirror 实测 0.17s，npmjs 2.8s，均可用）；
+2. 全局安装 `markdownlint-cli2@0.18.1`；
+3. 项目内新增 `.npmrc`（`cache=.npm-cache`）让 npx 不写 `~/.npm`（沙箱只允许写工作区），`.npm-cache/` 已加入 `.gitignore`。
+
+### 一处需要更正我上一版的说法
+
+上一版写「15 条配置里 13 条 `false`，只有 MD046/MD048/MD028 生效」——**这是错的**。markdownlint 默认启用全部规则，`.markdownlint.yaml` 只是关掉了 13 条，所以实际生效的是「全部默认规则 − 13 条」。装上工具后立刻暴露了 **703 处违规**，其中 642 处在生成产物里。
+
+### 处置结果
+
+| 违规 | 数量 | 处置 |
+|---|---|---|
+| MD003 标题风格 | 642（pdf-ready）+ 32（split） | 生成产物，lint 范围排除 |
+| MD012 连续空行 | 22 | 生成器改为结尾单换行；手写文件直接修 |
+| MD040 围栏无语言 | 4 | 补 `text` |
+| MD058 表格空行 / MD056 列数 / MD047 末尾换行 | 4 | 逐处修 |
+
+同时修了 `check.sh` 的排除语法：原来写 `#reports/研究报告-pdf-ready.md`（cli2 在命令行不认），改为 `!reports/研究报告-pdf-ready.md`，并补排 `研究报告-epub.md`。
+
+现在 `bash check.sh lint` → **PASS**；`bash check.sh` 六层全绿。
 
 ## 四、ePub 转换
 
@@ -115,7 +127,9 @@ lang: zh-CN
 | `check_links.py` | 新增 `--external` 外链抽查（curl 并发 + 反爬白名单） |
 | `check.sh` | 新增 `external` 层（可选） |
 | `assemble.py` | `epub` 修标题/日期；新增 `pdf` 模式（xelatex → Chrome 兜底）；`site` 按实际分支生成编辑链接；markmap 节点数口径对齐 `stats` |
-| `.gitignore` | 忽略生成的 `*.pdf`（体积大，可随时重建） |
+| `.gitignore` | 忽略生成的 `*.pdf` 与 `.npm-cache/` |
+| `.npmrc`（新增） | 项目内 npm 缓存放 `.npm-cache`，避免沙箱拦 `~/.npm` |
+| `gen_appendices.py` | 输出结尾统一为单个换行（消除 MD012） |
 | `CLAUDE.md` / `README.md` | 补 `pdf`、`external` 命令与 PDF 产物说明 |
 
 ## 八、仍然开着的口子

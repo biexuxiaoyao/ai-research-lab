@@ -62,7 +62,7 @@ scope: "reports/11-结论与参考文献.md 106 条编号文献 + 全书 57 条�
 
 全库（`topics/**` + `reports/**` 非生成件）去重后得到 **62 个唯一 URL**，差额恰好可解释：
 
-```
+```text
 62 唯一 URL
  − 2 版权页/仓库自引用（creativecommons.org 许可协议、github.com/biexuxiaoyao/ai-research-lab）
  − 3 实体主页（kiro.dev、tessl.io、onlook.com，2026-07-26 勘误新增，非引用类外链）

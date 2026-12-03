@@ -497,8 +497,8 @@ def main():
         print(f"生成中止：发现 {len(errors)} 个源文件问题")
         return 2
 
-    content_b = render_appendix_b(charts)
-    content_d = render_appendix_d(references)
+    content_b = render_appendix_b(charts).rstrip("\n") + "\n"
+    content_d = render_appendix_d(references).rstrip("\n") + "\n"
 
     if verbose:
         for chart in charts:

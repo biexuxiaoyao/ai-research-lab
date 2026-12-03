@@ -50,7 +50,7 @@ lang: zh-CN
 | 动作 | 验收 |
 |---|---|
 | 给"节点"下定义：按 `RESEARCH-OUTLINE.md` 的四级编号行计数，写进 `reports/13-研究方法.md` | 文档里出现唯一可复现的计数命令 |
-| 用该命令重算总数与完成数，统一替换 README（两处）、CLAUDE.md、RESUME-PROMPT.md、RESEARCH-OUTLINE.md 的 571/591/479 | 全仓 `grep -E '571|591 ?节点'` 无残留 |
+| 用该命令重算总数与完成数，统一替换 README（两处）、CLAUDE.md、RESUME-PROMPT.md、RESEARCH-OUTLINE.md 的 571/591/479 | 全仓 `grep -E '571\|591 ?节点'` 无残留 |
 | README 徽章改为可复现值 | 徽章数字与命令输出一致 |
 | 修 `book.toml` 的 `/main/` → `/master/` | 站点任一页「Suggest an edit」可打开编辑器 |
 
@@ -105,7 +105,7 @@ lang: zh-CN
 
 ## 三、建议的推进顺序
 
-```
+```text
 Phase 0（0.5h）→ Phase 1（2–3h）→ Phase 2（1–2h）→ Phase 4 前两项（1h）→ Phase 3（4–6h）
 ```
 

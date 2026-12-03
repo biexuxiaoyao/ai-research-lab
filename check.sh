@@ -60,7 +60,8 @@ run_lint() {
     if "${LINT_CMD[@]}" \
         "topics/**/*.md" \
         "reports/*.md" \
-        "#reports/研究报告-pdf-ready.md" \
+        "!reports/研究报告-pdf-ready.md" \
+        "!reports/研究报告-epub.md" \
         "docs/**/*.md" \
         "evidence/**/*.md" \
         "references/**/*.md" \

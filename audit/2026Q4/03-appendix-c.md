@@ -75,7 +75,7 @@ owner: "verifier-c"
 
 运行实测（2026-12-03）：
 
-```
+```text
 $ python3 check_claims.py
 WARN: …17 条 review overdue（截至 2026-10-26）
 Claim ledger valid: 23 claims (partial=15, quarantined=6, verified=2); 53 protected files; 17 warning(s)
