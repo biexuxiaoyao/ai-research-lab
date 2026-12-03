@@ -18,7 +18,7 @@ lang: zh-CN
 | ePub | 标题与日期元数据是错的（已修）；图表已预渲染成 PNG 嵌入（25 张，ePub 3.0 MB） |
 | PDF | **链路原本是断的**（xelatex 未安装）；已新增 Chrome 无头兜底，实测 366 页 |
 | 站点 | 编辑链接曾全 404（已修）；HTML 内部锚点 412 条全部有效 |
-| 思维导图 | 节点数口径与 stats 不一致（已修）；**依赖 CDN，离线不可用**（未修） |
+| 思维导图 | 节点数口径与 stats 对齐；**已内联为离线单文件**（1.1 MB，断网可渲染 650 节点） |
 
 ## 二、死链检查
 
@@ -135,9 +135,16 @@ lang: zh-CN
 | 编辑链接 404 | 已修：`assemble.py site` 原本写死 `/edit/main/`，改为读取当前分支（`master`） |
 | HTML 内部锚点 | 412 条 `href="#…"` 全部命中 1067 个 id，**0 失效** |
 | markmap 节点数 | 原先显示 624（按标题去重），与 `stats` 的 632 不一致 → 现在同时显示「632（去重标题 624）」 |
-| markmap 离线可用性 | **未修**：`research-map-enhanced.html` 从 jsdelivr 加载 markmap-view / markmap-lib，断网打开是空白 |
+| markmap 离线可用性 | **已修**：d3 / markmap-view / markmap-lib 三个 bundle 落地到 `assets/markmap/` 并由生成器内联，产物单文件自包含（1.1 MB，0 个外链 `<script src>`） |
 
-**建议**：若需要离线分发，把 markmap 的 JS 内联进 HTML（约 +200KB），或改用静态 SVG 导出。
+离线验证（puppeteer，`setOfflineMode(true)`，页面加载后 2.5s）：
+
+```text
+{"nodes":650,"links":649,"countText":"632 个研究节点（去重标题 624）","svgChildren":2}
+errors: []
+```
+
+即：断网状态下仍能渲染 650 个节点、649 条连线，零 JS 错误、零失败请求。若 `assets/markmap/` 缺失，生成器回退到 CDN 并在页面里保留原行为。
 
 ## 七、本轮改动清单
 
@@ -157,4 +164,4 @@ lang: zh-CN
 2. markdownlint 规则仍是大面积关闭，且本机装不上。
 3. ePub 已渲染图表；仍未内嵌 CJK 字体。
 4. PDF 依赖 Chrome 位图排版；装 TeX 后才会走矢量路径。
-5. 思维导图依赖 CDN。
+5. 思维导图已离线化（`assets/markmap/` 约 1 MB 随仓库分发）。

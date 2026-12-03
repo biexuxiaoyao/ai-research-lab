@@ -1200,6 +1200,21 @@ def generate_enhanced_markmap(output_file=None):
                 node_map[title] = rel
 
     # 生成增强版 HTML
+    # markmap 依赖本地化：优先内联 vendor 文件，缺失时回退 CDN（保证离线可用）
+    _vendor = [
+        (ROOT / "assets" / "markmap" / "d3.min.js", MARKMAP_CDN),
+        (ROOT / "assets" / "markmap" / "markmap-view.js", MARKMAP_VIEW_CDN),
+        (ROOT / "assets" / "markmap" / "markmap-lib.js", MARKMAP_LIB_CDN),
+    ]
+    _parts = []
+    for _path, _cdn in _vendor:
+        if _path.exists():
+            _parts.append("<script>\n" + _path.read_text(encoding="utf-8") + "\n</script>")
+        else:
+            _parts.append(f'<script src="{_cdn}"></script>')
+    markmap_scripts = "\n".join(_parts)
+    _total = len([n for n in parse_outline() if n["depth"] >= 2])
+
     html = f"""<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -1238,9 +1253,7 @@ body {{ font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft Y
 </div>
 <div class="tip">🖱 滚轮缩放 | 拖拽平移 | 点击节点查看详情 | <span id="node-count"></span></div>
 
-<script src="https://cdn.jsdelivr.net/npm/markmap-autoloader@0.17"></script>
-<script src="https://cdn.jsdelivr.net/npm/markmap-view@0.17"></script>
-<script src="https://cdn.jsdelivr.net/npm/markmap-lib@0.17/dist/browser/index.min.js"></script>
+{markmap_scripts}
 <script>
 (async () => {{
   const {{ Transformer }} = window.markmap;
@@ -1276,7 +1289,7 @@ body {{ font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft Y
   }}, root);
 
   document.getElementById('node-count').textContent =
-    `${{Object.keys(nodeMap).length}} 个研究节点`;
+    `{_total} 个研究节点（去重标题 ${{Object.keys(nodeMap).length}}）`;
 
   // 点击节点事件
   document.querySelector('#mindmap').addEventListener('click', (e) => {{
@@ -1337,7 +1350,6 @@ body {{ font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft Y
     output_file.write_text(html, encoding="utf-8")
     size_kb = output_file.stat().st_size / 1024
     print(f"✅ 增强版 markmap 已生成: {output_file} ({size_kb:.0f} KB)")
-    _total = len([n for n in parse_outline() if n["depth"] >= 2])
     print(f"   节点数: {_total}（去重标题 {len(node_map)}）  |  布局: 左侧思维导图 + 右侧内容预览")
 
 
