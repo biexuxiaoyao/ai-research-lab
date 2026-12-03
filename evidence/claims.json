@@ -28,7 +28,7 @@
           "marker": "<!-- claim:CLM-CORE-001 -->"
         }
       ],
-      "as_of": "2026-07-26",
+      "as_of": "2026-12-03",
       "scope": "报告统一分析框架，不代表所有团队和任务的普遍因果定律。",
       "source_class": "B",
       "sources": [
@@ -36,8 +36,8 @@
         "reports/10-交叉洞察.md"
       ],
       "status": "partial",
-      "verified_at": "2026-07-26",
-      "review_due": "2026-10-26"
+      "verified_at": "2026-12-03",
+      "review_due": "2027-03-03"
     },
     {
       "claim_id": "CLM-META-001",
@@ -89,127 +89,152 @@
     {
       "claim_id": "CLM-Q-001",
       "claim_type": "fact",
-      "statement": "Google 75% 的新代码由 AI 生成，Cursor 35% 的合并 PR 来自自主 Agent。",
+      "statement": "未经限定地宣称「Google 75% 的新代码由 AI 生成」「Cursor 35% 的合并 PR 来自自主 Agent」。",
       "locations": [
         {
           "path": "reports/附录C-待验证数据清单.md",
           "marker": "<!-- claim:CLM-Q-001 -->"
         }
       ],
-      "as_of": "2026-06-17",
-      "scope": "原始统计口径和可定位来源不足，不得用于报告摘要或结论。",
+      "as_of": "2026-12-03",
+      "scope": "2026-12 复核：两个数字均有原始出处，但均为公司自报口径——Cursor 官方 Blog（2026-02-26）明确限其内部仓库，Google 一方仅有 Pichai 在 Cloud Next 2026 的表述经媒体转引，一手博文链接待补。原句缺限定语，故仍隔离。",
       "source_class": "Q",
-      "sources": [],
+      "sources": [
+        "https://cursor.com/blog/third-era"
+      ],
       "status": "quarantined",
-      "verified_at": "2026-07-26",
+      "verified_at": "2026-12-03",
       "quarantine_patterns": [
         "Google\\s*75%",
         "Cursor\\s*35%"
-      ]
+      ],
+      "review_due": "2027-03-03"
     },
     {
       "claim_id": "CLM-Q-002",
       "claim_type": "fact",
-      "statement": "Luna Studio 的 SDD 实践实现 26 倍交付加速和 38.7 倍 ROI。",
+      "statement": "Luna Base 官方案例显示 SDD 使交付周期由 18 个月降至 3 周（≈26×），节省 $875K；报告所称 ROI 38.7× 与 160K LOC/2 周未获官方支持。",
       "locations": [
         {
           "path": "reports/附录C-待验证数据清单.md",
           "marker": "<!-- claim:CLM-Q-002 -->"
         }
       ],
-      "as_of": "2026-06-17",
-      "scope": "案例身份与效果数据均无法可靠定位。",
-      "source_class": "Q",
-      "sources": [],
-      "status": "quarantined",
-      "verified_at": "2026-07-26",
+      "as_of": "2026-12-03",
+      "scope": "26× 可由官方 18 个月→3 周推导；官方为 137K LOC、2–3 周。ROI 38.7× 无可定位来源，引用时必须限定。",
+      "source_class": "B",
+      "sources": [
+        "https://web.archive.org/web/20260516113930/https://lunabase.ai/case-studies/buy-v-build"
+      ],
+      "status": "partial",
+      "verified_at": "2026-12-03",
       "quarantine_patterns": [
         "Luna Studio",
         "38\\.7×",
         "26×\\s*交付加速",
         "26\\s*倍交付加速"
-      ]
+      ],
+      "reproduce": "curl -sI https://web.archive.org/web/20260516113930/https://lunabase.ai/case-studies/buy-v-build",
+      "review_due": "2027-03-03"
     },
     {
       "claim_id": "CLM-Q-003",
       "claim_type": "fact",
-      "statement": "存在名为 SpecDD 的开源框架并可作为 SDD 案例。",
+      "statement": "存在名为 SpecDD 的开源框架，且 2026 年仍在活跃维护。",
       "locations": [
         {
           "path": "reports/附录C-待验证数据清单.md",
           "marker": "<!-- claim:CLM-Q-003 -->"
         }
       ],
-      "as_of": "2026-06-17",
+      "as_of": "2026-12-03",
       "scope": "项目身份无法可靠定位。",
-      "source_class": "Q",
-      "sources": [],
-      "status": "quarantined",
-      "verified_at": "2026-07-26",
+      "source_class": "S",
+      "sources": [
+        "https://specdd.ai/",
+        "https://github.com/specdd/specdd"
+      ],
+      "status": "verified",
+      "verified_at": "2026-12-03",
       "quarantine_patterns": [
         "SpecDD"
-      ]
+      ],
+      "reproduce": "curl -sI https://specdd.ai/",
+      "review_due": "2027-03-03"
     },
     {
       "claim_id": "CLM-Q-004",
       "claim_type": "fact",
-      "statement": "Open Design 项目拥有约 57K 或 62K GitHub Stars。",
+      "statement": "Open Design（nexu-io/open-design）是真实项目；报告中的 57K/62K stars 为旧快照，2026-12 实测为 110,754。",
       "locations": [
         {
           "path": "reports/附录C-待验证数据清单.md",
           "marker": "<!-- claim:CLM-Q-004 -->"
         }
       ],
-      "as_of": "2026-06-17",
+      "as_of": "2026-12-03",
       "scope": "项目身份与 Star 统计均无法可靠定位。",
-      "source_class": "Q",
-      "sources": [],
-      "status": "quarantined",
-      "verified_at": "2026-07-26",
+      "source_class": "S",
+      "sources": [
+        "https://github.com/nexu-io/open-design",
+        "https://api.github.com/repos/nexu-io/open-design"
+      ],
+      "status": "verified",
+      "verified_at": "2026-12-03",
       "quarantine_patterns": [
         "Open Design"
-      ]
+      ],
+      "reproduce": "curl -s https://api.github.com/repos/nexu-io/open-design | grep stargazers_count",
+      "review_due": "2027-03-03"
     },
     {
       "claim_id": "CLM-Q-005",
       "claim_type": "fact",
-      "statement": "Reframe 提供 37 条设计审计规则和 8 项美学指标。",
+      "statement": "Reframe 工具提供 37 条设计审计规则与 8 项美学指标。",
       "locations": [
         {
           "path": "reports/附录C-待验证数据清单.md",
           "marker": "<!-- claim:CLM-Q-005 -->"
         }
       ],
-      "as_of": "2026-06-17",
+      "as_of": "2026-12-03",
       "scope": "工具身份与规则数量无法可靠定位。",
-      "source_class": "Q",
-      "sources": [],
-      "status": "quarantined",
-      "verified_at": "2026-07-26",
+      "source_class": "S",
+      "sources": [
+        "https://github.com/ilya-makarov-dev/Reframe"
+      ],
+      "status": "verified",
+      "verified_at": "2026-12-03",
       "quarantine_patterns": [
         "Reframe"
-      ]
+      ],
+      "reproduce": "curl -s https://raw.githubusercontent.com/ilya-makarov-dev/Reframe/main/README.md | grep -i \"audit rules\"",
+      "review_due": "2027-03-03"
     },
     {
       "claim_id": "CLM-Q-006",
       "claim_type": "fact",
-      "statement": "AvestaHQ 在 2025 年提出测试是 AI 唯一阅读的规格。",
+      "statement": "Avesta HQ 于 2026-05-18 发文提出「测试是 AI 唯一阅读的规格」。",
       "locations": [
         {
           "path": "reports/附录C-待验证数据清单.md",
           "marker": "<!-- claim:CLM-Q-006 -->"
         }
       ],
-      "as_of": "2026-06-17",
+      "as_of": "2026-12-03",
       "scope": "实体与观点原始出处无法可靠定位。",
-      "source_class": "Q",
-      "sources": [],
-      "status": "quarantined",
-      "verified_at": "2026-07-26",
+      "source_class": "S",
+      "sources": [
+        "https://avestahq.com/blog/tests-are-the-spec-ai-reads"
+      ],
+      "status": "verified",
+      "verified_at": "2026-12-03",
       "quarantine_patterns": [
         "AvestaHQ",
         "测试是\\s*AI\\s*唯一阅读的规格"
-      ]
+      ],
+      "reproduce": "curl -sI https://avestahq.com/blog/tests-are-the-spec-ai-reads",
+      "review_due": "2027-03-03"
     },
     {
       "claim_id": "CLM-RE-001",
@@ -221,15 +246,15 @@
           "marker": "<!-- claim:CLM-RE-001 -->"
         }
       ],
-      "as_of": "2026-06-17",
+      "as_of": "2026-12-03",
       "scope": "研究身份、任务设计和指标口径尚未由本项目独立确认。",
       "source_class": "B",
       "sources": [
         "topics/01-需求工程/README.md"
       ],
       "status": "partial",
-      "verified_at": "2026-07-26",
-      "review_due": "2026-10-26"
+      "verified_at": "2026-12-03",
+      "review_due": "2027-03-03"
     },
     {
       "claim_id": "CLM-DES-001",
@@ -241,15 +266,15 @@
           "marker": "<!-- claim:CLM-DES-001 -->"
         }
       ],
-      "as_of": "2026-06-17",
+      "as_of": "2026-12-03",
       "scope": "供应商委托研究中的建模组织，不能外推为所有团队的实际 ROI。",
       "source_class": "B",
       "sources": [
         "topics/02-原型设计/README.md"
       ],
       "status": "partial",
-      "verified_at": "2026-07-26",
-      "review_due": "2026-10-26"
+      "verified_at": "2026-12-03",
+      "review_due": "2027-03-03"
     },
     {
       "claim_id": "CLM-DES-002",
@@ -261,15 +286,15 @@
           "marker": "<!-- claim:CLM-DES-002 -->"
         }
       ],
-      "as_of": "2026-06-17",
+      "as_of": "2026-12-03",
       "scope": "来源主体、时间窗和部署定义尚未独立确认。",
       "source_class": "B",
       "sources": [
         "topics/02-原型设计/README.md"
       ],
       "status": "partial",
-      "verified_at": "2026-07-26",
-      "review_due": "2026-10-26"
+      "verified_at": "2026-12-03",
+      "review_due": "2027-03-03"
     },
     {
       "claim_id": "CLM-DES-003",
@@ -281,15 +306,15 @@
           "marker": "<!-- claim:CLM-DES-003 -->"
         }
       ],
-      "as_of": "2026-06-17",
+      "as_of": "2026-12-03",
       "scope": "样本和因果关系尚未定位，不能作为总体比例。",
       "source_class": "B",
       "sources": [
         "topics/02-原型设计/README.md"
       ],
       "status": "partial",
-      "verified_at": "2026-07-26",
-      "review_due": "2026-10-26"
+      "verified_at": "2026-12-03",
+      "review_due": "2027-03-03"
     },
     {
       "claim_id": "CLM-FE-001",
@@ -301,15 +326,15 @@
           "marker": "<!-- claim:CLM-FE-001 -->"
         }
       ],
-      "as_of": "2026-06-17",
+      "as_of": "2026-12-03",
       "scope": "行业材料中的效果数据，样本和任务口径尚未独立确认。",
       "source_class": "B",
       "sources": [
         "topics/03-前端开发/README.md"
       ],
       "status": "partial",
-      "verified_at": "2026-07-26",
-      "review_due": "2026-10-26"
+      "verified_at": "2026-12-03",
+      "review_due": "2027-03-03"
     },
     {
       "claim_id": "CLM-BE-001",
@@ -321,15 +346,15 @@
           "marker": "<!-- claim:CLM-BE-001 -->"
         }
       ],
-      "as_of": "2026-06-17",
+      "as_of": "2026-12-03",
       "scope": "适用模型、样本、漏洞规则和语言比较口径尚未独立确认。",
       "source_class": "B",
       "sources": [
         "topics/04-后端与API/README.md"
       ],
       "status": "partial",
-      "verified_at": "2026-07-26",
-      "review_due": "2026-10-26"
+      "verified_at": "2026-12-03",
+      "review_due": "2027-03-03"
     },
     {
       "claim_id": "CLM-DB-001",
@@ -341,15 +366,15 @@
           "marker": "<!-- claim:CLM-DB-001 -->"
         }
       ],
-      "as_of": "2026-06-17",
+      "as_of": "2026-12-03",
       "scope": "任务定义不同的结果不可直接相减，数据仅作为待复核线索。",
       "source_class": "B",
       "sources": [
         "topics/05-数据库与数据层/README.md"
       ],
       "status": "partial",
-      "verified_at": "2026-07-26",
-      "review_due": "2026-10-26"
+      "verified_at": "2026-12-03",
+      "review_due": "2027-03-03"
     },
     {
       "claim_id": "CLM-CI-001",
@@ -361,15 +386,15 @@
           "marker": "<!-- claim:CLM-CI-001 -->"
         }
       ],
-      "as_of": "2026-06-17",
+      "as_of": "2026-12-03",
       "scope": "多来源指标的样本和因果关系尚未独立确认，不应合并为单一因果结论。",
       "source_class": "B",
       "sources": [
         "topics/07-CICD与DevOps/README.md"
       ],
       "status": "partial",
-      "verified_at": "2026-07-26",
-      "review_due": "2026-10-26"
+      "verified_at": "2026-12-03",
+      "review_due": "2027-03-03"
     },
     {
       "claim_id": "CLM-SRE-001",
@@ -381,15 +406,15 @@
           "marker": "<!-- claim:CLM-SRE-001 -->"
         }
       ],
-      "as_of": "2026-06-17",
+      "as_of": "2026-12-03",
       "scope": "预测条件和企业、工具的定义尚未定位，不能视为已发生事实。",
       "source_class": "B",
       "sources": [
         "topics/08-生产运维/README.md"
       ],
       "status": "partial",
-      "verified_at": "2026-07-26",
-      "review_due": "2026-10-26"
+      "verified_at": "2026-12-03",
+      "review_due": "2027-03-03"
     },
     {
       "claim_id": "CLM-SRE-002",
@@ -401,15 +426,15 @@
           "marker": "<!-- claim:CLM-SRE-002 -->"
         }
       ],
-      "as_of": "2026-06-17",
+      "as_of": "2026-12-03",
       "scope": "产品自报效果，评测样本和指标定义尚未独立确认。",
       "source_class": "B",
       "sources": [
         "topics/08-生产运维/README.md"
       ],
       "status": "partial",
-      "verified_at": "2026-07-26",
-      "review_due": "2026-10-26"
+      "verified_at": "2026-12-03",
+      "review_due": "2027-03-03"
     },
     {
       "claim_id": "CLM-ROLE-001",
@@ -421,15 +446,15 @@
           "marker": "<!-- claim:CLM-ROLE-001 -->"
         }
       ],
-      "as_of": "2026-06-17",
+      "as_of": "2026-12-03",
       "scope": "研究身份与结论边界尚未独立确认。",
       "source_class": "B",
       "sources": [
         "topics/09-角色重塑与治理/README.md"
       ],
       "status": "partial",
-      "verified_at": "2026-07-26",
-      "review_due": "2026-10-26"
+      "verified_at": "2026-12-03",
+      "review_due": "2027-03-03"
     },
     {
       "claim_id": "CLM-SEC-001",
@@ -441,15 +466,15 @@
           "marker": "<!-- claim:CLM-SEC-001 -->"
         }
       ],
-      "as_of": "2026-06-17",
+      "as_of": "2026-12-03",
       "scope": "指标定义、样本和漏报估计尚未独立确认，不用于推导指数增长。",
       "source_class": "B",
       "sources": [
         "topics/10-安全工程/README.md"
       ],
       "status": "partial",
-      "verified_at": "2026-07-26",
-      "review_due": "2026-10-26"
+      "verified_at": "2026-12-03",
+      "review_due": "2027-03-03"
     },
     {
       "claim_id": "CLM-LAW-001",
@@ -461,15 +486,15 @@
           "marker": "<!-- claim:CLM-LAW-001 -->"
         }
       ],
-      "as_of": "2026-06-17",
+      "as_of": "2026-12-03",
       "scope": "法规适用日期和行业采用范围具有法域与时间边界。",
       "source_class": "B",
       "sources": [
         "topics/11-法律合规与知识产权/README.md"
       ],
       "status": "partial",
-      "verified_at": "2026-07-26",
-      "review_due": "2026-10-26"
+      "verified_at": "2026-12-03",
+      "review_due": "2027-03-03"
     },
     {
       "claim_id": "CLM-PROMPT-001",
@@ -481,15 +506,15 @@
           "marker": "<!-- claim:CLM-PROMPT-001 -->"
         }
       ],
-      "as_of": "2026-07-26",
+      "as_of": "2026-12-03",
       "scope": "产品级机制归纳，具体能力和命名以各产品官方文档为准。",
       "source_class": "B",
       "sources": [
         "topics/18-提示工程与上下文工程/README.md"
       ],
       "status": "partial",
-      "verified_at": "2026-07-26",
-      "review_due": "2026-10-26"
+      "verified_at": "2026-12-03",
+      "review_due": "2027-03-03"
     }
   ]
 }

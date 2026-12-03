@@ -73,8 +73,8 @@ bash check.sh                                # 六层全跑
 bash check.sh headings                       # 只跑某一层
 bash check.sh external                       # 外部链接抽查（联网；默认不在 all 里跑）
 python3 check_links.py --external            # 同上，单跑
-python3 gen_appendices.py --check              # 附录 B/D 是否与源文件一致（不写文件）
-python3 check_claims.py                      # 台账校验（逾期会 WARN，当前不阻断）
+python3 gen_appendices.py --check            # 附录 B/D 是否与源文件一致（不写文件）
+python3 check_claims.py                      # 台账校验（逾期即 exit 1；--allow-overdue 可临时降级）
 ```
 
 > `assemble.py path` 曾在 2026-12 修复：旧版只解析 `#` 开头行，导致 L3/L4 节点（`- 1.1.1 …`）永远匹配不到。
@@ -95,7 +95,7 @@ python3 check_claims.py                      # 台账校验（逾期会 WARN，�
 - `evidence/claims.json`：高影响主张的机器可读台账（`claim_type` = fact/inference/forecast；`status` = verified/partial/quarantined）。
 - 正文用不可见标记关联：`<!-- claim:CLM-XXX-NNN -->`。
 - `quarantined` 内容只允许留在台账与 `reports/附录C-待验证数据清单.md`，不得进入摘要、图表结论、实践建议。
-- 台账复核：每季度或重大版本前；逾期未复核会被 `check_claims.py` 标记（**注意：目前只告警，不阻断发布**）。
+- 台账复核：每季度或重大版本前；**逾期未复核会让 `check_claims.py` 以 exit 1 阻断**（`--allow-overdue` 仅供临时降级，需在提交信息里写明原因）。
 - **`verified` 不等于可核对**：2026Q4 核查发现 2 条 `verified` 断言无法复现，因此新增要求——`verified` 必须附 `evidence.reproduce`（可运行命令或可点开链接）。详见 `reports/核查报告-2026Q4.md`。
 
 ## 研究方法论

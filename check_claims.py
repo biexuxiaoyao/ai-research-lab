@@ -166,9 +166,12 @@ def main() -> int:
             if isinstance(claim["review_due"], str):
                 try:
                     if date.fromisoformat(claim["review_due"]) < date.today():
-                        warnings.append(
-                            f"{claim_id}: review overdue since {claim['review_due']}"
-                        )
+                        msg = f"{claim_id}: review overdue since {claim['review_due']}"
+                        # 逾期默认阻断发布；--allow-overdue 可临时降级为告警
+                        if "--allow-overdue" in sys.argv:
+                            warnings.append(msg)
+                        else:
+                            errors.append(msg)
                 except ValueError:
                     pass
 

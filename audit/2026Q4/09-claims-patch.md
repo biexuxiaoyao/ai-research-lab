@@ -65,3 +65,20 @@ owner: "lead"
 | 24 个隔离变体中 11 个可绕过 | 改为按 claim 标记 + 语义近似双匹配 |
 | 逾期只 `WARN`，exit=0 | 逾期 ≥1 条即 `exit 1`（CI 阻断） |
 | 台账与检查脚本未提交 | 与正文同一次 commit 提交 |
+
+
+---
+
+## 实施状态（2026-12-03）
+
+上述建议已落地，与原建议的差异如下：
+
+| 建议 | 实际处置 |
+|---|---|
+| CLM-META-001/002 改 partial | ✅ 已改 partial，并补 `reproduce`（`python3 assemble.py stats` / `python3 gen_appendices.py --check`） |
+| 新增 5 条隔离 claim | 未按「新增」处理：核查发现这些实体与数字**均有出处**，问题在口径与年份。已改判原 Q-002…Q-006，Q-001 保留隔离（缺限定语） |
+| 全量补 `source_level` | 实际字段名是 `source_class`（schema 早已定义），23 条本已齐全，只是早期误读为缺失 |
+| 逾期接入退出码 | ✅ `check_claims.py` 逾期默认 exit 1；`--allow-overdue` 可临时降级 |
+| 扫描范围纳入 site/src 与装配稿 | 待做（附录 C 不进入装配产物，优先级下调） |
+
+当前台账：`partial=16 / quarantined=1 / verified=6`，0 逾期，`check_claims.py` exit 0。

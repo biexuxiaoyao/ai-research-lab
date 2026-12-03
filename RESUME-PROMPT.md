@@ -48,7 +48,7 @@ git log --oneline -3                   # 最近提交
 ## 当前优先级（来自核查报告）
 
 1. **P0 收口**：重建装配产物（HTML/ePub/PDF-ready）消除隔离内容回流；处理 `topics/14-Agent-Harness与运行时/141-Harness架构模型.md` 的 Cursor 35% 限定语。
-2. **台账改造**：`verified` 须附 `evidence.reproduce`；复核逾期应阻断而非仅告警；扫描范围纳入 `site/src` 与装配稿。
+2. **台账**：`verified` 须附 `reproduce`；复核逾期已改为阻断（exit 1）；剩余待办是把扫描范围扩到 `site/src` 与装配稿。
 3. **内容时效**：Ch11 法律合规（6 处落后）、Ch14 MCP 版本、Ch15 基准替换。依据见 `audit/2026Q4/05-currency.md`。
 4. **文档维护**：按 `docs/DOC-UPDATE-PLAN.md` 的 Phase 推进，已完成 Phase 0（数字口径统一）与 Phase 1（入口文档重写）。
 
