@@ -1,0 +1,37 @@
+# 工具链配置：mdtool 读取本文件定位项目结构，脚本本身不含任何路径写死。
+
+[project]
+name = "ai-research-lab"
+
+[paths]
+content = "topics"
+output = "reports"
+outline = "RESEARCH-OUTLINE.md"
+claims = "evidence"
+site = "site"
+
+[build]
+title = "AI 驱动软件工程范式变革"
+author = "AI Research Lab"
+lang = "zh-CN"
+# 项目提供章节清单（JSON），由工具链消费
+manifest = "python3 assemble.py manifest"
+exclude = ["node_modules", "site/book", "reports/split"]
+
+[check]
+lint_globs = [
+  "topics/**/*.md",
+  "reports/*.md",
+  "docs/**/*.md",
+  "evidence/**/*.md",
+  "references/**/*.md",
+  "*.md",
+]
+lint_ignore = [
+  "node_modules/**",
+  ".npm-cache/**",
+  "site/book/**",
+  "reports/研究报告-pdf-ready.md",
+  "reports/研究报告-epub.md",
+]
+assemble = "python3 assemble.py full /dev/null"

@@ -26,11 +26,8 @@ ai-research-lab/
 ├── RESUME-PROMPT.md           # 会话恢复提示词
 ├── RESEARCH-OUTLINE.md        # 研究大纲（Agent 状态地图，Markmap 兼容）
 ├── assemble.py                # 装配 / 统计 / 发布工具（零依赖）
-├── check.sh                   # 六层质量门禁
-├── check_headings.py          # 第 2 层：标题结构
-├── check_links.py             # 第 3 层：链接
-├── check_anchors.py           # 第 4 层：锚点
-├── check_claims.py            # 第 5 层：主张台账与隔离内容
+├── check.sh                   # 门禁薄壳（转调 mdtool）
+├── mdtool.toml                # 工具链配置（路径/构建/检查参数）
 ├── gen_appendices.py          # 生成附录 B（图表索引）与附录 D（文献索引）
 ├── render_mermaid.py          # mermaid → PNG/SVG（ePub 用 PNG，HTML/PDF 用 SVG）
 ├── hooks/                     # 版本化的 git 钩子（pre-push 跑六层门禁）
@@ -74,9 +71,9 @@ python3 assemble.py env-check                # 发布环境检查
 bash check.sh                                # 六层全跑
 bash check.sh headings                       # 只跑某一层
 bash check.sh external                       # 外部链接抽查（联网；默认不在 all 里跑）
-python3 check_links.py --external            # 同上，单跑
+PYTHONPATH=$MDTOOL_HOME python3 -m mdtool --root . check external   # 同上，单跑
 python3 gen_appendices.py --check            # 附录 B/D 是否与源文件一致（不写文件）
-python3 check_claims.py                      # 台账校验（逾期即 exit 1；--allow-overdue 可临时降级）
+python3 -m mdtool --root . check claims       # 台账校验（逾期即 exit 1）
 ```
 
 > `assemble.py path` 曾在 2026-12 修复：旧版只解析 `#` 开头行，导致 L3/L4 节点（`- 1.1.1 …`）永远匹配不到。
@@ -86,10 +83,10 @@ python3 check_claims.py                      # 台账校验（逾期即 exit 1�
 | 层 | 脚本 | 检查内容 | 失败含义 |
 |---|---|---|---|
 | 1 | markdownlint-cli2 | 结构 Lint | 格式不合规（需 `npm i -g markdownlint-cli2`） |
-| 2 | `check_headings.py` | 标题层级与编号 | 章号重复或跳级 |
-| 3 | `check_links.py --strict` | 链接可达 | 引用文件丢失 / 外链失效 |
-| 4 | `check_anchors.py` | 锚点有效 | 目录跳转失效 |
-| 5 | `check_claims.py` | 台账与隔离内容 | 标记未登记 / 隔离内容回流 |
+| 2 | `mdtool.checks.headings` | 标题层级与编号 | 章号重复或跳级 |
+| 3 | `mdtool.checks.links --strict` | 链接可达 | 引用文件丢失 / 外链失效 |
+| 4 | `mdtool.checks.anchors` | 锚点有效 | 目录跳转失效 |
+| 5 | `mdtool.checks.claims` | 台账与隔离内容 | 标记未登记 / 隔离内容回流 |
 | 6 | `assemble.py` | 装配验证 | 装配失败（节点与文件对不上） |
 
 ## 主张台账（v2 起）
@@ -97,7 +94,7 @@ python3 check_claims.py                      # 台账校验（逾期即 exit 1�
 - `evidence/claims.json`：高影响主张的机器可读台账（`claim_type` = fact/inference/forecast；`status` = verified/partial/quarantined）。
 - 正文用不可见标记关联：`<!-- claim:CLM-XXX-NNN -->`。
 - `quarantined` 内容只允许留在台账与 `reports/附录C-待验证数据清单.md`，不得进入摘要、图表结论、实践建议。
-- 台账复核：每季度或重大版本前；**逾期未复核会让 `check_claims.py` 以 exit 1 阻断**（`--allow-overdue` 仅供临时降级，需在提交信息里写明原因）。
+- 台账复核：每季度或重大版本前；**逾期未复核会让 `mdtool check claims` 以 exit 1 阻断**（`--allow-overdue` 仅供临时降级，需在提交信息里写明原因）。
 - **`verified` 不等于可核对**：2026Q4 核查发现 2 条 `verified` 断言无法复现，因此新增要求——`verified` 必须附 `evidence.reproduce`（可运行命令或可点开链接）。详见 `reports/核查报告-2026Q4.md`。
 
 ## 研究方法论
@@ -141,6 +138,21 @@ python3 assemble.py status     # 文件数 / 行数 / 拆分健康度
 | — | `reports/附录-总目录.md` | 附录导航 |
 | — | `reports/11-结论与参考文献.md` | 结论与 106 条分类文献 |
 | — | `reports/核查报告-2026Q4.md` | 2026Q4 核查报告（P0–P3 分级与纠偏路径） |
+
+## 工具链位置
+
+质量检查与部分构建逻辑已抽成独立包 **mdtool**，不在本仓库内：
+
+- 默认位置：`~/Projects/active/python/md-toolkit`
+- 解析顺序：`$MDTOOL_HOME` → 上述默认路径 → 已安装的 `mdtool` 包
+- 本仓库只保留 `mdtool.toml`（配置）与 `check.sh`（薄壳）
+- 装到其他机器：`pip install -e <toolkit-dir>`，或设置 `MDTOOL_HOME`
+
+```bash
+# 直接调用工具链
+PYTHONPATH=~/Projects/active/python/md-toolkit python3 -m mdtool --root . check all
+PYTHONPATH=~/Projects/active/python/md-toolkit python3 -m mdtool --root . check links
+```
 
 ## 环境
 
