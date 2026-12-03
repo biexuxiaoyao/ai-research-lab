@@ -1811,7 +1811,7 @@ def assemble_publish():
     assets = []  # [(format, path, size_kb)]
 
     # ── 1. mdBook 站点 ──
-    print("\n── 1/5  mdBook 静态站点 ──")
+    print("\n── 1/7  mdBook 静态站点 ──")
     site_dir = ROOT / "site"
     assemble_site(site_dir)
     book_dir = site_dir / "book"
@@ -1826,7 +1826,7 @@ def assemble_publish():
         assets.append(("mdBook 源", str(site_dir.relative_to(ROOT)), 0))
 
     # ── 2. ePub 电子书 ──
-    print("\n── 2/5  ePub 电子书 ──")
+    print("\n── 2/7  ePub 电子书 ──")
     if check_tool("pandoc", "https://pandoc.org/installing.html"):
         epub_file = REPORTS_DIR / "研究报告.epub"
         result = assemble_epub(epub_file)
@@ -1840,7 +1840,7 @@ def assemble_publish():
         print(f"   ⏭️  跳过 (Pandoc 未安装)")
 
     # ── 3. PDF 就绪文件 ──
-    print("\n── 3/5  PDF 就绪文件 ──")
+    print("\n── 3/7  PDF 就绪文件 ──")
     pdf_md = REPORTS_DIR / "研究报告-pdf-ready.md"
     assemble_pdf_ready(pdf_md)
     if pdf_md.exists():
@@ -1869,7 +1869,7 @@ def assemble_publish():
                 print(f"      → python assemble.py pdf-help 查看字体配置")
 
     # ── 4. L1 分卷 ──
-    print("\n── 4/5  L1 分卷文件 ──")
+    print("\n── 4/7  L1 分卷文件 ──")
     split_dir = REPORTS_DIR / "split"
     assemble_split(split_dir)
     split_files = list(split_dir.glob("*.md")) if split_dir.exists() else []
@@ -1878,13 +1878,34 @@ def assemble_publish():
     assets.append(("L1 分卷", str(split_dir.relative_to(ROOT)), total_kb))
 
     # ── 5. 增强版 Markmap ──
-    print("\n── 5/5  交互式思维导图 ──")
+    print("\n── 5/7  交互式思维导图 ──")
     markmap_file = ROOT / "research-map-enhanced.html"
     generate_enhanced_markmap(markmap_file)
     if markmap_file.exists():
         size_kb = markmap_file.stat().st_size / 1024
         print(f"   ✅ Markmap ({size_kb:.0f} KB)")
         assets.append(("Markmap 思维导图", str(markmap_file.relative_to(ROOT)), size_kb))
+
+    # ── 6. 自包含 HTML（mermaid 已渲染为 SVG）──
+    print("\n── 6/7  自包含 HTML ──")
+    html_file = REPORTS_DIR / "研究报告.html"
+    built_html = assemble_html(html_file)
+    if built_html and built_html.exists():
+        size_kb = built_html.stat().st_size / 1024
+        print(f"   ✅ HTML ({size_kb:.0f} KB)")
+        assets.append(("自包含 HTML", str(built_html.relative_to(ROOT)), size_kb))
+    legacy_html = REPORTS_DIR / "AI驱动软件工程范式变革-v2.html"
+    if built_html and legacy_html.exists():
+        legacy_html.write_bytes(built_html.read_bytes())
+
+    # ── 7. PDF（xelatex 优先，缺失时 Chrome 无头）──
+    print("\n── 7/7  PDF ──")
+    pdf_file = REPORTS_DIR / "研究报告.pdf"
+    built_pdf = assemble_pdf(pdf_file)
+    if built_pdf and built_pdf.exists():
+        size_kb = built_pdf.stat().st_size / 1024
+        print(f"   ✅ PDF ({size_kb:.0f} KB，不纳入版本管理)")
+        assets.append(("PDF", str(built_pdf.relative_to(ROOT)), size_kb))
 
     # ── 资产清单 ──
     print(f"\n{'=' * 60}")

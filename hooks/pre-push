@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# Git pre-push 门禁：推送前跑六层质量检查（markdownlint / 标题 / 链接 / 锚点 / 台账 / 装配）。
+#
+# 安装：bash hooks/install.sh   （等价于 git config core.hooksPath hooks）
+# 绕过：git push --no-verify    或   SKIP_CHECKS=1 git push
+#
+# 设计原则：失败必须阻断，且要把失败项直接打给推送者，而不是让人去翻日志。
+
+set -uo pipefail
+
+repo_root="$(git rev-parse --show-toplevel 2>/dev/null)" || exit 0
+cd "$repo_root" || exit 0
+
+if [ "${SKIP_CHECKS:-0}" = "1" ]; then
+    echo "⏭️  已通过 SKIP_CHECKS=1 跳过质量门禁" >&2
+    exit 0
+fi
+
+log="$(mktemp -t dsh-prepush.XXXXXX)"
+trap 'rm -f "$log"' EXIT
+
+echo "🔍 推送前质量门禁（bash check.sh）…" >&2
+
+if bash check.sh >"$log" 2>&1; then
+    echo "✅ 六层门禁通过" >&2
+    exit 0
+fi
+
+echo "" >&2
+echo "❌ 质量门禁未通过，推送已阻止。" >&2
+echo "" >&2
+grep -E '❌ FAIL|FAIL ' "$log" | tail -5 >&2 || true
+echo "" >&2
+echo "   完整输出：bash check.sh" >&2
+echo "   确需绕过：git push --no-verify" >&2
+exit 1

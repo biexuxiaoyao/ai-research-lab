@@ -32,6 +32,8 @@ ai-research-lab/
 ├── check_anchors.py           # 第 4 层：锚点
 ├── check_claims.py            # 第 5 层：主张台账与隔离内容
 ├── gen_appendices.py          # 生成附录 B（图表索引）与附录 D（文献索引）
+├── render_mermaid.py          # mermaid → PNG/SVG（ePub 用 PNG，HTML/PDF 用 SVG）
+├── hooks/                     # 版本化的 git 钩子（pre-push 跑六层门禁）
 ├── topics/                    # 18 个方向的研究正文（L1 目录 + L2 子文件）
 ├── reports/                   # 总纲零部件、附录 A–D、装配产物、版权页、核查报告
 │   └── split/                 # 18 章分卷
@@ -58,7 +60,7 @@ python3 assemble.py site [dir]               # 生成 mdBook 站点
 python3 assemble.py markmap [output.html]    # 思维导图
 python3 assemble.py epub [output.epub]       # ePub（需要 Pandoc）
 python3 assemble.py pdf [output.pdf]         # 生成 PDF（xelatex 优先，缺失时用 Chrome 无头）
-python3 assemble.py publish                  # 一键发布（site+epub+pdf+split+markmap）
+python3 assemble.py publish                  # 一键发布（site+epub+pdf-ready+split+markmap+html+pdf）
 
 # 体检与统计
 python3 assemble.py stats                    # ★ 研究节点统计（文档里所有节点数以此为准）
@@ -110,6 +112,7 @@ python3 check_claims.py                      # 台账校验（逾期即 exit 1�
 - 细小修改直接编辑 `topics/` 对应文件；新增 L2 内容前先看文件行数（`assemble.py status`）。
 - 改动涉及数字时，**先跑命令再写数字**；引用外部数据必须给可点开链接，写「官方称」不算证据。
 - 重大改动后跑 `bash check.sh`，并在 `reports/` 重新装配受影响产物。
+- 首次克隆后执行 `bash hooks/install.sh`：此后 `git push` 前会自动跑六层门禁，失败即阻断（绕过：`git push --no-verify`）。
 - 引用来源记录在 `references/`；核查记录放 `audit/<季度>/`。
 - 研究报告使用中文撰写，Markdown 格式。
 

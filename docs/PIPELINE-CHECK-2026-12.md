@@ -170,3 +170,14 @@ errors: []
 3. ePub 已渲染图表；仍未内嵌 CJK 字体。
 4. PDF 走 Chrome 打印 + SVG 图，已是矢量；TeX 只在需要 LaTeX 级排版（交叉引用、公式、脚注）时才必要。
 5. 思维导图已离线化（`assets/markmap/` 约 1 MB 随仓库分发）。
+
+## 九、发布流水线与推送门禁（2026-12-03 补）
+
+| 项 | 状态 |
+|---|---|
+| `assemble.py publish` | 由 5 步扩到 **7 步**：site / ePub / pdf-ready / split / markmap / **自包含 HTML** / **PDF**；实测 7 个产出 |
+| 推送门禁 | 新增版本化钩子 `hooks/pre-push` + `hooks/install.sh`（`core.hooksPath=hooks`），推送前跑 `bash check.sh`，失败阻断 |
+| 耗时 | 六层门禁 **1.7s**，对 push 无感 |
+| 实测 | 故意引入一条死链 → 钩子 exit 1 并打印失败项；修复后 exit 0；`SKIP_CHECKS=1` 与 `git push --no-verify` 均可绕过 |
+
+> 未做：GitHub Actions 侧的质量门禁。需要 `workflow` scope 的 token，而当前 gh token 只有 `repo`/`gist`/`read:org`，`.github/workflows/deploy.yml` 的改动仍无法推送。
