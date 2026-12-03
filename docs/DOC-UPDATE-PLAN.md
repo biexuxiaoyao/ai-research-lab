@@ -100,8 +100,8 @@ lang: zh-CN
 | **Phase 0** | ✅ 完成 | 新增 `python3 assemble.py stats` 作为节点数唯一口径（632 节点 / ✅604 / 🔄13 / ⬜15 / 95.6%）；统一 README（徽章+2 处）、CLAUDE.md、RESEARCH-OUTLINE.md（头部+统计表）、00-引言（reports 与 site/src 双份）、版权页、附录总目录、pdf-ready；`book.toml` 的 `/edit/main/` → `/edit/master/` |
 | **Phase 1** | ✅ 完成 | `CLAUDE.md` 重写（目录树补 evidence/docs/audit、命令补全、六层门禁、台账规则、环境改为实测）；`RESUME-PROMPT.md` 重写（改为先跑命令再谈状态，删除 571/41 个文件/Windows 路径） |
 | **Phase 2** | ✅ 完成 | 新增 `gen_appendices.py`（539 行，支持 `--check`），附录 B 由 37→**26 条**（与源文件 mermaid 块一致）、附录 D 由 99→**106 条**（补齐 T1–T7），附录总目录补入核查报告；README/CLAUDE.md 的 37/99 同步更新 |
-| Phase 3 | ⏳ 未开始 | Ch11 / Ch14 / Ch15 内容时效 |
-| Phase 4 | ⏳ 未开始 | 核查报告 P1 项落到章节、清理隔离内容 |
+| **Phase 3** | ✅ 完成 | Ch11 六个法律节点重写（358→434 行，18 个一手外链）；Ch14 MCP 升级到 2026-07-28 无状态版 + Cursor 35% 限定语；Ch15 Pyramid 61%/93.0%→42.9%/68.1%、主基准换为 SWE-bench Pro V2 等；共 9 处数字更正 |
+| **Phase 4** | ✅ 主体完成 | R1（Octoverse 206% 口径）、Pyramid、AI Act 1.5%→1%、Cursor 35%、PR 5 倍/400%→+98%/+91% 全部落正文；重建 HTML/ePub/site/split/pdf-ready，隔离词命中归零；剩余：台账 `source_level` 补全、13 条逾期复核 |
 
 ## 三、建议的推进顺序
 
