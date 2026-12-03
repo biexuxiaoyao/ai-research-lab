@@ -1495,6 +1495,26 @@ def assemble_epub(output_file=None):
             out.write(content.strip())
             out.write("\n\n")
 
+    # 预渲染 mermaid 图为 PNG：ePub 阅读器不执行 JS，否则读者只能看到流程图源码
+    renderer = ROOT / "render_mermaid.py"
+    mmdc = ROOT / "node_modules" / ".bin" / "mmdc"
+    if renderer.exists() and mmdc.exists():
+        import subprocess as _sp
+        import sys as _sys
+        print("  预渲染 mermaid 图表 …")
+        rendered = _sp.run([_sys.executable, str(renderer), str(md_file)],
+                           capture_output=True, text=True)
+        tail = (rendered.stdout or "").strip().splitlines()
+        if rendered.returncode == 0 and tail:
+            print(f"   ✅ {tail[-1]}")
+        else:
+            print("   ⚠️  部分图表渲染失败，未渲染的图将保留源码块")
+            for line in (rendered.stderr or "").strip().splitlines()[:3]:
+                print(f"      {line}")
+    else:
+        print("  ℹ️  未安装 mermaid-cli，图表将以源码块形式写入 ePub")
+        print("      → npm install --no-save @mermaid-js/mermaid-cli")
+
     # 检查 pandoc 是否可用
     import subprocess
     try:
@@ -1547,6 +1567,8 @@ pre { font-size: 0.8em; background: #f5f5f5; padding: 8px; overflow-x: auto; }
         "--epub-chapter-level=2",
         "--toc", "--toc-depth=3",
         "--css", str(css_file),
+        # 图片路径相对 markdown 所在目录，pandoc 默认相对工作目录解析
+        "--resource-path", str(md_file.parent),
     ]
 
     result = subprocess.run(cmd, capture_output=True, text=True)
