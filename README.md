@@ -9,7 +9,7 @@ lang: zh-CN
 [![Research Status](https://img.shields.io/badge/研究覆盖-18/18%20L1-brightgreen)](RESEARCH-OUTLINE.md)
 [![Depth](https://img.shields.io/badge/深度-604/632%20≥%20L3-blue)](RESEARCH-OUTLINE.md)
 [![Build](https://img.shields.io/badge/构建-ePub%20%2B%20HTML%20%2B%20mdBook-orange)](reports/)
-[![Charts](https://img.shields.io/badge/图表-26张%20/%209种类型-9cf)](reports/附录B-图表索引.md)
+[![Charts](https://img.shields.io/badge/图表-25张%20/%208种类型-9cf)](reports/附录B-图表索引.md)
 [![Quality](https://img.shields.io/badge/质量门禁-6层-blue)](check.sh)
 [![License](https://img.shields.io/badge/license-CC%20BY--NC--SA%204.0-lightgrey)](reports/版权页.md)
 
@@ -61,7 +61,7 @@ lang: zh-CN
 | 17 | 可观测性与评估 | 三支柱全景（Trace/Log/Metrics）、成本归因、产品矩阵 | 1 |
 | 18 | 提示工程与上下文工程 | 指令文件三层体系、上下文窗口工程、DESIGN.md 与意图工程 | 1 |
 
-> **图表总计**：26 张 Mermaid 图表 / 9 种类型 / 18 章全覆盖 → [图表索引](reports/附录B-图表索引.md)
+> **图表总计**：25 张 Mermaid 图表 / 8 种类型 / 18 章全覆盖 → [图表索引](reports/附录B-图表索引.md)
 
 ---
 
@@ -88,7 +88,7 @@ lang: zh-CN
 | L3 深度节点 <!-- claim:CLM-META-001 --> | 479/591（81%） |
 | 总文件数 | 83 |
 | 总行数 | ~26,750 |
-| Mermaid 图表 <!-- claim:CLM-META-002 --> | 26 张 / 9 种类型 |
+| Mermaid 图表 <!-- claim:CLM-META-002 --> | 25 张 / 8 种类型 |
 | 参考文献 | 106 条（8 类，双向追溯） |
 | 术语表 | 55 条核心概念 + 74 条缩写 |
 | 附录 | 9 个（A-I 体系化编号） |
@@ -103,7 +103,7 @@ lang: zh-CN
 | 编号 | 附录 | 说明 |
 |:---:|------|------|
 | **A** | [缩略语表](reports/附录A-缩略语表.md) | 74 条英文缩写全称与中文译名 |
-| **B** | [图表索引](reports/附录B-图表索引.md) | 26 张 Mermaid 图表索引（类型/章节/行号） |
+| **B** | [图表索引](reports/附录B-图表索引.md) | 25 张 Mermaid 图表索引（类型/章节/行号） |
 | **C** | [待验证数据清单](reports/附录C-待验证数据清单.md) | 27 个数据点 + P0-P4 验证优先级 |
 | **D** | [参考文献交叉索引](reports/附录D-参考文献章节交叉索引.md) | 106 条文献 × 18 章双向追溯矩阵 |
 | **E** | [术语表](reports/12-术语表.md) | 55 条核心概念定义（A-Z 全覆盖） |
@@ -172,7 +172,7 @@ ai-research-lab/
 │   ├── 15-章节要点速览.md           # 附录H
 │   ├── 16-多元视角补充.md           # 附录I
 │   ├── 附录A-缩略语表.md           # 74条缩写
-│   ├── 附录B-图表索引.md           # 26张图表（脚本生成）
+│   ├── 附录B-图表索引.md           # 25张图表（脚本生成）
 │   ├── 附录C-待验证数据清单.md      # 待验证与隔离数据点
 │   ├── 附录D-参考文献章节交叉索引.md # 双向追溯
 │   ├── 附录-总目录.md              # 附录导航入口

@@ -63,7 +63,7 @@
     {
       "claim_id": "CLM-META-002",
       "claim_type": "fact",
-      "statement": "报告索引登记 26 张 Mermaid 图表（由 gen_appendices.py 扫描 topics/** 生成），覆盖 9 种类型和 18 章。",
+      "statement": "报告索引登记 25 张 Mermaid 图表（由 gen_appendices.py 扫描 topics/** 生成），覆盖 8 种图表类型与 18 章。",
       "locations": [
         {
           "path": "README.md",

@@ -130,7 +130,7 @@ python3 assemble.py status     # 文件数 / 行数 / 拆分健康度
 | 编号 | 文件 | 说明 |
 |---|---|---|
 | A | `reports/附录A-缩略语表.md` | 英文缩写全称与中文译名 |
-| B | `reports/附录B-图表索引.md` | Mermaid 图表索引（26 条，由 `gen_appendices.py` 生成） |
+| B | `reports/附录B-图表索引.md` | Mermaid 图表索引（25 条 / 8 类，由 `gen_appendices.py` 生成） |
 | C | `reports/附录C-待验证数据清单.md` | 待验证数据点与优先级（当前 27 条） |
 | D | `reports/附录D-参考文献章节交叉索引.md` | 文献 × 章节交叉索引（106 条，由 `gen_appendices.py` 生成） |
 | E | `reports/12-术语表.md` | 核心概念定义 |
