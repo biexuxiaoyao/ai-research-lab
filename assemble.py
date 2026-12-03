@@ -20,6 +20,7 @@
   python assemble.py publish               # 🚀 一键发布（site + epub + pdf + split + markmap）
   python assemble.py env-check             # 检查发布环境（Pandoc/mdBook/Git 是否就绪）
   python assemble.py status                # 扫描文件，输出大小/行数/健康度
+  python assemble.py stats                 # 研究节点统计（可复现，按层级/状态）
   python assemble.py suggest-splits        # 识别超阈值文件，建议拆分方案
   python assemble.py index                 # 生成文件路径索引
   python assemble.py backlinks             # 反向链接报告（哪些文件引用了本文件）
@@ -134,20 +135,27 @@ def parse_outline():
 
     nodes = []
     for line in tree_lines:
-        if not line.startswith("#"):
+        stripped = line.lstrip()
+
+        if line.startswith("#"):
+            # 标题行：深度 = # 的个数（#=根，##=L1，###=L2）
+            depth = len(line) - len(line.lstrip("#"))
+            if depth > 4:
+                continue
+            content = line.lstrip("#").strip()
+            number_match = re.match(r"(\d+(?:\.\d+)*)\.?\s+", content)
+            number = number_match.group(1) if number_match else ""
+        elif stripped.startswith("- "):
+            # 列表行：L3/L4 节点写成 "- 1.1.1 标题 ✅ [L3]"，同样要解析
+            # 深度与标题行对齐：编号段数 + 1（"1.1"=3 与 "### 1.1" 一致）
+            content = stripped[2:].strip()
+            number_match = re.match(r"(\d+(?:\.\d+)+)\.?\s+", content)
+            if not number_match:
+                continue
+            number = number_match.group(1)
+            depth = number.count(".") + 2
+        else:
             continue
-
-        # 解析深度
-        depth = len(line) - len(line.lstrip("#"))
-        if depth > 4:
-            continue
-
-        content = line.lstrip("#").strip()
-
-        # 解析编号
-        # 格式支持: "1. Title" (L1), "1.1 Title" (L2), "1.1.1 Title" (L3)
-        number_match = re.match(r"(\d+(?:\.\d+)*)\.?\s+", content)
-        number = number_match.group(1) if number_match else ""
 
         # 解析标题和状态
         if number:
@@ -594,6 +602,38 @@ def generate_toc(file_list, use_anchors=False):
 # ============================================================
 # 第 4 部分：状态报告
 # ============================================================
+
+def show_outline_stats():
+    """按 RESEARCH-OUTLINE.md 解析出的节点做可复现统计（层级 / 状态）。
+
+    这是文档里所有「N 个研究节点」的唯一口径来源：标题行按 # 数量、
+    列表行按编号段数解析，两者深度对齐（## 1. = L1 = 深度 2）。
+    """
+    nodes = parse_outline()
+    body = [n for n in nodes if n["depth"] >= 2]  # 跳过根标题
+    level_names = {2: "L1", 3: "L2", 4: "L3", 5: "L4"}
+
+    print("=" * 60)
+    print("  研究节点统计（可复现）")
+    print("=" * 60)
+    print(f"  数据源: {OUTLINE_FILE.name}")
+    print(f"  节点总数: {len(body)}")
+    print("-" * 60)
+    print("  按层级：")
+    for d in (2, 3, 4, 5):
+        print(f"    {level_names[d]:<3} {sum(1 for x in body if x['depth'] == d):>4}")
+    print("-" * 60)
+    print("  按状态：")
+    for st, label in (("✅", "已完成 L3"), ("🔄", "浅覆盖 L2"), ("⬜", "未启动"), ("🔒", "暂不可研究")):
+        print(f"    {st} {label:<10} {sum(1 for x in body if x['status'].startswith(st)):>4}")
+    none_n = sum(1 for x in body if not x["status"])
+    if none_n:
+        print(f"    ·  {'无标记':<10} {none_n:>4}")
+    print("-" * 60)
+    done = sum(1 for x in body if x["status"].startswith("✅"))
+    if body:
+        print(f"  完成率(按节点): {done}/{len(body)} = {done / len(body) * 100:.1f}%")
+
 
 def show_status():
     """扫描所有文件，输出健康状态"""
@@ -1786,6 +1826,9 @@ def main():
 
     elif mode == "status":
         show_status()
+
+    elif mode == "stats":
+        show_outline_stats()
 
     elif mode == "suggest-splits":
         suggest_splits()

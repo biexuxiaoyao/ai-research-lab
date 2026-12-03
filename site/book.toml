@@ -11,7 +11,7 @@ create-missing = false
 [output.html]
 site-url = "/ai-research-lab/"
 git-repository-url = "https://github.com/biexuxiaoyao/ai-research-lab"
-edit-url-template = "https://github.com/biexuxiaoyao/ai-research-lab/edit/main/{path}"
+edit-url-template = "https://github.com/biexuxiaoyao/ai-research-lab/edit/master/{path}"
 default-theme = "light"
 preferred-dark-theme = "navy"
 mathjax-support = false
