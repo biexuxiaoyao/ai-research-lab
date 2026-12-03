@@ -1521,6 +1521,29 @@ def assemble_pdf(output_file=None):
         return None
 
 
+def _reproducible_env():
+    """返回用于可复现构建的环境变量。
+
+    优先使用调用方设置的 SOURCE_DATE_EPOCH；否则取当前 commit 的时间戳，
+    这样同一 commit 的重复构建产物一致，不同 commit 之间仍有区分度。
+    """
+    env = dict(os.environ)
+    if "SOURCE_DATE_EPOCH" in env:
+        return env
+    try:
+        import subprocess as _sp
+        out = _sp.run(["git", "log", "-1", "--format=%ct"], cwd=str(ROOT),
+                      capture_output=True, text=True, timeout=5)
+        stamp = out.stdout.strip()
+        if stamp.isdigit():
+            env["SOURCE_DATE_EPOCH"] = stamp
+            return env
+    except Exception:
+        pass
+    env["SOURCE_DATE_EPOCH"] = "1767225600"
+    return env
+
+
 def assemble_epub(output_file=None):
     """
     生成 ePub 电子书。
@@ -1545,6 +1568,8 @@ def assemble_epub(output_file=None):
         out.write("title: 'AI 驱动软件工程范式变革'\n")
         out.write("subtitle: '从需求到生产的全链路深度分析'\n")
         out.write("author: 'AI Research Lab'\n")
+        # 固定 identifier：pandoc 默认给 EPUB 生成随机 UUID，会让同 commit 两次构建不一致
+        out.write("identifier: 'ai-research-lab-2026'\n")
         from datetime import date as _date
         out.write(f"date: '{_date.today().isoformat()}'\n")
         out.write("lang: zh-CN\n")
@@ -1638,7 +1663,7 @@ pre { font-size: 0.8em; background: #f5f5f5; padding: 8px; overflow-x: auto; }
         "--resource-path", str(md_file.parent),
     ]
 
-    result = subprocess.run(cmd, capture_output=True, text=True)
+    result = subprocess.run(cmd, capture_output=True, text=True, env=_reproducible_env())
     if result.returncode == 0:
         size_kb = Path(output_file).stat().st_size / 1024
         print(f"✅ ePub 已生成: {output_file} ({size_kb:.0f} KB)")
