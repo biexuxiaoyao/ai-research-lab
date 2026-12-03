@@ -57,6 +57,7 @@ python3 assemble.py pdf-ready <output.md>    # PDF 就绪版
 python3 assemble.py site [dir]               # 生成 mdBook 站点
 python3 assemble.py markmap [output.html]    # 思维导图
 python3 assemble.py epub [output.epub]       # ePub（需要 Pandoc）
+python3 assemble.py pdf [output.pdf]         # 生成 PDF（xelatex 优先，缺失时用 Chrome 无头）
 python3 assemble.py publish                  # 一键发布（site+epub+pdf+split+markmap）
 
 # 体检与统计
@@ -70,6 +71,9 @@ python3 assemble.py env-check                # 发布环境检查
 # 质量门禁
 bash check.sh                                # 六层全跑
 bash check.sh headings                       # 只跑某一层
+bash check.sh external                       # 外部链接抽查（联网；默认不在 all 里跑）
+python3 check_links.py --external            # 同上，单跑
+python3 gen_appendices.py --check              # 附录 B/D 是否与源文件一致（不写文件）
 python3 check_claims.py                      # 台账校验（逾期会 WARN，当前不阻断）
 ```
 

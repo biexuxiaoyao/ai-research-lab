@@ -1,0 +1,127 @@
+---
+title: "Markdown 规约与发布管线检查（2026-12）"
+date: "2026-12-03"
+lang: zh-CN
+---
+
+# Markdown 规约与发布管线检查
+
+> 检查对象不是正文内容，而是"内容之外的约束"：死链、lint、ePub / PDF / 站点 / 思维导图转换。
+> 方法：逐项实际运行，不依赖文档描述。结论分「已修」与「未修（附建议）」两类。
+
+## 一、结论速览
+
+| 环节 | 结论 |
+|---|---|
+| 死链 | **内部链接有检查、外链原本完全没有** —— 已补 `--external`；实测 295 个唯一外链，12 个疑似失效 |
+| Lint | **第 1 层门禁实际不执行**：工具未安装 + npm 代理不通 + 15 条规则关了 13 条 |
+| ePub | 标题与日期元数据是错的（已修）；**26 张图在书里是 mermaid 源码**（未修） |
+| PDF | **链路原本是断的**（xelatex 未安装）；已新增 Chrome 无头兜底，实测 366 页 |
+| 站点 | 编辑链接曾全 404（已修）；HTML 内部锚点 412 条全部有效 |
+| 思维导图 | 节点数口径与 stats 不一致（已修）；**依赖 CDN，离线不可用**（未修） |
+
+## 二、死链检查
+
+### 现状与问题
+
+1. `check_links.py` 的 `extract_links()` 里有这一行：`if target.startswith(("http://", "https://", "mailto:", "#")): … continue` —— **外部 URL 被直接跳过**。也就是说，此前所有"链接检查通过"只代表内部链接通过，外链从未被验证。
+2. CI 里跑的是 `check_links.py --strict`，同样不含外链。
+
+### 已修
+
+- 新增 `--external` 模式：收集全部外链（去重），用 `curl` 8 并发探测，超时 10s；`401/403/418/429/999` 视为"被反爬拦截"**不算死链**，`404/410/5xx/连接失败` 算死链；`--strict` 下发现死链退出码非零。
+- `check.sh` 增加第 7 个可选层：`bash check.sh external`（默认不在 `all` 里跑，避免 CI 依赖外网）。
+
+### 实测结果（2026-12-03）
+
+```
+外部链接: 共 295 个唯一 URL，疑似失效 12 个
+```
+
+12 条失效里，正文 6 条、`audit/` 记录 6 条。典型：
+
+| 状态 | URL | 位置 |
+|---|---|---|
+| 404 | `crates.io/crates/aura-merge` | Ch13 Markdown 工具链 |
+| 404 | `github.com/PythonWoods/zenzic`、`github.com/tom-doerr/sem_cli` | Ch13 |
+| 410 | `claudemarketplaces.com/mcp/goklab/guardvibe` | Ch14 MCP 生态 |
+| 404 | `dev.to/…#…79330-servers…` | Ch14 |
+| 567 | `m.hexun.com/bank/2026-04-14/223984944.html` | Ch12 金融案例 |
+| 404 | `haynesboone.com/…1202(b)` 与 `…1202b-theory.pdf` | Ch11（法律顾问引用） |
+| 404 | `it-cisq.org/the-cost-of-poor-quality-software-in-the-us-a-2020-report/` | 附录 C |
+| 0（不可达） | `usagebox.com/…`、`youngju.dev/…`、`businesswire.com/…Figma…` | Ch15 / 附录 C |
+
+**建议**：正文 6 条逐条替换或降级为"（链接已失效，原文见 …）"；这属于内容修订，未在本轮自动改。
+
+## 三、Lint（markdownlint）
+
+| 发现 | 证据 |
+|---|---|
+| 工具未安装 | `command -v markdownlint-cli2` 无结果，`npm ls -g` 里没有 |
+| npm 不可用 | 代理指向 `127.0.0.1:6696` 但无进程监听 → `npx markdownlint-cli2` 报 `ECONNREFUSED` |
+| 规则几乎全关 | `.markdownlint.yaml` 共 15 条配置，**13 条是 `false`**，只有 MD046 / MD048 / MD028 生效 |
+| 三条生效规则实测 | 扫 107 个 md：MD046 0 处、MD048 0 处、MD028 0 处 |
+
+**结论**：第 1 层"结构 Lint"目前是**名义门禁**——本机跑不了，跑起来也只查三条风格规则。
+
+**建议**：
+1. 先修本机 npm 代理（或改用 `registry.npmmirror.com` 直连），让 `markdownlint-cli2` 可安装；
+2. 分批重新启用规则：先 `MD001`（标题跳级）、`MD009`（行尾空格）、`MD012`（连续空行）、`MD047`（文件末尾换行）；
+3. 把 lint 放进 CI（`deploy.yml` 那份待提交的改动已经写了 `npm install --global markdownlint-cli2`，方向是对的）。
+
+## 四、ePub 转换
+
+### 已修（真 bug）
+
+| 问题 | 现象 | 修复 |
+|---|---|---|
+| 书名错误 | `EPUB/content.opf` 的 `<dc:title>` = **「结论与展望」** | `assemble_epub()` 逐文件拼接时把每章的 YAML front matter 也写进去了，pandoc 取最后一块 → 拼接时剥离各章 front matter |
+| 日期写死 | `dc:date` = `2026-06-18` | 改为构建当日 |
+
+复验：`dc:title` = 「AI 驱动软件工程范式变革」，`dc:date` = `2026-12-03`。
+
+### 未修（需要决策）
+
+1. **26 张 mermaid 图在 ePub 里是源码文本**：实测 23 个章节含 `<pre class="mermaid"><code>flowchart LR …`，图片资源 0 个。e-reader 不跑 JS，读者看到的是流程图语法。
+   → 建议：发布前用 mermaid-cli 预渲染成 SVG（需要 node + 能联网装包），或接受"电子书不含图"并在版权页注明。
+2. **无嵌入字体**：CJK 依赖阅读器自带字体，Kindle 上可能字形不一致。可接受，但应在 README 说明。
+3. 结构本身健康：258 个 xhtml，`nav.xhtml` 的 553 条链接目标全部存在，`mimetype` 为首项。
+
+## 五、PDF 转换
+
+| 发现 | 证据 |
+|---|---|
+| **链路原本是断的** | `env-check` 显示 `xelatex ❌ 未安装`；`assemble.py` 也没有 `pdf` 子命令，只有 `pdf-ready` 与一段手工 pandoc 命令 |
+| 新增兜底 | `assemble.py pdf`：有 xelatex 走 pandoc，没有则用 Chrome/Chromium 无头打印 HTML |
+| 实测 | Chrome 158 生成 `reports/研究报告.pdf`，**366 页 / 8.5 MB**，中文正常（用系统字体，无需 TeX） |
+
+注意：Chrome 路径的产物是位图化排版（目录可点、文本可搜），但不是矢量排版；正式出版物仍建议装 TeX。
+
+## 六、站点与思维导图
+
+| 项 | 状态 |
+|---|---|
+| 编辑链接 404 | 已修：`assemble.py site` 原本写死 `/edit/main/`，改为读取当前分支（`master`） |
+| HTML 内部锚点 | 412 条 `href="#…"` 全部命中 1067 个 id，**0 失效** |
+| markmap 节点数 | 原先显示 624（按标题去重），与 `stats` 的 632 不一致 → 现在同时显示「632（去重标题 624）」 |
+| markmap 离线可用性 | **未修**：`research-map-enhanced.html` 从 jsdelivr 加载 markmap-view / markmap-lib，断网打开是空白 |
+
+**建议**：若需要离线分发，把 markmap 的 JS 内联进 HTML（约 +200KB），或改用静态 SVG 导出。
+
+## 七、本轮改动清单
+
+| 文件 | 改动 |
+|---|---|
+| `check_links.py` | 新增 `--external` 外链抽查（curl 并发 + 反爬白名单） |
+| `check.sh` | 新增 `external` 层（可选） |
+| `assemble.py` | `epub` 修标题/日期；新增 `pdf` 模式（xelatex → Chrome 兜底）；`site` 按实际分支生成编辑链接；markmap 节点数口径对齐 `stats` |
+| `.gitignore` | 忽略生成的 `*.pdf`（体积大，可随时重建） |
+| `CLAUDE.md` / `README.md` | 补 `pdf`、`external` 命令与 PDF 产物说明 |
+
+## 八、仍然开着的口子
+
+1. 外链死链 12 条未修（6 条在正文）。
+2. markdownlint 规则仍是大面积关闭，且本机装不上。
+3. ePub 不渲染图表、不嵌字体。
+4. PDF 依赖 Chrome 位图排版；装 TeX 后才会走矢量路径。
+5. 思维导图依赖 CDN。

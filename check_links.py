@@ -5,7 +5,8 @@
 
 用法:
   python check_links.py              # 检查所有文件
-  python check_links.py --strict     # 遇错即退出非零
+  python check_links.py --strict     # 内部链接遇错即退出非零
+  python check_links.py --external   # 额外抽查外部 URL（curl，8 并发）
   python check_links.py --json       # JSON 格式输出
 """
 
@@ -152,10 +153,85 @@ def resolve_link(filepath, link_type, target):
     return None, None
 
 
+# ============================================================
+# 外部链接抽查（--external）
+# ============================================================
+
+EXTERNAL_TIMEOUT = 10
+EXTERNAL_WORKERS = 8
+# 这些状态码视为「目标存活但不欢迎探测」，不算死链
+BLOCKED_CODES = {401, 403, 418, 429, 999}
+
+
+def collect_external_links():
+    """收集所有外部 http(s) 链接及其出现位置。"""
+    urls = {}
+
+    for md_file in source_markdown_files():
+        text = mask_code(md_file.read_text(encoding="utf-8"))
+        for m in re.finditer(r'\[[^\]]*\]\((https?://[^)\s]+)\)', text):
+            url = m.group(1).rstrip('.,;')
+            urls.setdefault(url, []).append(str(md_file.relative_to(ROOT)))
+    return urls
+
+
+def probe_external(url):
+    """用 curl 探测单个外部链接，返回 (状态码, 是否算死链)。"""
+    import subprocess
+    try:
+        result = subprocess.run(
+            ["curl", "-sS", "-o", "/dev/null", "-L", "-m", str(EXTERNAL_TIMEOUT),
+             "-A", "Mozilla/5.0 (link-check)", "-w", "%{http_code}", url],
+            capture_output=True, text=True, timeout=EXTERNAL_TIMEOUT + 5,
+        )
+        code = (result.stdout or "").strip()
+        if code.isdigit():
+            code = int(code)
+            if code == 0:
+                return 0, True          # 连接失败 / DNS 失败
+            if 200 <= code < 400:
+                return code, False
+            if code in BLOCKED_CODES:
+                return code, False      # 被反爬拦截，链接可能仍然有效
+            return code, True           # 404 / 410 / 5xx
+        return None, True
+    except Exception:
+        return None, True
+
+
+def check_external(strict):
+    """抽查外部链接，返回死链列表。"""
+    from concurrent.futures import ThreadPoolExecutor
+    urls = collect_external_links()
+    if not urls:
+        print("（未发现外部链接）")
+        return []
+
+    dead = []
+    with ThreadPoolExecutor(max_workers=EXTERNAL_WORKERS) as pool:
+        futures = {pool.submit(probe_external, u): u for u in urls}
+        for future in futures:
+            url = futures[future]
+            code, is_dead = future.result()
+            if is_dead:
+                dead.append({"url": url, "code": code, "where": urls[url][:3], "count": len(urls[url])})
+
+    print(f"\n外部链接: 共 {len(urls)} 个唯一 URL，疑似失效 {len(dead)} 个")
+    for d in sorted(dead, key=lambda x: (x["code"] is None, str(x["url"]))):
+        print(f"  [{d['code']}] {d['url']}")
+        print(f"        出现 {d['count']} 次，如 {', '.join(d['where'])}")
+    if dead:
+        EXIT_CODE_LOCAL = 1
+        if strict:
+            sys.exit(1)
+    return dead
+
+
 def main():
     global EXIT_CODE
     strict = "--strict" in sys.argv
     json_out = "--json" in sys.argv
+    run_external = "--external" in sys.argv
 
     total_links = 0
     broken = []
@@ -198,6 +274,9 @@ def main():
             EXIT_CODE = 1
         else:
             print(f"✅ All {total_links} internal links valid")
+
+    if run_external:
+        check_external(strict)
 
     if strict:
         sys.exit(EXIT_CODE)

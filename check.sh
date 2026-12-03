@@ -8,6 +8,7 @@
 #   ./check.sh links     # 仅链接检查
 #   ./check.sh claims    # 仅证据台账与隔离检查
 #   ./check.sh assemble  # 仅装配验证
+#   ./check.sh external  # 外部链接抽查（联网，默认不在 all 里跑）
 #   ./check.sh fix       # 自动修复可修复的问题
 # ============================================================
 set -euo pipefail
@@ -158,6 +159,15 @@ run_assemble() {
 # ============================================================
 # 自动修复
 # ============================================================
+run_external() {
+    echo -e "\n${YELLOW}[外部] 外部链接抽查（需联网）${NC}"
+    if python3 check_links.py --external; then
+        pass "外部链接"
+    else
+        fail "外部链接（存在疑似失效链接）"
+    fi
+}
+
 run_fix() {
     echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
     echo "  自动修复 (markdownlint --fix)"
@@ -192,6 +202,10 @@ case "${1:-all}" in
         ;;
     assemble)
         run_assemble
+        summary
+        ;;
+    external)
+        run_external
         summary
         ;;
     fix)

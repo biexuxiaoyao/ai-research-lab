@@ -17,6 +17,7 @@
   python assemble.py markmap [output.html] # 增强版 markmap（可点击节点+内容预览）
   python assemble.py pdf-help              # 打印 PDF 转换指南（中文 + 锚点）
   python assemble.py epub [output.epub]     # 生成 ePub 电子书（需要 Pandoc）
+  python assemble.py pdf [output.pdf]       # 生成 PDF（xelatex 优先，缺失时用 Chrome 无头）
   python assemble.py publish               # 🚀 一键发布（site + epub + pdf + split + markmap）
   python assemble.py env-check             # 检查发布环境（Pandoc/mdBook/Git 是否就绪）
   python assemble.py status                # 扫描文件，输出大小/行数/健康度
@@ -754,7 +755,8 @@ def assemble_pdf_ready(output_file):
         # YAML 元数据块（Pandoc 自动识别）
         out.write("---\n")
         out.write("title: 'AI 驱动软件工程范式变革 — 完整研究报告'\n")
-        out.write("date: '2026-06-17'\n")
+        from datetime import date as _date
+        out.write(f"date: '{_date.today().isoformat()}'\n")
         out.write("lang: zh-CN\n")
         out.write("toc: true\n")
         out.write("toc-depth: 3\n")
@@ -1335,7 +1337,8 @@ body {{ font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft Y
     output_file.write_text(html, encoding="utf-8")
     size_kb = output_file.stat().st_size / 1024
     print(f"✅ 增强版 markmap 已生成: {output_file} ({size_kb:.0f} KB)")
-    print(f"   节点数: {len(node_map)}  |  布局: 左侧思维导图 + 右侧内容预览")
+    _total = len([n for n in parse_outline() if n["depth"] >= 2])
+    print(f"   节点数: {_total}（去重标题 {len(node_map)}）  |  布局: 左侧思维导图 + 右侧内容预览")
 
 
 def show_pdf_help():
@@ -1378,6 +1381,79 @@ def show_pdf_help():
     print()
 
 
+def _find_chrome():
+    """返回可用于无头打印的 Chrome/Chromium 可执行文件路径。"""
+    import shutil
+    candidates = [
+        "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+        "/Applications/Chromium.app/Contents/MacOS/Chromium",
+        "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+        "C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe",
+    ]
+    for name in ("google-chrome", "google-chrome-stable", "chromium", "chromium-browser"):
+        found = shutil.which(name)
+        if found:
+            candidates.append(found)
+    for path in candidates:
+        if os.path.exists(path):
+            return path
+    return None
+
+
+def assemble_pdf(output_file=None):
+    """生成 PDF：优先 xelatex（pandoc），缺失时退回 Chrome 无头打印。
+
+    xelatex 路径输出矢量中文排版；Chrome 路径直接打印 HTML，字体依赖系统，
+    但不需要额外安装 TeX，且能保留 Mermaid 代码块与表格样式。
+    """
+    import shutil, subprocess, tempfile
+    if output_file is None:
+        output_file = REPORTS_DIR / "研究报告.pdf"
+    output_file = Path(output_file)
+
+    html_file = REPORTS_DIR / "研究报告.html"
+    pdf_ready = REPORTS_DIR / "研究报告-pdf-ready.md"
+
+    # xelatex 可用 → 走 pandoc
+    if shutil.which("xelatex") and shutil.which("pandoc"):
+        print("使用 xelatex 生成 PDF …")
+        assemble_pdf_ready(pdf_ready)
+        result = subprocess.run(
+            ["pandoc", str(pdf_ready), "--pdf-engine=xelatex", "-o", str(output_file),
+             "--toc", "--toc-depth=3", "-V", "geometry:margin=2.5cm"],
+            capture_output=True, text=True,
+        )
+        if result.returncode == 0:
+            print(f"✅ PDF 已生成: {output_file} ({output_file.stat().st_size / 1024:.0f} KB)")
+            return output_file
+        print(f"⚠️  xelatex 转换失败，回退 Chrome：{result.stderr.strip()[:200]}")
+
+    # 回退：Chrome 无头打印
+    chrome = _find_chrome()
+    if chrome is None:
+        print("❌ 未找到 xelatex，也未找到 Chrome/Chromium。")
+        print("   → 安装 TeX: https://tug.org/mactex/ ，或安装 Chrome 后重试")
+        return None
+
+    if not html_file.exists():
+        print("HTML 不存在，先由 pdf-ready 生成 …")
+        assemble_pdf_ready(pdf_ready)
+        subprocess.run(["pandoc", str(pdf_ready), "-o", str(html_file), "--standalone",
+                        "--embed-resources", "--toc", "--toc-depth=2"],
+                       capture_output=True, text=True)
+
+    with tempfile.TemporaryDirectory(prefix="dsh-chrome-") as profile:
+        cmd = [chrome, "--headless", "--disable-gpu", "--no-sandbox",
+               f"--user-data-dir={profile}", "--no-pdf-header-footer",
+               f"--print-to-pdf={output_file}", f"file://{html_file.resolve()}"]
+        result = subprocess.run(cmd, capture_output=True, text=True)
+        if output_file.exists() and output_file.stat().st_size > 0:
+            print(f"✅ PDF 已生成（Chrome 无头）: {output_file} ({output_file.stat().st_size / 1024:.0f} KB)")
+            return output_file
+        print("❌ Chrome 打印失败：", (result.stderr or "")[:300])
+        return None
+
+
 def assemble_epub(output_file=None):
     """
     生成 ePub 电子书。
@@ -1402,7 +1478,8 @@ def assemble_epub(output_file=None):
         out.write("title: 'AI 驱动软件工程范式变革'\n")
         out.write("subtitle: '从需求到生产的全链路深度分析'\n")
         out.write("author: 'AI Research Lab'\n")
-        out.write("date: '2026-06-17'\n")
+        from datetime import date as _date
+        out.write(f"date: '{_date.today().isoformat()}'\n")
         out.write("lang: zh-CN\n")
         out.write("toc: true\n")
         out.write("toc-depth: 3\n")
@@ -1410,6 +1487,9 @@ def assemble_epub(output_file=None):
 
         for f in files:
             content = f.read_text(encoding="utf-8")
+            # 去除各章自带的 YAML front matter：否则 pandoc 会取最后一块，
+            # 导致电子书标题变成最后一章的标题
+            content = re.sub(r'\A---\r?\n.*?\r?\n---\r?\n', '', content, flags=re.DOTALL)
             # 去除 HTML 注释
             content = re.sub(r'<!--.*?-->', '', content, flags=re.DOTALL)
             out.write(content.strip())
@@ -1875,6 +1955,10 @@ def main():
     elif mode == "backlinks":
         inject = "--inject" in sys.argv
         generate_backlinks(inject=inject)
+
+    elif mode == "pdf":
+        output = sys.argv[2] if len(sys.argv) > 2 else None
+        assemble_pdf(output)
 
     elif mode == "publish":
         assemble_publish()
