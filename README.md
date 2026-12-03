@@ -27,11 +27,11 @@ lang: zh-CN
 | 格式 | 入口 | 说明 |
 |------|------|------|
 | **🌐 在线站点** | [GitHub Pages](https://biexuxiaoyao.github.io/ai-research-lab/) | mdBook 构建，全文搜索 + Mermaid 渲染 + 深色模式 |
-| **📱 ePub** | [`reports/AI驱动软件工程范式变革-v2.epub`](reports/AI驱动软件工程范式变革-v2.epub) | 定制排版（300KB），Kindle/Apple Books 兼容 |
-| **🖨️ HTML** | [`reports/AI驱动软件工程范式变革-v2.html`](reports/AI驱动软件工程范式变革-v2.html) | 自包含单文件（817KB），浏览器打印为 PDF |
+| **📱 ePub** | [`reports/AI驱动软件工程范式变革-v2.epub`](reports/AI驱动软件工程范式变革-v2.epub) | 定制排版，Kindle/Apple Books 兼容（不要在此写死体积，会随内容变化） |
+| **🖨️ HTML** | [`reports/AI驱动软件工程范式变革-v2.html`](reports/AI驱动软件工程范式变革-v2.html) | 自包含单文件，浏览器打印为 PDF |
 | **🗺️ 思维导图** | [`research-map-enhanced.html`](research-map-enhanced.html) | 交互式 Markmap，632 节点双栏布局 |
 | **📝 分卷阅读** | [`reports/split/`](reports/split/) | 18 个独立章节 Markdown |
-| **📋 源格式** | [`reports/研究报告-pdf-ready.md`](reports/研究报告-pdf-ready.md) | Pandoc 转换源（8,083 行，YAML 元数据） |
+| **📋 源格式** | [`reports/研究报告-pdf-ready.md`](reports/研究报告-pdf-ready.md) | Pandoc 转换源（由 `assemble.py pdf-ready` 生成，YAML 元数据） |
 
 ---
 

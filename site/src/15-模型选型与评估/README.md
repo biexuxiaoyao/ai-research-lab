@@ -1,6 +1,6 @@
 ---
 title: "第十五章：模型选型与评估"
-date: "2026-06-18"
+date: "2026-12-03"
 lang: zh-CN
 ---
 
@@ -8,10 +8,12 @@ lang: zh-CN
 
 > **📌 TL;DR — 本章核心发现** · ⏱ 25 分钟（全章深读）
 >
-> 1. **编码能力排名快速更迭** — SWE-bench Verified/Pro 排行榜是动态战场，Claude Code 在确定性代码生成上领先（98.4%），但不同模型在不同语言/任务上优劣各异
+> 1. **编码能力排名快速更迭** — SWE-bench Verified 已于 2026-09-01 归档（97.00% 饱和），主矩阵改为 SWE-bench Pro V2 / Terminal-Bench 2.x / DeepSWE；Pro V2 头部 99.4%（Claude Opus 5），不存在"单一最佳模型"。旧稿"Claude Code 98.4%"是把代码库中确定性基础设施的行占比误当模型得分，已更正
 > 2. **选型决策需要多维框架** — 不能只看基准分数，需综合评估：编码能力 × 成本 × 延迟 × 上下文窗口 × 工具调用可靠性 × 安全合规
-> 3. **模型路由（Model Router）是成本优化的关键架构** — 简单任务用便宜模型，复杂任务自动升级到高端模型，可节省 40-60% 成本而不显著影响质量
-> 4. **Prompt Caching 对成本结构有革命性影响** — 长对话/多轮 Agent 场景下，缓存可降低 90% 输入成本，直接影响模型选型决策
+> 3. **模型路由（Model Router）是成本优化的关键架构** — 简单任务用便宜模型，复杂任务自动升级到高端模型，旧版估算可节省 40-60% 成本（2026-12 价目下需重算，标「待复核」）
+> 4. **Prompt Caching 对成本结构有革命性影响** — 缓存读取可享 90-97.5% 折扣（Opus 5.5 $4→$0.20），但旧版 $910 vs $3,761 的账单对照已失效
+
+> **2026-12-03 复核**：本章定稿于 2026-07-26。2026Q4 核查（`audit/2026Q4/05-currency.md` §1.1、§3，`04-references.md`）后：主基准由 SWE-bench Verified 换为 SWE-bench Pro V2 / Terminal-Bench / DeepSWE；模型矩阵与价目按官方页重建（Opus 5.5 / GPT-6 Astra / Gemini 4 Argon / DeepSeek V4.1）；Pyramid MoA 由 61% / 93.0% 更正为 42.9% / 68.1%；Adevinta 试点降级为案例，补 2026 年 4,867 人 RCT 基线。
 
 ### 第 1 层：现状与工具
 
@@ -25,7 +27,7 @@ lang: zh-CN
 - [15.4 成本管理与优化](./154-成本管理与优化.md)
 - [15.5 微调与定制](./155-微调与定制.md)
 
-> 综合来源：SWE-bench Verified/Pro Leaderboards (2026); LiveCodeBench (2026.4); Aider-Polyglot Edit; Claude Code Language Benchmark; Adevinta Enterprise Pilot (2025); MorphLLM Cost Calculator (2026); Digital Applied TCO Analysis (2026); arXiv:2601.06007 Prompt Caching; DeepSeek V4 Pro Pricing (2026)
+> 综合来源：SWE-bench Pro V2 榜单（2026-11-13）；Vals AI SWE-bench Verified 归档（2026-09-01）；Terminal-Bench 2.x；DeepSWE；Management Science 三场 RCT（2026）；Adevinta Enterprise Pilot（2025，案例）；Anthropic / OpenAI / Google / DeepSeek 官方定价页（2026-12）；arXiv:2601.06007 Prompt Caching
 
 ---
 

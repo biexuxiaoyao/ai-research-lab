@@ -894,6 +894,18 @@ def assemble_site(output_dir=None):
     except Exception:
         pass  # 非 git 仓库或 git 不可用，使用默认值
 
+    # 检测默认分支：编辑链接必须指向真实分支，否则站点「Suggest an edit」全部 404
+    branch = "master"
+    try:
+        result = subprocess.run(
+            ["git", "rev-parse", "--abbrev-ref", "HEAD"],
+            capture_output=True, text=True, cwd=str(ROOT), timeout=5
+        )
+        if result.returncode == 0 and result.stdout.strip():
+            branch = result.stdout.strip()
+    except Exception:
+        pass
+
     # 1. 生成 book.toml
     book_toml = output_dir / "book.toml"
     book_toml.write_text(f"""[book]
@@ -909,7 +921,7 @@ create-missing = false
 [output.html]
 site-url = "/{repo_name}/"
 git-repository-url = "{git_url}"
-edit-url-template = "{git_url}/edit/main/{{path}}"
+edit-url-template = "{git_url}/edit/{branch}/{{path}}"
 default-theme = "light"
 preferred-dark-theme = "navy"
 mathjax-support = false
@@ -1737,7 +1749,7 @@ def show_env_check():
     print("=" * 60)
 
     checks = [
-        ("Python", ["python", "--version"], "≥ 3.9"),
+        ("Python", [sys.executable, "--version"], "≥ 3.9"),
         ("Git", ["git", "--version"], ""),
         ("Pandoc (PDF/ePub)", ["pandoc", "--version"], "https://pandoc.org/installing.html"),
         ("mdBook (站点)", ["mdbook", "--version"], "https://rust-lang.github.io/mdBook/guide/installation.html"),
@@ -1774,7 +1786,8 @@ def show_env_check():
         print(f"  ⚠️  无法检测 git remote（非 git 仓库？）")
 
     # 文件统计
-    nodes = parse_outline()
+    # 与 stats 模式统一口径：排除根标题（depth 1），只统计 L1–L4 节点
+    nodes = [n for n in parse_outline() if n["depth"] >= 2]
     files = find_all_files()
     print()
     print(f"  📄 研究节点: {len(nodes)}  |  文件总数: {len(files)}  |  总行数: {sum(files.values())}")

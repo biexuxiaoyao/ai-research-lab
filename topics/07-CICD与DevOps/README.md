@@ -8,7 +8,7 @@ lang: zh-CN
 
 > **📌 TL;DR — 本章核心发现** · ⏱ 5 分钟（全章深读）
 >
-> 1. **PR 暴增危机是 AI 编码的直接后果** — AI 使每开发者 PR 产出可达 5 倍+，但人类 Code Review 吞吐量不变，PR 审查中位时间攀升 400%+
+> 1. **PR 暴增危机是 AI 编码的直接后果** — Faros AI 2025 实测：每开发者 PR 数量 +98%（约 2 倍）、PR 审查时间 +91%；产出增速高于审查容量时，审查队列成为瓶颈
 > 2. **AI Code Review 已形成四大阵营** — CodeRabbit（200 万+ 仓库）、Qodo（蓝队/红队模型）、GitHub Copilot Code Review、Amazon Q Developer，人工 Review 正在从"代码是否正确"提升为"架构决策是否合理"
 > 3. **CI 成功率降至 70.8%（五年最低）** — AI 生成代码的高频率集成导致 CI 失败率上升，MTTR 升至 72-80 分钟，平台工程投资回报率上升
 > 4. **AI 来源 CVE 正在加速** — 2026 Q1 的 56 个 AI 代码来源 CVE 已超过 2025 全年，AI 安全扫描（Semgrep+AI, CodeQL+AI）成为 CI 标配
@@ -29,9 +29,9 @@ lang: zh-CN
 | 数据点 | 来源 |
 |--------|------|
 | AI 重度用户 PR 比同行多 ~60% | GitHub 数据 |
-| 每开发者 PR 产出可达 5 倍+ | 行业报告 |
-| PR 审查中位时间攀升 400%+ | Faros AI, 2025 |
-| GitHub AI 生成项目同比增长 206% | 2025 Octoverse |
+| 每开发者 PR 数量 **+98%**（约 2 倍，非「5 倍」） | Faros AI, 2025（2026Q4 核查核对原文） |
+| PR 审查时间 **+91%**（非「400%+」） | Faros AI, 2025（2026Q4 核查核对原文） |
+| AI 生成项目中 **Shell 脚本使用量**同比增长 206%（非常被误读为「项目数」） | 2025 Octoverse |
 | Stripe 每周合并 1,000+ AI PR | Stripe |
 | Spotify 合并 1,500+ Agent PR | Spotify |
 

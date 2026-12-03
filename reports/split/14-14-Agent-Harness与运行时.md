@@ -1,6 +1,6 @@
 ---
 title: "第十四章：Agent Harness 与运行时基础设施"
-date: "2026-06-18"
+date: "2026-12-03"
 lang: zh-CN
 ---
 
@@ -9,9 +9,11 @@ lang: zh-CN
 > **📌 TL;DR — 本章核心发现** · ⏱ 25 分钟（全章深读）
 >
 > 1. **Harness 类似 Agent 的运行时与控制平面** — “操作系统”是帮助理解权限、工具、状态和生命周期的类比，不是统一行业分层
-> 2. **MCP 互操作性正在扩大** — 它是重要协议选项，但生态规模、注册表治理和跨厂商兼容性仍需持续验证
+> 2. **MCP 已进入无状态时代** — 2026-07-28 规范取消握手与会话，工具目录改为按 TTL 缓存；发现层由官方 Registry 主导，存量安全统计需重测
 > 3. **Harness 可靠性需要防御纵深** — 幻觉工具调用、权限泄露路径、上下文污染、Agent 崩溃恢复，Harness 层必须提供独立于模型稳健性的安全保障
 > 4. **Meta-Harness（AI 管理 AI 的规则）是 2026 Q2 的新趋势** — 三阶段自动化（Init → Audit → Retrospective），但自治理陷阱和成熟度评估仍是开放问题
+
+> **2026-12-03 复核**：本章定稿于 2026-07-26。2026Q4 核查（`audit/2026Q4/05-currency.md`、`08-e-group.md`）后，本目录已更新两处结构性变化：① MCP 升级为 2026-07-28 **无状态**规范，工具注册/发现/鉴权假设随之改变（[14.2](142-工具注册与MCP协议.md)）；② Agent 产品形态收敛——Cursor 3 → SpaceX 收购 → 更名 Grok Build，云端并行单位从"8 个 Agent"变为"数十至数百"（[14.1](141-Harness架构模型.md)）。"Cursor 内部约 35% 合并 PR"已补回限定语。
 
 ---
 
@@ -20,7 +22,7 @@ lang: zh-CN
 | 文件 | 内容 |
 |------|------|
 | [141-Harness 架构模型](141-Harness架构模型.md) | CLI/IDE/Cloud 三条演进路径、五层架构模型、部署拓扑对比 |
-| [142-工具注册与 MCP 协议](142-工具注册与MCP协议.md) | MCP 生态爆发（9700 万 SDK 下载/21K+服务器）、标准化进展、工具定义规范 |
+| [142-工具注册与 MCP 协议](142-工具注册与MCP协议.md) | MCP 2026-07-28 无状态规范（MRTR/头路由/缓存/授权硬化）、官方 Registry 规模、工具注册与鉴权影响 |
 | [143-权限模型与沙盒](143-权限模型与沙盒.md) | 7 级权限谱系、四种沙盒方案对比、权限泄露路径与最小权限强制方案 |
 | [144-上下文与状态管理](144-上下文与状态管理.md) | 上下文窗口预算分配、三层记忆架构、上下文污染检测与隔离 |
 | [145-Agent 生命周期管理](145-Agent生命周期管理.md) | 正式状态机、长时间运行监控、崩溃恢复与断点续传（Dapr Agents/Devin） |
@@ -37,6 +39,8 @@ Agent Harness 基础设施正在从“模型包装器”向可治理运行时转
 
 2026 年 Q2 的新趋势是 **Meta-Harness（AI 管理 AI 的规则）** 概念的出现，将 Harness 工程本身纳入 AI 辅助的范围——但仍以人为最终裁决者。
 
+2026 年下半年的两处结构性变化改变了本章的事实基础：MCP 在 2026-07-28 转为无状态协议（工具注册从"连接时会话内发现"变为"按 TTL 缓存的请求级发现"），Agent 产品形态从"IDE 内嵌 / 云端两条线"收敛为"统一 Agent 工作台 + 云端并行"（Cursor 3 → Grok Build）。
+
 ---
 
 ## 交叉引用
@@ -52,7 +56,7 @@ Agent Harness 基础设施正在从“模型包装器”向可治理运行时转
 
 ---
 
-> **来源汇总**：VILA-Lab arxiv 2604.14228；MCP Spec 2025-11-25；OWASP Agentic Skills Top 10(2026/03)；CNCF Dapr Agents v1.0；Claude Code 官方文档；社区逆向工程分析（Agiflow、dev.to）；arxiv 2604.11088（Agent 规则研究）
+> **来源汇总**：VILA-Lab arxiv 2604.14228（单产品代码行占比）；MCP Spec 2026-07-28（现行）与 2025-11-25（历史）；AAIF 治理说明；OWASP Agentic Skills Top 10(2026/03)；CNCF Dapr Agents v1.0；Claude Code 官方文档；Cursor 3 / Grok Build 官方公告；ZenML Cursor × Temporal 案例；社区逆向工程分析（Agiflow、dev.to）；arxiv 2604.11088（Agent 规则研究）
 
 ---
 
@@ -74,7 +78,7 @@ Agent Harness 基础设施正在从“模型包装器”向可治理运行时转
 
 ---
 title: "14.1 Harness 架构模型"
-date: "2026-06-18"
+date: "2026-12-03"
 lang: zh-CN
 ---
 
@@ -82,24 +86,28 @@ lang: zh-CN
 
 > Harness 是 AI 编程 Agent 的"操作系统"——位于大模型 API 和开发者之间，负责工具调用拦截、权限检查、上下文组装和状态持久化。2025-2026 年分化出三条清晰的演进路径。
 
+> **2026-12-03 复核说明**：本章正文定稿于 2026-07-26。本页已按 2026Q4 时效核查（`audit/2026Q4/05-currency.md`、`08-e-group.md`）更新产品事实与数字：更正处给出可点开链接；「事实」与「推断」分开标注；未能取得一手源的写「待复核」。
+
 ---
 
 ## 14.1.1 三条演进路径
 
 2025-2026 年，AI 编程 Agent 的运行时架构分化出三条路径：**CLI 原生型**、**IDE 嵌入型**和**云端自治型**。三条路径共享同一核心逻辑（Agent Loop），但在沙盒隔离、上下文管理和用户交互模式上存在根本性分歧。
 
+> **2026-12 复核（推断）**：三条路径作为分析框架仍成立，但产品层正在收敛——本地 Agent 与云端 Agent 已收进同一侧栏并支持双向 handoff（Cursor 3），云端侧的管理单位也从"单个会话"变为"数十至数百个并行 Agent + 多人共享项目"（Grok Build）。因此下图与下表应读作**能力理想型**，而非互斥的产品分类。
+
 ```mermaid
 flowchart TB
     subgraph CLI["🖥️ CLI 原生型"]
         C1[Claude Code] --- C2[Codex CLI]
-        C3["while-loop 架构<br/>98.4% 确定性基础设施<br/>仅 1.6% AI 决策逻辑"]
+        C3["while-loop 架构<br/>98.4% 确定性基础设施<br/>仅 1.6% AI 决策逻辑<br/>（Claude Code 单库样本）"]
     end
     subgraph IDE["💻 IDE 嵌入型"]
-        I1[Cursor Agent] --- I2[Windsurf Cascade]
-        I3["Shadow Workspace + Git Worktree<br/>最多 8 Agent 并行<br/>即时代码补全 + Agent 模式"]
+        I1["Cursor 3 / Grok Build 桌面端"] --- I2[Windsurf Cascade]
+        I3["统一 Agents 工作台<br/>多仓 + local↔cloud handoff<br/>插件市场（MCP/skills/subagents）"]
     end
     subgraph Cloud["☁️ 云端自治型"]
-        D1[Devin] --- D2[Cursor Cloud Agents]
+        D1[Devin] --- D2["Cursor Cloud / Grok Build Cloud"]
         D3["Hypervisor 级 VM 隔离<br/>Temporal 工作流引擎<br/>工单→PR 全生命周期"]
     end
     CLI -->|"终端优先<br/>CI/CD 无头执行"| USE1[开发者在本地终端操作]
@@ -129,33 +137,41 @@ queryLoop() {
 }
 ```
 
-VILA-Lab 对约 51.2 万行 TypeScript 源码的逆向分析揭示了一个关键发现：**仅 1.6% 的代码是 AI 决策逻辑，其余 98.4% 是确定性基础设施**——权限门控、上下文管理、工具路由、崩溃恢复和 Compaction 逻辑。这意味着 Harness 的可靠性不取决于模型，而取决于这 98.4% 的工程质量。
+VILA-Lab 对 Claude Code v2.1.88 约 51.2 万行 TypeScript 源码的逆向分析显示：**仅 1.6% 的代码是 AI 决策逻辑，其余 98.4% 是确定性基础设施**——权限门控、上下文管理、工具路由、崩溃恢复和 Compaction 逻辑（[VILA-Lab 仓库](https://github.com/VILA-Lab/Dive-into-Claude-Code)、[arXiv:2604.14228](https://arxiv.org/abs/2604.14228)）。
 
-**Codex CLI**（Apache 2.0，2025 年 4 月发布）同样采用 Agent Loop，但基于 OpenAI Responses API（非 Chat Completions），默认模型为 o4-mini。其关键差异化在于：(1) 多提供商支持（OpenAI/Azure/Gemini/Ollama/DeepSeek 等），(2) 开源可审计的沙盒实现，(3) macOS Seatbelt + Linux Docker 的双平台沙盒策略。
+> **口径限定（2026-12 复核）**：这是**单一产品、单一代码库**的代码行占比，不能推出"所有 Harness 的可靠性都取决于 98.4% 的工程质量"这一普遍命题（2026Q4 核查 E14 已将此列为"局部数据被外推"）。可以支持的推断是：在该产品中，可靠性投入主要落在确定性基础设施，而不是模型决策代码。
+
+**Codex CLI**（Apache 2.0，2025 年 4 月发布）同样采用 Agent Loop，但基于 OpenAI Responses API（非 Chat Completions）；发布时默认模型为 o4-mini，2026 年默认模型已多次更迭（**当前默认模型待复核**）。其关键差异化在于：(1) 多提供商支持（OpenAI/Azure/Gemini/Ollama/DeepSeek 等），(2) 开源可审计的沙盒实现，(3) macOS Seatbelt + Linux Docker 的双平台沙盒策略。
+
+2026 年 CLI 形态的增量主要在**后台化**：Claude Code 于 2026-05 起提供 `claude agents`、`claude --bg` 与 `/workflows`——会话可在后台运行，无需挂着终端，并支持 attach/detach（[Claude Code changelog](https://code.claude.com/docs/en/changelog)）；Codex CLI 的 `codex exec` 是标准 headless 入口（[Codex headless 指南](https://devhints.io/codex-headless-tasks)）。"CI/CD 无头执行"已从 CLI 型的一个用途，变成独立的形态特征（后台/多会话/远程接管）。
 
 ### IDE 嵌入型：工作区隔离 + 并行 Agent
 
-**Cursor 2.0** 引入了 **Shadow Workspace** 机制——通过 FUSE（用户态文件系统）实现写时复制（Copy-on-Write）代理文件夹。每个后台 Agent 获得独立的文件系统视图，Agent 写入操作先进入 Shadow 层，人类审查通过后才合并回实际文件系统。配合 Git Worktree，最多支持 **8 个 Agent 并行执行**——每个在独立的分支和工作树中运行，互不干扰。
+**Cursor 2.0**（2025）引入了 **Shadow Workspace** 机制——通过 FUSE（用户态文件系统）实现写时复制（Copy-on-Write）代理文件夹。每个后台 Agent 获得独立的文件系统视图，Agent 写入操作先进入 Shadow 层，人类审查通过后才合并回实际文件系统。配合 Git Worktree，最多支持 **8 个 Agent 并行执行**——每个在独立的分支和工作树中运行，互不干扰。这是 2.0 时期的架构。
 
-**Windsurf Wave 13**（2026 年 2 月）推出 **5 路并行 Cascade Agent**，采用同样的 Git Worktree 隔离策略，但增加了专用终端面板——每个 Agent 拥有独立的终端会话，开发者可以实时观察每个 Agent 的命令执行。
+**Cursor 3**（[2026-04-02 发布](https://cursor.com/blog/cursor-3)）把交互层重建为以 Agent 为中心的**统一工作台**：多仓工作区、本地与云端 Agent 同列一个侧栏、支持 local↔cloud 双向 handoff，并提供插件市场（MCPs/skills/subagents）。此后主体易主并更名：SpaceX 于 2026-06-16 签约、**2026-08-14 完成对 Anysphere（Cursor）的收购**（[Gigazine 报道](https://gigazine.net/gsc_news/en/20260816-spacex-officially-closes-cursor-acquisition)）；**2026-11-30 Cursor 更名为 Grok Build**（[官方公告](https://grok.com/news/cursor-is-now-grok-build)）：桌面端即原 Cursor，TUI 为原 Grok Build TUI 叠加 Cursor agent harness，官方定位是"为管理数十至数百个并行 Agent 而设计"，并提供 Agents SDK、Projects（多人共享上下文）、computer use 与 SSH 长时运行。**"最多 8 个 Agent"是 Cursor 2.0 的对外数字，Grok Build 未给硬上限。**
+
+**Windsurf Wave 13**（2026 年 2 月）推出 **5 路并行 Cascade Agent**，采用同样的 Git Worktree 隔离策略，但增加了专用终端面板——每个 Agent 拥有独立的终端会话，开发者可以实时观察每个 Agent 的命令执行（该数字截至 2026-02；2026 下半年版本是否有更新，**待复核**）。
 
 IDE 嵌入型的核心优势是 **免配置体验**：开发者无需离开 IDE 即可从"代码补全"平滑过渡到"Agent 自主执行"，上下文自动从当前文件、项目结构和 Git 历史中组装。
 
 ### 云端自治型：完全隔离 + 异步执行
 
-**Devin** 运行于云端 VM 沙盒中，采用**计划→执行→验证**三段式架构。配备专有的 SWE-1.6 执行模型（约 950 tokens/sec），从工单（Issue/Ticket）解析需求、规划实施方案、执行代码变更、运行测试验证、提交 PR——全流程无需人类实时参与。关键安全设计是 **Hypervisor 级 VM 隔离**，支持跨异步间隙的状态快照和恢复。
+**Devin** 运行于云端 VM 沙盒中，采用**计划→执行→验证**三段式架构。报告期引用的执行模型 **SWE-1.6**（约 950 tokens/sec）已被 **SWE-2** 取代（Cognition，[2026-09-10](https://explainx.ai/blog/cognition-swe-2-devin-frontier-coding-september-2026)）：据二手报道，SWE-2 在 FrontierCode 1.1 上 50.0%、Terminal-Bench 2.1 上 92.8%，且较 Fable 5.1 便宜 64%（Cognition 未在公开模型页给出全部数字，**待一手确认**）。从工单（Issue/Ticket）解析需求、规划实施方案、执行代码变更、运行测试验证、提交 PR——全流程无需人类实时参与。关键安全设计是 **Hypervisor 级 VM 隔离**，支持跨异步间隙的状态快照和恢复。
 
-**Cursor Cloud Agents** 基于 Temporal 工作流引擎，每日处理 **5000 万+ Actions**。35% 的合并 PR 由 Cloud Agents 生成——开发者提交任务后关闭 IDE，Agent 在云端继续工作数小时，完成后通过 PR 通知开发者审查。
+**Cursor Cloud Agents**（2026-11-30 起随 Cursor 并入 Grok Build 品牌）基于 Temporal 工作流引擎：每日 **5000 万+ Temporal actions**、**700 万+ workflows**，从自研编排（约 90% 可靠性）迁移到 Temporal 后 activity 成功率超过 99%（[ZenML 案例](https://www.zenml.io/llmops-database/building-and-operating-agentic-ai-coding-products-at-scale-with-temporal)）。
+
+> **口径更正（事实，2026-12）**：原文"35% 的合并 PR 由 Cloud Agents 生成"删去了限定语。Cursor 披露的原始口径是——**其内部合并 PR 中约三分之一（约 35%）由 Cloud Agents 产生**，这是**单公司内部仓库**数据（同上来源；另见 [byteiota 引 CEO](https://byteiota.com/cursor-35-cloud-agents-isolated-vms/)），不能外推为行业占比。该断言在 2026Q4 核查中被列为"局部数据被外推"的典型（`audit/2026Q4/08-e-group.md` E15），本页已补回限定。
 
 | 维度 | CLI 原生型 | IDE 嵌入型 | 云端自治型 |
 |------|-----------|-----------|-----------|
-| **代表** | Claude Code, Codex CLI | Cursor, Windsurf | Devin, Cursor Cloud |
+| **代表** | Claude Code, Codex CLI | Cursor 3（Grok Build 桌面端）, Windsurf | Devin, Cursor Cloud（Grok Build Cloud） |
 | **沙盒** | 进程级 / OS 级 (Seatbelt) | Git Worktree + FUSE | Hypervisor VM |
-| **并行度** | 1 Agent（本地） | 最多 8 Agent | 无限制（云端弹性） |
-| **交互模式** | 终端 REPL | IDE 内无缝 | 异步（PR 回调） |
-| **最佳场景** | CI/CD 无头执行、脚本化 | 日常全栈开发 | 大规模重构、跨仓库变更 |
-| **上下文** | 显式文件 Read 触发 | 自动从 IDE 收集 | 从 Issue/PR 描述组装 |
-| **安全模型** | 7 级信任谱系 + ML 分类器 | Shadow Workspace + 审查合并 | VM 全隔离 + 网络策略 |
+| **并行度** | 1 Agent（本地）；可后台/远程会话 | 多 Agent 并行（Cursor 2.0 为 8；Grok Build 称数十至数百） | 无限制（云端弹性） |
+| **交互模式** | 终端 REPL + 后台会话 | 统一 Agents 侧栏 + local↔cloud handoff | 异步（PR 回调）+ 多人共享项目 |
+| **最佳场景** | CI/CD 无头执行（`claude -p`/`codex exec`/`--bg`）、脚本化 | 日常全栈开发、跨仓任务 | 大规模重构、跨仓库变更、长时运行 |
+| **上下文** | 显式文件 Read 触发 | 自动从 IDE/工作区收集 | 从 Issue/PR 描述组装 |
+| **安全模型** | 7 级信任谱系 + ML 分类器 | Shadow Workspace（2.0）+ 审查合并 | VM 全隔离 + 网络策略 |
 
 ---
 
@@ -202,7 +218,7 @@ flowchart LR
 
 Claude Code 内置 6 种工具类型（Read/Edit/Bash/Glob/Grep/WebSearch），每种工具有独立的输入 Schema 和输出格式。Cursor 通过 Composer Agent 模式提供多文件编辑能力——一个 Agent 调用可同时修改多个文件。Devin 拥有完整 Shell + 编辑器 + 浏览器工具链，使其能执行"打开浏览器查看前端渲染效果 → 修改代码 → 刷新验证"的完整闭环。
 
-**MCP（Model Context Protocol）** 将工具层从"内置"扩展为"开放生态"——9700 万 SDK 下载、21K+ 服务器（详见 [14.2 工具注册与 MCP 协议](142-工具注册与MCP协议.md)）。
+**MCP（Model Context Protocol）** 将工具层从"内置"扩展为"开放生态"——Tier-1 SDK 月下载已接近 5 亿次（2026-07，TS/Python 累计破 10 亿），官方 Registry 的 latest 条目在 2026-12-01 为 79,330 条（详见 [14.2 工具注册与 MCP 协议](142-工具注册与MCP协议.md)）。
 
 ### ② 权限层 — Agent 的"门禁"
 
@@ -250,13 +266,13 @@ Agent 行为的 Trace/Log/Metrics 三支柱、Token 成本归因和幻觉工具�
 
 2. **纵深防御原则**：安全边界不在 Prompt 层（本质是建议性的），而在工具层→权限层→沙盒层的逐层强制执行。即使模型被注入恶意指令，仍需要穿透三层防御才能造成实际损害。
 
-3. **确定性优先原则**：98.4% 的代码是确定性基础设施（非 AI 逻辑），意味着 Harness 的行为可审计、可复现、可验证。当 Agent 行为异常时，问题可以定位到具体的 Harness 层而非"AI 的幻觉"。
+3. **确定性优先原则**：在 Claude Code 这一样本中，98.4% 的代码是确定性基础设施（非 AI 逻辑），意味着其行为可审计、可复现、可验证（单产品样本，不外推）。当 Agent 行为异常时，问题可以定位到具体的 Harness 层而非"AI 的幻觉"。
 
-> **核心推论**：Harness 的可靠性不再依赖于模型的稳健性，而是依赖于权限门控的细粒度、沙盒隔离的强度和观测审计的完整性。这是从"信任模型"到"信任工程"的范式转移。
+> **核心推论（推断）**：对这类 Harness 而言，可靠性更多取决于权限门控的细粒度、沙盒隔离的强度和观测审计的完整性，而不是模型本身的稳健性。这是从"信任模型"到"信任工程"的范式转移——但"98.4%"是单产品代码行占比，不是行业常数。
 
 ---
 
-> **来源**：VILA-Lab《Dive into Claude Code》(arxiv 2604.14228，51.2 万行 TS 源码逆向)；Simon Willison 对 Codex CLI 的分析 (2025/04/16)；Cursor 2.0 Changelog (Shadow Workspace + FUSE)；Windsurf Wave 13 公告 (2026/02)；Cognition Devin 架构文档；Claude Code 官方文档（权限谱系 + Hook 系统）
+> **来源**：VILA-Lab《Dive into Claude Code》（[arXiv:2604.14228](https://arxiv.org/abs/2604.14228)，v2.1.88 约 51.2 万行 TS 逆向分析，单产品）；[Cursor 3 发布](https://cursor.com/blog/cursor-3)（2026-04-02）；[Cursor is now Grok Build](https://grok.com/news/cursor-is-now-grok-build)（2026-11-30）；[SpaceX 完成收购 Cursor](https://gigazine.net/gsc_news/en/20260816-spacex-officially-closes-cursor-acquisition)（2026-08-14）；[ZenML：Cursor × Temporal](https://www.zenml.io/llmops-database/building-and-operating-agentic-ai-coding-products-at-scale-with-temporal)（5000 万 actions/日、内部约 1/3 合并 PR）；[Cognition SWE-2 报道](https://explainx.ai/blog/cognition-swe-2-devin-frontier-coding-september-2026)（2026-09-10）；[Claude Code changelog](https://code.claude.com/docs/en/changelog)；[Codex headless 指南](https://devhints.io/codex-headless-tasks)；Claude Code 官方文档（权限谱系 + Hook 系统）；Windsurf Wave 13 公告（2026-02）。
 
 ---
 
@@ -268,52 +284,101 @@ Agent 行为的 Trace/Log/Metrics 三支柱、Token 成本归因和幻觉工具�
 
 ---
 title: "14.2 工具注册与 MCP 协议"
-date: "2026-06-18"
+date: "2026-12-03"
 lang: zh-CN
 ---
 
 ## 14.2 工具注册与 MCP 协议
 
-> Model Context Protocol（MCP）在 2025-2026 年经历了从社区协议到工业级标准的跃迁，是 Agent 工具生态最重要的基础设施变革。
+> Model Context Protocol（MCP）在 2025-2026 年从社区协议成为工业级标准。2026-07-28 的第五版规范把协议核心改为**无状态请求/响应**，工具注册、发现与鉴权的工程假设随之改变。
+
+> **2026-12-03 复核说明**：本页定稿于 2026-07-26，原文停在 2025-11-25 规范与旧生态口径。现按 2026Q4 核查（`audit/2026Q4/05-currency.md` §1.3）重写：规范语义、治理与规模数字均已更新；区分「事实」与「推断」，未能取得一手源的标「待复核」。
 
 ---
 
-## 14.2.1 生态爆发数据
+## 14.2.1 生态规模（2026-12 口径）
 
-MCP 创下 AI 协议史上最快采纳速度——SDK 月下载量从 2024.11 的 10 万→2025.4 的 800 万→2026.3 的 **9700 万**（970×/18 个月）。去重公共服务器从 ~3（2024.10）→6,878（2025.11）→**21,000+**（2026 中，2,200% 增长）。GitHub 生态 300K+ Stars，89.4% 采用 2025-03-26 稳定协议，93% 使用 Streamable HTTP。2025.12 正式捐献给 Linux Foundation AAIF（联合创始：Anthropic/Block/OpenAI，白金：AWS/Google/Microsoft/Cloudflare/GitHub/Bloomberg）。
+**下载与部署（事实）**
 
-安全态势严峻：**38.7% 服务器无需认证、43% 存在命令注入 RCE、仅 8.5% 用 OAuth、仅 2.4% 实施速率限制**——Palo Alto Unit 42 和 Red Hat 一致指出 MCP"从第一天起优先互操作性而非安全"。中位工具数 5 个/服务器，70% 的服务器来自 B2B 企业，81% 的发布者员工 <200 人。
+- Tier-1 SDK（TypeScript / Python / Go / C#）月下载在 2026-07 已"接近 5 亿次"，TypeScript 与 Python SDK 累计下载均突破 10 亿（[MCP 官方博客：2026-07-28 规范](https://blog.modelcontextprotocol.io/posts/2026-07-28/)）。
+- 2026-03 的 **9,700 万次/月**是厂商自报的 Python + TypeScript 合计值（[下载量报道](https://api.news.bitcoin.com/mcp-in-2026-97-million-downloads-and-growing-crypto-infrastructure-from-bitgo-to-coingecko/)）；从 2024-11 的约 10 万起算为 **16 个月**（旧稿写"18 个月"，已更正）。旧稿的"2025-04 达 800 万"未取得一手源，已删除。
+- 官方 Registry 在 **2026-12-01** 快照有 **79,330** 条 latest server 条目、**48,221** 个命名空间（其中 1,189 条标记 deprecated；90.7% 的命名空间只有 1 个 server），见 [官方 Registry 数据统计](https://dev.to/fast_data_asap/who-actually-publishes-the-official-mcp-registry-79330-servers-and-one-namespace-accounts-for-1936)。
+- **口径提示**：另一第三方统计按"唯一 server"去重，2026-07-28 为 **18,843** 个唯一服务器、60,374 条版本记录（[Scalix：State of the MCP Ecosystem 2026](https://scalix.world/research/state-of-mcp-2026)）。79,330 与 18,843 的差异来自"latest 条目"与"唯一服务"两种口径，引用时必须写明口径。
 
----
+**目录与发现（事实）**
 
-## 14.2.2 标准化进展
+旧稿的"21,000+ 公共服务器、33+ 注册表"是**目录收录数**与碎片化叙事：MCP.so 的 21,000+ 是目录条目（含未验证、重复、失效项），并非活跃服务器数。2026 年的发现层已变为**官方 Registry 主导 + 长尾 namespace**；Glama、MCP.so、PulseMCP、Smithery 等仍作为补充目录存在，微软、AWS、GitHub、Cloudflare、Stripe 等均发布官方 MCP 服务器。
 
-2025 年中期，MCP 通过 SEP-932 建立了正式治理模型，定义了 Specification Enhancement Proposal（SEP）流程、工作组和利益群体（SEP-1302）。关键里程碑：
+**安全统计（旧口径，待重测）**
 
-- **2025 年 11 月 25 日**：引入异步操作（Tasks）实验性支持（SEP-1686）、Sampling 中的工具调用（SEP-1577）、OAuth Client ID 元数据文档（SEP-991）、Server `.well-known`发现机制、JSON Schema 2020-12 作为默认 Schema 方言（SEP-1613）、SDK 分层体系（SEP-1730）
-- **2026 年 5 月**：IETF Internet-Draft（`draft-morrison-mcp-tool-surface-names-registry-00`）提出为 MCP 工具表面名称建立 IANA 注册表——采用 ABNF 规范（小写 ASCII、下划线分隔、最长 64 字符），旨在解决跨服务工具名称冲突问题
-
----
-
-## 14.2.3 工具定义规范
-
-最佳实践已趋收敛：
-
-- 使用 JSON Schema 2020-12 定义工具输入参数，包含 `title`/`description`/`type`/`properties`/`required` 字段
-- 输入验证在 MCP Server 端进行，错误通过结构化错误码返回（非纯文本）
-- Tool annotations 机制通过 `readOnlyHint`/`destructiveHint`/`idempotentHint` 等语义标记辅助 Agent 做出安全决策
-- Claude Code 的 tools 体系直接内置在 Agent 循环中，MCP Server 工具通过 `mcpServers` 配置动态加载——前者零延迟但不可扩展，后者可扩展但有 RPC 开销
-- Claude Code 在启动时将允许的工具列表注入 System Prompt；MCP 则通过 `tools/list` 方法在连接时动态发现
+"38.7% 服务器无需认证、43% 存在命令注入 RCE、仅 8.5% 用 OAuth、仅 2.4% 实施速率限制"是 2025 年针对**存量服务器**的测量。2026-07-28 规范强制授权硬化（见 14.2.2），存量比例与统计口径都会变化——**这组数字不得用于描述 2026-12 的生态**，重测前标「待复核」。
 
 ---
 
-## 14.2.4 生态碎片化
+## 14.2.2 标准化进展：从有状态到无状态
 
-33+ 个注册表和市集（Glama 21,500+、MCP.so 20,000+、PulseMCP 12,650、Smithery 7,000-8,000 等）形成了碎片化的发现景观。微软、AWS、GitHub、Cloudflare、Stripe 等均发布了官方 MCP 服务器。
+**历史节点（事实）**：2025 年中期 MCP 通过 SEP-932 建立 SEP（Specification Enhancement Proposal）流程、工作组与利益群体（SEP-1302）。**2025-11-25** 引入 Tasks 实验性支持（SEP-1686）、Sampling 中的工具调用（SEP-1577）、OAuth Client ID 元数据（SEP-991）、Server `.well-known` 发现、JSON Schema 2020-12 作为默认 Schema 方言（SEP-1613）、SDK 分层（SEP-1730）。
+
+**现行规范：2026-07-28（第 5 个正式版本，事实）**——核心变化是**无状态化**（[官方博客](https://blog.modelcontextprotocol.io/posts/2026-07-28/)、[Anthropic：Bringing MCP 2026-07-28 to Claude](https://claude.com/resources/articles/bringing-mcp-2026-07-28-to-claude)）：
+
+- **取消握手与会话**：退役 `initialize` / `initialized` 交换和 `Mcp-Session-Id` 头（SEP-2575、SEP-2567）。每个请求自带协议版本、客户端身份与能力（放在 `_meta`）；客户端如想先了解服务端能力，可调用可选的 `server/discover` RPC，但**不再是必需步骤**。任何请求都可以落在普通轮询负载均衡后的任意实例上，无需共享存储。
+- **Multi Round-Trip Requests（MRTR，SEP-2322）**：取代原先需要长连接才能实现的 server→client 请求（`sampling/createMessage`、`elicitation/create`、`roots/list`）。服务端在工具调用中途需要用户确认或补充参数时，返回 `resultType: "input_required"` 及所需请求；客户端带上 `inputResponses` **重试原调用**。
+- **头路由（SEP-2243）**：Streamable HTTP 请求必须带 `Mcp-Method` 与 `Mcp-Name` 头，网关/限流/WAF 可直接按头路由与计量，不必解析 JSON body。
+- **列表结果可缓存（SEP-2549）**：`tools/list`、`prompts/list`、`resources/list`、`resources/read` 返回 `ttlMs` 与 `cacheScope`，客户端可据此缓存工具目录并让上游 Prompt 缓存在重连后保持稳定。
+- **授权硬化**：授权服务器应按 RFC 9207 返回 `iss`，客户端兑换 code 前必须校验（SEP-2468）；DCR（动态客户端注册）正式弃用、转向 **CIMD**（Client ID Metadata Documents），DCR 仅保留向后兼容；客户端凭据绑定签发它的授权服务器（SEP-2352）；DCR 中设置 `application_type` 以修复桌面/CLI 的 `localhost` 回调被拒问题（SEP-837）。
+- **Tasks 移入扩展**：`io.modelcontextprotocol/tasks`，提供轮询式 `tasks/get` 与新的 `tasks/update`（SEP-2663）；变更通知改由单一 `subscriptions/listen` 流按类型订阅。
+- **弃用与迁移窗口**：Roots、Sampling、Logging 弃用（SEP-2577），旧 HTTP+SSE 传输弃用，均保证至少 **12 个月**可用；新实现不应再采用。TypeScript / Python / Go / C# 四个 Tier-1 SDK 同日支持新规范，Rust SDK 处于 beta。
+
+**治理（事实）**：AAIF（Agentic AI Foundation）于 **2025-12-09** 在 Linux Foundation 下成立，创始项目包括 **MCP、goose、AGENTS.md**；技术委员会章程于 **2026-03-03** 通过（[AAIF 治理说明](https://safeguard.sh/resources/blog/agentic-ai-foundation-explained-linux-foundation-governance-for-mcp-and-agent-standards)、[LF《Open Source and the Future of AI》2026 报告](https://www.linuxfoundation.org/hubfs/Research%20Reports/Open%20Source%20and%20the%20Future%20of%20AI_Report_2026.pdf)）。旧稿只写"2025.12 捐献给 AAIF"，漏掉了治理架构与 AGENTS.md 同属 AAIF 的事实。
+
+**并行提案（非规范）**：2026-05 的 IETF Internet-Draft（`draft-morrison-mcp-tool-surface-names-registry-00`）提议为工具表面名称建立 IANA 注册表（小写 ASCII、下划线分隔、最长 64 字符）。截至 2026-12 它仍是提案，**不是 MCP 规范的组成部分**。
 
 ---
 
-> **来源**：MCP Spec 2025-11-25 Changelog；IETF 草案 draft-morrison-mcp-tool-surface-names-registry-00；Zarq AI《State of AI Assets Q1 2026》；Graham Dues《MCP in 2026: The numbers behind the ecosystem explosion》
+## 14.2.3 工具定义与注册：无状态化带来的影响
+
+无状态化不只是传输层改动，它改变了"工具如何被注册、发现、授权和串联"的默认假设：
+
+| 环节 | 2025-11-25 及以前 | 2026-07-28 起 | 工程动作 |
+|------|------------------|--------------|---------|
+| **连接建立** | `initialize`/`initialized` 握手，`Mcp-Session-Id` 标识会话 | 无握手、无会话；请求自带 `_meta` | 删除会话存储与会话粘滞；按请求做鉴权 |
+| **工具目录** | 连接时 `tools/list` 一次，之后长连接内假定不变 | 每次请求独立；`tools/list` 结果带 `ttlMs`/`cacheScope` | 按 TTL 缓存目录；把工具 Schema 当版本化契约发布 |
+| **调用路由** | 网关解析 JSON body 才能知道调用哪个工具 | `Mcp-Method`/`Mcp-Name` 头路由 | 网关/WAF/限流按头配置；工具名全局确定、带 namespace |
+| **需要用户输入的工具** | server 反向发 `sampling`/`elicitation`，依赖长连接 | MRTR：返回 `input_required`，客户端带 `inputResponses` 重试 | 工具实现改为"可重入"：同一请求多次到达必须幂等 |
+| **长任务** | 实验性 Tasks（核心内） | Tasks 扩展（`tasks/get`、`tasks/update`） | 长任务显式建模为 Task，不靠挂起的连接 |
+| **跨调用状态** | 会话内隐式状态 | 无协议级会话；由工具显式签发 handle，模型把 handle 作为参数回传 | 状态外置到数据库/对象存储；handle 要可审计、可过期 |
+| **鉴权** | 会话级、DCR 注册 | 每请求校验；RFC 9207 `iss` 校验、CIMD、凭据绑定 issuer | 授权服务器与资源服务器解耦；按工具粒度授权 |
+
+**【推断】对工具注册的五条影响**（依据上表的一手规范变化，非厂商承诺）：
+
+1. **工具描述成为唯一契约**：没有会话上下文可依赖，`title`/`description`/输入 Schema/错误码必须自包含、可独立理解；注册表条目需要版本号与弃用标记。
+2. **目录缓存变成一等公民**：`ttlMs`/`cacheScope` 让"注册一次、全球缓存"可行，但也要求工具变更走显式的缓存失效流程，否则会出现"目录已更新、客户端仍用旧 Schema"的错配。
+3. **水平扩展不再需要会话粘滞**：任意实例可处理任意请求，注册/发现服务可按普通无状态 HTTP 服务部署——这是 2026 年 MCP 服务器托管成本下降的主要机制之一。
+4. **网关成为授权执行点**：`Mcp-Method`/`Mcp-Name` 头让网关能在不解析 body 的情况下做路由与粗粒度授权；细粒度参数校验仍需服务端完成。
+5. **迁移成本集中在"依赖会话"的服务器**：曾把用户身份、分页游标、OAuth 上下文塞进 `Mcp-Session-Id` 的实现需要重写为显式 handle 或 token；这是 2026 下半年 MCP 服务器升级的主要工作量。
+
+**工具定义规范（仍然成立，事实）**：
+
+- 用 JSON Schema 2020-12 定义输入参数，包含 `title`/`description`/`type`/`properties`/`required`。
+- 输入验证在 MCP Server 端进行，错误通过结构化错误码返回（非纯文本）。
+- Tool annotations（`readOnlyHint`/`destructiveHint`/`idempotentHint` 等）辅助 Agent 做安全决策；annotations 是提示，不是强制。
+- Claude Code 的内置 tools 直接在 Agent 循环中调用（零 RPC 开销），MCP Server 工具通过 `mcpServers` 配置加载；后者可扩展但有 RPC 与序列化开销。启动时注入允许工具列表与连接时动态发现的分工仍然存在，但**发现结果现在应按 TTL 缓存**，而不是"连接时一次、永久有效"。
+
+---
+
+## 14.2.4 生态格局：官方 Registry 主导 + 长尾目录
+
+2026 年的注册与发现层不是"33+ 个市集平起平坐"，而是**官方 Registry 主导 + 长尾目录补充**：
+
+- 官方 Registry 提供 latest 条目、命名空间与 deprecated 标记，成为客户端与网关的默认发现源（79,330 条 / 48,221 命名空间，2026-12-01）。
+- Glama、MCP.so、PulseMCP、Smithery 等目录继续存在，价值在搜索、评分与人工策展，但其条目数不能当作活跃服务器数。
+- 厂商官方服务器（微软、AWS、GitHub、Cloudflare、Stripe 等）让"官方维护"成为选型时的信任信号。
+
+**治理缺口（事实 + 待补）**：截至 2026-12，发布者验证、工具描述签名、rug-pull（工具定义被替换）检测与 MCP Server SBOM 尚未形成跨 registry 的标准；官方 Registry 只解决"有没有"，不解决"可不可信"。供应链侧的攻防与检测工具见 [第 10 章：安全工程](../../topics/10-安全工程/README.md)。
+
+---
+
+> **来源**：[MCP 2026-07-28 规范博客](https://blog.modelcontextprotocol.io/posts/2026-07-28/)（无状态核心、MRTR、头路由、缓存、授权、Tasks 扩展、弃用）；[Anthropic：Bringing MCP 2026-07-28 to Claude](https://claude.com/resources/articles/bringing-mcp-2026-07-28-to-claude)；[官方 Registry 2026-12-01 快照统计](https://dev.to/fast_data_asap/who-actually-publishes-the-official-mcp-registry-79330-servers-and-one-namespace-accounts-for-1936)；[Scalix：State of the MCP Ecosystem 2026](https://scalix.world/research/state-of-mcp-2026)（唯一 server 口径）；[AAIF 治理说明](https://safeguard.sh/resources/blog/agentic-ai-foundation-explained-linux-foundation-governance-for-mcp-and-agent-standards)；[LF《Open Source and the Future of AI》2026](https://www.linuxfoundation.org/hubfs/Research%20Reports/Open%20Source%20and%20the%20Future%20of%20AI_Report_2026.pdf)；2025-11-25 规范 Changelog 与 IETF 草案 `draft-morrison-mcp-tool-surface-names-registry-00`（历史/提案）；Zarq AI《State of AI Assets Q1 2026》与 Graham Dues《MCP in 2026》（2025 存量数据，待复核）。
 
 ---
 
@@ -378,7 +443,7 @@ OWASP Agentic Skills Top 10 平台对比（2026 年 3 月更新）揭示了两�
 
 ---
 title: "14.4 上下文与状态管理"
-date: "2026-06-18"
+date: "2026-12-03"
 lang: zh-CN
 ---
 
@@ -390,7 +455,9 @@ lang: zh-CN
 
 ## 14.4.1 上下文窗口预算分配
 
-Claude Code 基于 200K Token 上下文窗口（Opus 4/Sonnet 4），推荐预算分配：
+> **2026-12 复核（事实）**：本节预算表写于 Opus 4/Sonnet 4 的 **200K 窗口**时代。2026-12 的一线模型名义窗口普遍为 1M——Claude Opus 5.5（1M / 128K 输出）、GPT-6 Astra（1,050,000 / 922K 输入）、Gemini 4 Argon（1M）、DeepSeek V4.1（1M）。下表的 200K 与百分比只能作为**保守基线**，不能当作当前模型的分母；按 1M 重新分配时，应把"名义窗口"与"有效上下文预算"分开（有效上下文远小于名义窗口，压缩触发点由产品策略决定，**待确认**）。
+
+Claude Code 在 Opus 4/Sonnet 4 时代的 200K 预算分配（历史基线）：
 
 | 组件 | 大小 | 占窗口比例 |
 |------|------|:---:|
@@ -399,7 +466,7 @@ Claude Code 基于 200K Token 上下文窗口（Opus 4/Sonnet 4），推荐预�
 | Auto MEMORY.md | ~1,200-2,000 Token | ~1% |
 | **合计** | **~6,000-9,600 Token** | **~5%** |
 
-实际会话中的分布：System Prompt + CLAUDE.md 占 3-8%（5K-15K）、已读文件占 25-60%（50K-120K）、对话历史占 15-40%（30K-80K）、生成响应占 10-25%（20K-50K）。自动压缩在约 95%填充（190K Token）时触发，压缩会保留 CLAUDE.md、MEMORY.md 和当前编辑文件，但会丢失路径作用域规则和嵌套子目录 CLAUDE.md。
+实际会话中的分布：System Prompt + CLAUDE.md 占 3-8%（5K-15K）、已读文件占 25-60%（50K-120K）、对话历史占 15-40%（30K-80K）、生成响应占 10-25%（20K-50K）。自动压缩在约 95%填充（190K Token）时触发，压缩会保留 CLAUDE.md、MEMORY.md 和当前编辑文件，但会丢失路径作用域规则和嵌套子目录 CLAUDE.md（190K 是 200K 时代的阈值；1M 窗口下的自动压缩阈值与保留策略以当前产品文档为准，**待确认**）。
 
 Anthropic 平台级的 Context Editing 能力（`clear_tool_uses_20250919`）在 100 轮网页搜索评估中将 Token 消耗降低**84%**，结合 Memory Tool 后 Agent 性能提升**39%**。
 
@@ -580,7 +647,7 @@ Devin 定义了递增的四级恢复策略，从自动化到人工介入：
 
 ---
 title: "14.6 多 Agent 编排引擎"
-date: "2026-06-18"
+date: "2026-12-03"
 lang: zh-CN
 ---
 
@@ -594,9 +661,9 @@ lang: zh-CN
 
 **Claude Code Workflow** 采用计划-执行模式：主 Agent 在 plan 模式下生成任务分解，通过`TaskCreate`/`TaskUpdate`工具管理结构化任务表，子 Agent（`AgentTool`）独立执行并汇报进度。每个子 Agent 拥有独立上下文窗口（约 7x Token 开销但上下文安全），支持最多 10 个并行子 Agent，通过 POSIX `flock()`实现零外部依赖的多实例协调。
 
-**Cursor Cloud Agents** 基于 Temporal 工作流引擎实现大规模编排：每个 Agent 获得独立云端 VM，子 Agent（Child Workflows）复用父环境但拥有全新上下文，采用 Signal-with-Start 模式向运行中或新启动的工作流注入后续提示。实验性 Planner/Worker/Judge 模式针对超长任务（数周）：Planner 作为架构师持续探索代码库并派生子规划者，Worker 纯粹执行直至提交，Judge 周期性评估进展。
+**Cursor Cloud Agents**（2026-11-30 起随 Cursor 并入 Grok Build 品牌）基于 Temporal 工作流引擎实现大规模编排：每个 Agent 获得独立云端 VM，子 Agent（Child Workflows）复用父环境但拥有全新上下文，采用 Signal-with-Start 模式向运行中或新启动的工作流注入后续提示。实验性 Planner/Worker/Judge 模式针对超长任务（数周）：Planner 作为架构师持续探索代码库并派生子规划者，Worker 纯粹执行直至提交，Judge 周期性评估进展。Grok Build（2026-11-30）把并行单位提升到"数十至数百个 Agent"，并提供 Projects（多人共享上下文）与子 Agent 之间的直接消息传递（[官方公告](https://grok.com/news/cursor-is-now-grok-build)）。
 
-**Windsurf Wave 13** 的 5 路并行 Cascade Agent 通过 Git Worktree 隔离和 Arena Mode（双 Agent 盲比输出）实现开发期编排。
+**Windsurf Wave 13** 的 5 路并行 Cascade Agent 通过 Git Worktree 隔离和 Arena Mode（双 Agent 盲比输出）实现开发期编排（该数字截至 2026-02；后续版本是否有更新，**待复核**）。
 
 **Devin** 采用层级化多 Agent 系统：管理者 Devin 拆分大型任务→派生子 Devin→内部 MCP 协调→Map-Reduce-Manage 模式，关键原则是写入保持单线程（额外 Agent 贡献智能而非并行代码更改）。
 
@@ -611,6 +678,8 @@ lang: zh-CN
 | **消息传递** | Claude Code 子 Agent 的 summary 回传、Cursor 的 Temporal Signal | 任务委托，清晰的所有权分离 |
 | **共享状态** | Dapr Agents 的 Pub/Sub 消息总线、Glink Engine 的 JSONL 事件黑板 | 松散耦合的多 Agent 协作，至少一次投递保证 |
 | **黑板模式** | Parsica Ventures 的中央事件追加日志、OAO 的不可变事件溯源日志 | 天然崩溃恢复——从事件日志重放即可重建完整运行时状态 |
+
+**2026-12 补充（事实）**：Agent 互操作层已收敛为三层——**MCP**（Agent↔Tool，AAIF）、**A2A**（Agent↔Agent，Linux Foundation；2026-04 支持组织 150+，进入 Microsoft/AWS 平台并见企业生产使用，[LF 新闻稿](https://www.linuxfoundation.org/press/a2a-protocol-surpasses-150-organizations-lands-in-major-cloud-platforms-and-sees-enterprise-production-use-in-first-year)）、**AGENTS.md**（指令层，AAIF；60,000+ 项目采用，[LF Agentic AI 标准中心报道](https://itbrief.co.uk/story/linux-foundation-launches-agentic-ai-open-standards-hub)）。旧稿"A2A/ACP/ANP 三足鼎立"的 2025 格局应降级为历史对照；ACP/ANP 的 2026 现状未取得一手源，**待确认**。
 
 ---
 
@@ -628,7 +697,7 @@ YAML frontmatter 是声明式 Agent 配置中的一种常见模式，Claude Code
 
 ---
 
-> **来源**：Claude Code Subagents/Custom Agents 文档；Tembo《Claude Code Subagents: A 2026 Practical Guide》；Cursor 社区论坛 Long-Running Multi-Agent 线程；Windsurf Wave 13 公告；Cognition 生产多 Agent 模式；Dapr Agents 文档
+> **来源**：Claude Code Subagents/Custom Agents 文档；Tembo《Claude Code Subagents: A 2026 Practical Guide》；[Cursor is now Grok Build](https://grok.com/news/cursor-is-now-grok-build)（2026-11-30）；Cursor 社区论坛 Long-Running Multi-Agent 线程；Windsurf Wave 13 公告（2026-02）；Cognition 生产多 Agent 模式；Dapr Agents 文档
 
 ---
 

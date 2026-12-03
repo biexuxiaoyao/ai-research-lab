@@ -1511,7 +1511,7 @@ lang: zh-CN
 
 > **📌 TL;DR — 本章核心发现** · ⏱ 5 分钟（全章深读）
 >
-> 1. **PR 暴增危机是 AI 编码的直接后果** — AI 使每开发者 PR 产出可达 5 倍+，但人类 Code Review 吞吐量不变，PR 审查中位时间攀升 400%+
+> 1. **PR 暴增危机是 AI 编码的直接后果** — Faros AI 2025 实测：每开发者 PR 数量 +98%（约 2 倍）、PR 审查时间 +91%；产出增速高于审查容量时，审查队列成为瓶颈
 > 2. **AI Code Review 已形成四大阵营** — CodeRabbit（200 万+ 仓库）、Qodo（蓝队/红队模型）、GitHub Copilot Code Review、Amazon Q Developer，人工 Review 正在从"代码是否正确"提升为"架构决策是否合理"
 > 3. **CI 成功率降至 70.8%（五年最低）** — AI 生成代码的高频率集成导致 CI 失败率上升，MTTR 升至 72-80 分钟，平台工程投资回报率上升
 > 4. **AI 来源 CVE 正在加速** — 2026 Q1 的 56 个 AI 代码来源 CVE 已超过 2025 全年，AI 安全扫描（Semgrep+AI, CodeQL+AI）成为 CI 标配
@@ -1532,9 +1532,9 @@ lang: zh-CN
 | 数据点 | 来源 |
 |--------|------|
 | AI 重度用户 PR 比同行多 ~60% | GitHub 数据 |
-| 每开发者 PR 产出可达 5 倍+ | 行业报告 |
-| PR 审查中位时间攀升 400%+ | Faros AI, 2025 |
-| GitHub AI 生成项目同比增长 206% | 2025 Octoverse |
+| 每开发者 PR 数量 **+98%**（约 2 倍，非「5 倍」） | Faros AI, 2025（2026Q4 核查核对原文） |
+| PR 审查时间 **+91%**（非「400%+」） | Faros AI, 2025（2026Q4 核查核对原文） |
+| AI 生成项目中 **Shell 脚本使用量**同比增长 206%（非常被误读为「项目数」） | 2025 Octoverse |
 | Stripe 每周合并 1,000+ AI PR | Stripe |
 | Spotify 合并 1,500+ Agent PR | Spotify |
 
@@ -2380,21 +2380,27 @@ _1,400 生产应用扫描 (Escape.tech)_：Vibe Coding 平台构建的应用中�
 ---
 title: "第十一章：法律合规与知识产权 — AI 代码的法律边界"
 date: "2026-06-18"
+updated: "2026-12-03"
 lang: zh-CN
 ---
 
 ## 第十一章：法律合规与知识产权 — AI 代码的法律边界
 
-> **📌 TL;DR — 本章核心发现** · ⏱ 10 分钟（全章深读）
+> **📌 TL;DR — 本章核心发现** · ⏱ 12 分钟（全章深读）
 >
-> 1. **Copilot 诉讼案 DMCA 索赔已被驳回，但违约和许可证索赔仍在审理** — 法院要求"逐字相同"（verbatim copying）作为侵权门槛，仅"实质性相似"不足以支持 DMCA 索赔
-> 2. **GPL/AGPL "许可证污染"是真实的工程风险** — 传统 SCA 工具依赖包清单扫描，无法检测 AI 生成的片段级代码输入，许可证污染可在完全不触发告警的情况下发生
+> 1. **Copilot 案二审已判（2026-09-16），但判词不是「逐字相同门槛」** — 第九巡回维持驳回 DMCA §1202(b) 输出理论，理由是生成式 AI 输出属于**新作品**，不是既有作品的「剥离副本」，并**明确拒绝**把 identicality（逐字相同）当作独立构成要件。旧版「必须逐字相同才构成 DMCA 违规」的表述已撤销；输入理论因未在地区法院保留而被认定 forfeited（程序性，未触及实体）；版权与违约/许可索赔仍未决（11.1.1）
+> 2. **GPL/AGPL「许可证污染」仍是真实的工程风险** — 传统 SCA 只扫包清单，看不见 AI 生成的片段级代码；2026-09-07 中国最高法意见第 13 条首次给出涉 AI 开源软件的司法规则（11.1.5）
 > 3. **检测工具已涌现但覆盖不全** — Black Duck Snippet API、SCANOSS、Codacy Guardrails、CodeGenLink 提供片段级溯源，但对抗性逃逸仍在军备竞赛中
-> 4. **EU AI Act 和 FDA 对 AI 代码的可追溯性要求** — 企业需要建立代码溯源机制（哪个工具、哪个时间、哪个 Prompt），审计日志将成为合规的关键证据
+> 4. **EU AI Act 高风险义务已延至 2027-12-02（附件 III）/ 2028-08-02（附件 I）** — 2026-08-02 生效的是第三波：Art.50 透明度 + 市场监管执法权；已上市系统的机器可读标记截止 2026-12-02。罚则第三档为 **750 万欧元或全球年营业额 1%**（旧版 1.5% 有误，见 11.2.1）。**时间表会变，溯源证据链不会白做**：无论截止日如何调整，代码溯源与审计日志（哪个工具 / 哪次 Prompt / 谁审查）都是诉讼与监管审计中通用的举证材料（11.1.1）
+> 5. **新增 11.1.4：Bartz v. Anthropic 15 亿美元和解已于 2026-07-20 获终审批准，但异议方已上诉至第九巡回（USCA No. 26-5455）** — 美国史上最大版权集体诉讼和解，赔付与生效取决于上诉结果
+> 6. **新增 11.1.5：中国最高法 2026-09-07《关于依法审理涉人工智能纠纷案件的意见》（法发〔2026〕10 号）第 13 条** — 涉 AI 开源软件责任首次系统成文：综合许可类型、权利限制、安全合规举措与信息披露，可给上游开发者/提供者适当责任豁免
+>
+> **语气约定**：本章结论分别标注 **事实**（附可点开链接）／**推断**（列出前提）／**预测**（给出成立条件与失效信号）；未取到稳定直链的证据标 **待确认**，不写成肯定句。
+> **修订**：2026-12-03 依 `audit/2026Q4/05-currency.md` §2（4b）修订；原定稿 2026-06-18。
 
 ### 摘要
 
-AI 生成代码的法律地位正在快速演变。GPL 污染、版权归属、欧盟 AI Act 合规、责任分配——这些问题从"未来风险"变为"当前工程约束"。
+AI 生成代码的法律地位正在快速演变，且**判例状态本身在变**：2026 年下半年，Copilot 案二审落地、Bartz 和解进入上诉、欧盟高风险义务被 Digital Omnibus 延期、中国最高法院首次就涉 AI 开源软件定规。本章据此修订——把「法律结论」与「工程建议」分开：结论只在判决/条文射程内成立，工程措施（溯源、片段级扫描、审计日志）则不必等终局判决才做。GPL 污染、版权归属、欧盟 AI Act 合规、责任分配这些问题已从"未来风险"变为"当前工程约束"。
 
 ---
 
@@ -2402,15 +2408,26 @@ AI 生成代码的法律地位正在快速演变。GPL 污染、版权归属、�
 
 ### 11.1.1 GitHub Copilot 诉讼案的最新进展
 
-**案件概况**：_Doe 1 et al. v. GitHub Inc. et al._（案号 4:22-cv-06823，北加州联邦地区法院）是全球首起针对 AI 代码生成工具训练数据版权的大型集体诉讼。原告（匿名开源程序员，由 Matthew Butterick 律师代理）于 2022 年 11 月起对微软、GitHub 和 OpenAI 提起 22 项索赔，寻求 10 亿美元以上赔偿，核心指控是 Copilot 在训练中使用公共代码库时剥离了版权管理信息（CMI），违反 DMCA 第 1202(b)条和开源许可证。截至 2026 年，案件经历多轮裁决：2024 年 1 月 Jon S. Tigar 法官驳回大部分 DMCA 索赔；2024 年 7 月 5 日（裁定解封日）以"偏见"为由终局性驳回 DMCA 第 1202(b)条索赔、惩罚性赔偿和不当得利索赔。法官指出原告未能举出**任何一个**Copilot 生成与受版权保护的代码完全相同的示例——这是 DMCA 索赔成立的必要条件。**仅两项索赔存活**：违约和开源许可证违规。2024 年 7 月 27 日，原告自愿撤销对 OpenAI 的所有指控，仅剩 GitHub 和微软作为被吿。截至 2026 年 2 月，第九巡回上诉法院已进行口头辩论，判决待出。
+**案件概况**：_Doe 1 et al. v. GitHub Inc. et al._（一审案号 4:22-cv-06823，北加州联邦地区法院；二审第九巡回案号 **No. 24-7700**）是全球首起针对 AI 代码生成工具训练数据版权的大型集体诉讼。原告（匿名开源程序员，由 Matthew Butterick 律师代理）于 2022 年 11 月起对微软、GitHub 和 OpenAI 提起 22 项索赔，寻求 10 亿美元以上赔偿，核心指控是 Copilot 在训练中使用公共代码库时剥离了版权管理信息（CMI），违反 DMCA 第 1202(b) 条和开源许可证。一审进程：2024 年 1 月 Jon S. Tigar 法官驳回大部分 DMCA 索赔；2024 年 7 月 5 日（裁定解封日）以"偏见"为由终局性驳回 DMCA 第 1202(b) 条索赔、惩罚性赔偿和不当得利索赔，理由包括原告未能举出 Copilot 生成的**逐字相同**代码示例；**仅两项索赔存活**：违约和开源许可证违规。2024 年 7 月 27 日，原告自愿撤销对 OpenAI 的所有指控，仅剩 GitHub 和微软作为被告。2026 年 2 月第九巡回进行口头辩论，**2026-09-16 作出判决**，维持驳回结果但改写了理由。
+
+**二审判决要点（事实，2026-09-16，No. 24-7700）**：
+
+1. **结果**：维持地区法院驳回 DMCA §1202(b)「输出理论」（output theory）的裁定——即原告关于 Copilot 在**输出**时代码时移除了 CMI 的主张。
+2. **理由不是「逐字相同」**：第九巡回**明确拒绝**把 identicality（逐字相同）当作独立构成要件，认为它只是 §1202(b) 中 "remove / alter / copies" 的解释性说明（gloss）。真正的论证是：生成式模型的输出是**新作品**，不是既有作品的复制或「剥离副本」。
+3. **「生成 vs 检索」的架构区分**：法院把生成式输出与检索/复述型系统区分开来——RAG 或检索型代码助手（把仓库/文档原文注入上下文再回吐）可能落入不同的分析路径。
+4. **「输入理论」未获实体审理**：原告关于「训练阶段移除 CMI」的主张（input theory）因未在地区法院保留而被认定 **forfeited**，二审未触及实体。**这不等于法院认可训练阶段合法**，只是该主张没有在正确时点提出。
+5. **仍未决**：传统版权侵权索赔与违约/开源许可证索赔在地区法院继续审理，二审判决未终结这些主张。
+
+证据：[Ropes & Gray 判决解读](https://www.ropesgray.com/en/insights/alerts/2026/09/ninth-circuit-rules-generative-ai-outputs-are-not-stripped-copies-under-the-dmca)、[Legal500/Mondaq 判决解读](https://www.legal500.com/intelligence/united-kingdom/intellectual-property/ninth-circuit-finds-llm-coding-agent-outputs-did-not-violate-digital-millenium-copyright-act-by-not-including-attribution)、[Haynes Boone 速报（PDF）](https://www.haynesboone.com/news/alerts/ai-legal-news-ninth-circuit-rejects-dmca-section-1202%28b%29-theory.pdf)。
 
 **工程启示**：
 
-1. **完全相同的代码（verbatim copying）是诉讼的硬门槛**——如果 AI 输出仅与训练数据"实质性相似"（substantially similar）而非完全相同，DMCA 索赔极难成立。但"实质性相似"仍可触发常规版权侵权和许可证违约索赔。
-2. **许可证合规风险并未消除**——DMCA 索赔虽被驳回，但违约与许可证索赔仍在审理中。这意味着即使 Copilot 输出代码不构成 DMCA 违规，若其输出源自 GPL/AGPL 等 copyleft 许可的训练数据且未履行许可证义务，GitHub 和微软仍可能承担责任。Copilot 的"代码引用过滤器"（duplicate detection filter）仅阻止逐字匹配，但无法防护许可证义务层面的风险。
-3. **企业使用 AI 代码工具应建立代码溯源机制**——记录哪些代码片段由 AI 生成、来自哪个工具、在哪个时间点产生。当诉讼发生时，这份审计日志将成为证明企业已尽合理注意义务的关键证据。
+1. **「逐字相同是硬门槛」的旧结论已撤销（事实层面）**——旧版此处写「verbatim copying 是诉讼硬门槛」，二审明确拒绝该独立要件说。工程上正确的读法是：DMCA 输出理论在**纯生成**架构下难以成立；但「没抄成逐字」既不是法院的判准，也不构成对版权侵权、许可证违约等其它索赔的抗辩。
+2. **架构决定风险画像（推断）**——企业自建的代码 RAG / 检索增强助手（把仓库、文档原文放入上下文再由模型复述）更接近法院所说的「检索」一端，与纯生成补全的风险不同，应单独做版权与 CMI 评估。**前提**：后续法院沿用该架构区分；**若**出现「生成架构也构成剥离副本」的相反认定，该推断失效。
+3. **许可证合规风险并未消除**——DMCA 索赔虽被驳回，但违约与许可证索赔仍在审理中。这意味着即使 Copilot 输出代码不构成 DMCA 违规，若其输出源自 GPL/AGPL 等 copyleft 许可的训练数据且未履行许可证义务，GitHub 和微软仍可能承担责任。Copilot 的"代码引用过滤器"（duplicate detection filter）仅阻止逐字匹配，无法防护许可证义务层面的风险；2026-09-07 中国最高法意见第 13 条进一步把开源许可条件写入司法规则（见 11.1.5）。
+4. **企业使用 AI 代码工具应建立代码溯源机制**——记录哪些代码片段由 AI 生成、来自哪个工具、在哪个时间点产生。当诉讼发生时，这份审计日志将成为证明企业已尽合理注意义务的关键证据。
 
-**数据点**：Copilot 在 1%情况下可能生成 150 字符以上的训练数据逐字匹配——但问题是这 1%匹配的是"某个人的"代码，而非特定原告的代码。这正是法院驳回 DMCA 索赔的逻辑核心。
+**数据点**：Copilot 在约 1% 情况下可能生成 150 字符以上的训练数据逐字匹配——但问题是这 1% 匹配的是"某个人的"代码，而非特定原告的代码。⚠️ 该比例出自 GitHub 早期（约 2023 年）的公开说明，本次核查未取得稳定可点开的原始直链，标**待确认**；且它衡量的是「是否逐字复制」，不能用来推断二审后的法律风险。
 
 ---
 
@@ -2418,7 +2435,7 @@ AI 生成代码的法律地位正在快速演变。GPL 污染、版权归属、�
 
 **核心问题**：GPL 和 AGPL 是"病毒式"copyleft 许可证——即使只使用一小部分受此类许可证保护的代码，整个衍生作品也可能需要以相同许可证开源。当 AI 编程助手在 copyleft 代码上训练后生成与训练数据结构性相似的代码片段时，若开发者将其纳入专有软件，理论上整个代码库可能被"污染"为 GPL/AGPL。
 
-**已知案例与执法动态**：软件自由保护组织（Software Freedom Conservancy, SFC）于 2023 年 10 月向美国版权局提交正式意见，将生成式 AI 系统称为"版权洗衣机"（Copyright Washing Machine），指控其吸收 TB 级 copyleft 代码后输出剥离了许可证义务的材料。SFC 在 2023 年 12 月进一步点名微软，指控 Copilot 被编程为**主动剥离 GPL 许可声明**——即 AI 本身"想要"输出 GPL 声明但被系统拦截。SFC 还披露其持有 Copilot 训练集中 copyleft 作品的版权，而微软拒绝讨论可能的侵权问题。在实际执法层面，SFC 曾成功追诉 Vizio 和 BusyBox 的 GPL 违规案（_Software Freedom Conservancy v. Vizio_，2021 年立案，持续审理中），为 AI 时代的 GPL 执法奠定了先例基础。
+**已知案例与执法动态**：软件自由保护组织（Software Freedom Conservancy, SFC）于 2023 年 10 月向美国版权局提交正式意见，将生成式 AI 系统称为"版权洗衣机"（Copyright Washing Machine），指控其吸收 TB 级 copyleft 代码后输出剥离了许可证义务的材料。SFC 在 2023 年 12 月进一步点名微软，指控 Copilot 被编程为**主动剥离 GPL 许可声明**——即 AI 本身"想要"输出 GPL 声明但被系统拦截。SFC 还披露其持有 Copilot 训练集中 copyleft 作品的版权，而微软拒绝讨论可能的侵权问题。在实际执法层面，SFC 就 BusyBox 与 Vizio 的 GPL 合规发起过诉讼（_Software Freedom Conservancy v. Vizio_，2021 年立案），为 AI 时代的 GPL 执法提供了测试场。**2026 年出现中间裁决**：法院要求 Vizio 向 SFC 提供"一台 TV 份量"的源代码，是否覆盖其全部 TV 尚未确定，审判继续。见 [LWN 讨论](https://lwn.net/Articles/1052734/)、[OpenChain 2026 会议材料（PDF）](https://github.com/OpenChain-Project/OpenChain-KWG/releases/download/meeting-slides-2026/0_CommunityUpdates_NewIssues_LGE.pdf)。**边界（推断）**：该案争点是「源代码提供义务的范围」，不是「AI 生成代码是否构成衍生作品」，因此不能直接外推为 AI 训练/输出的 GPL 结论。
 
 **检测工具**（2024-2025 年涌现）：
 
@@ -2461,39 +2478,86 @@ AI 生成代码的法律地位正在快速演变。GPL 污染、版权归属、�
 
 ---
 
+### 11.1.4 训练数据集体诉讼的和解：Bartz v. Anthropic
+
+**为什么放在本章**：11.1.1 的 Copilot 案决定的是「生成输出的 DMCA 责任」，_Bartz v. Anthropic_ 决定的是「训练阶段的付费价格」。企业采购 AI 编码工具时，供应商的这笔负债会通过 API 价格、indemnity 条款上限和训练数据来源披露义务传导过来。
+
+**事实（截至 2026-12）**：
+
+- **2026-07-20**：_Bartz v. Anthropic PBC_ 的 **15 亿美元**集体诉讼和解获法院**终审批准**（final approval），为美国史上金额最大的版权集体诉讼和解。案件本身是作者群体指控 Anthropic 使用受版权保护的书籍训练模型。
+- **2026-08-18 / 08-24**：异议方（objectors）就批准裁定上诉至第九巡回上诉法院，案号 **USCA No. 26-5455**。
+- **当前状态**：和解**已获批准，但赔付与最终生效取决于上诉结果**；上诉争点、第九巡回的时间表见本节「待确认」。
+- 证据：[和解官网（含索赔与时间表）](https://www.anthropiccopyrightsettlement.com/)、[CourtListener 案卷（Bartz v. Anthropic PBC）](https://www.courtlistener.com/docket/69058235/bartz-v-anthropic-pbc/)。
+
+**工程与采购含义**：
+
+1. **事实层面**：「训练数据侵权」已经有大额现金价格标签，不再只是尾部诉讼风险。采购合同里「供应商承担训练数据侵权责任」的条款须核对三件事：赔付上限、是否覆盖已和解案件**之外**的语料来源、供应商是否披露语料类别。
+2. **推断**：15 亿美元量级的和解会形成「按作品/按语料规模付费」的定价锚点，并被后续案件与供应商谈判引用。**前提**：和解在上诉后维持；**若**第九巡回推翻批准或大幅削减金额，该锚点失效。
+3. **预测（不是事实）**：2027 年内，主流代码模型供应商会把训练数据 indemnity 与「语料来源审计权」拆开报价，而不是打包进标准 indemnity。**成立条件**：Bartz 上诉维持 + 至少一起代码类训练数据诉讼进入实质审理；**失效信号**：供应商集体改为「一概不接受训练数据 indemnity」，或立法/监管给出法定安全港。
+
+**待确认**：①第九巡回对和解批准的审查标准与时间表；②分配方案对「仅部分作品被用于训练」的权利人如何计价；③该和解是否会影响仍在审理的 Copilot 案违约/许可索赔的谈判基线（无公开依据，属推测，不写入结论）。
+
+---
+
+### 11.1.5 中国最高法涉 AI 开源软件规则（2026-09-07 意见第 13 条）
+
+**事实**：2026-09-07，最高人民法院发布《关于依法审理涉人工智能纠纷案件的意见》（法发〔2026〕10 号），共 20 条，是首部由最高审判机构发布的涉 AI 司法裁判规则文件。其中**第 13 条**专门规定涉 AI 开源软件的责任分配：法院应综合考量**开源许可类型、权利限制、安全合规举措与信息披露**，对上游开发者/提供者可给予**适当的责任豁免**——涵盖免费开源提供、公开说明功能与安全风险、损害由他人使用行为导致等情形。同一文件还涉及第 12 条（生成内容侵权）、第 14 条（AI 发明）、第 18 条（AIGC 证据规则）。
+
+**配套案例**（同批发布，用于说明裁判尺度）：
+
+- **Virtual App 案**：违反 GPLv3 许可条件被认定构成侵权——即「不遵守 copyleft 条件」在中国法下可直接落入**侵权**认定，而不只是违约。
+- **OfficeTen 案**：违反开源协议与著作权归属被认定为**相对独立**的两个问题——违反/签署许可协议，不当然决定著作权归谁。
+
+证据：[金杜律所逐条评述（第 13 条与配套案例）](https://www.kingandwood.com/cn/zh/insights/latest-thinking/commentary-on-the-supreme-people-s-court-s-opinions-on-the-trial-of-disputes-involving-artificial-intelligence-in-accordance-with-the-law-iii.html)。⚠️ 意见**官方全文直链待确认**——本次核查未取得稳定可点开的 court.gov.cn 页面，条文内容以上述逐条评述为二级依据，正式引用前应以官方文本复核。
+
+**对工程实践的含义**：
+
+1. **事实层面——上游有了抗辩空间**：自己发布开源模型/代码的一方，若满足「免费提供、说明功能与安全风险、披露许可与限制」等条件，在他人使用导致侵权时可能获得责任豁免。
+2. **事实层面——下游不能据此免责**：第 13 条的豁免指向「上游开发者/提供者」，不覆盖把开源代码集成进产品并违反许可条件的分发方；Virtual App 案说明违反 GPLv3 条件可被判侵权。这与 11.1.2 的 GPL 污染结论方向一致，且首次有中国司法背书。
+3. **推断**：第 13 条会把中国开源 AI 项目的「披露质量」变成诉讼中的实质变量——LICENSE、README 风险说明、模型卡从合规文档升级为可举证的责任隔离证据。**前提**：后续个案按该条裁判；**失效信号**：首批适用案例把「适当豁免」收窄为仅限非商业或非生产使用。
+4. **待确认**：①「适当责任豁免」的构成要件与裁量尺度（该条是原则性规定，个案标准待判例积累）；②是否覆盖「用开源代码训练模型」——意见针对「涉 AI 开源软件」，与「训练数据使用开源代码」是否同一法律问题，条文未明确；③与《生成式人工智能服务管理暂行办法》第 7 条（训练数据不得侵害知识产权）的衔接方式。
+
+---
+
 ## 11.2 法规合规
 
 ### 11.2.1 欧盟 AI Act 对 AI 生成代码的合规要求
 
-**法律框架与时间表**：欧盟 AI Act（Regulation 2024/1689）于 2024 年 8 月 1 日生效。对软件工程团队而言，关键时间节点为——**2025 年 2 月 2 日**：AI 素养义务和禁止性实践全面适用；**2025 年 8 月 2 日**：通用 AI（GPAI）模型义务生效（技术文档、版权合规政策、训练数据摘要）；**2026 年 8 月 2 日**：高风险 AI 系统义务全面适用（附件 III 类别）。
+**法律框架与时间表**：欧盟 AI Act（Regulation 2024/1689）于 2024 年 8 月 1 日生效。对软件工程团队而言，关键时间节点为——**2025 年 2 月 2 日**：AI 素养义务和禁止性实践全面适用；**2025 年 8 月 2 日**：通用 AI（GPAI）模型义务生效（技术文档、版权合规政策、训练数据摘要）；**2026 年 8 月 2 日**：第三波生效——Art.50 透明度义务 + 市场监管/执法机制（**不是**高风险义务）；**2026 年 12 月 2 日**：2026-08-02 前已上市生成式 AI 系统的机器可读标记过渡期截止，同日新增禁止性实践（生成非自愿私密影像/CSAM 的系统）生效；**2027 年 12 月 2 日**：附件 III 独立高风险 AI 系统义务适用；**2028 年 8 月 2 日**：附件 I 嵌入式（安全组件）高风险系统义务适用。
+
+**延期依据（事实）**：高风险义务原定 2026-08-02，被 **Regulation (EU) 2026/1744**（Digital Omnibus on AI）推迟——2026-05-07 达成临时协议、2026-06-16 欧洲议会通过、2026-06-29 理事会通过、2026-07 生效。见 [EUR-Lex: Regulation (EU) 2026/1744](https://eur-lex.europa.eu/eli/reg/2026/1744/oj/eng)、[Debevoise：第三波要求已生效](https://www.debevoisedatablog.com/2026/08/03/the-third-wave-of-eu-ai-act-requirements-are-in-force-transparency-requirements-supervisory-powers/)、[Timelex：Omnibus 最终内容](https://www.timelex.eu/en/blog/ai-omnibus-deal-what-survived-trilogue)。
+
+**Omnibus 的其它改动（事实）**：机械产品不再双重合规；「安全组件」（safety component）定义收窄；对 SME/SMC 的比例性措施；AI Office 执法集中化。**推断**：对软件团队最直接的是安全组件定义收窄——它决定「嵌入机械/工业设备的 AI 模块」是否被拉进附件 I 高风险范围，因此产品分类评审应据此重跑。**前提**：实施法案/指引沿用收窄后的定义；**失效信号**：委员会指引把定义重新扩回，或成员国执法按旧口径认定。
+
+**对排期的影响（推断）**：2026 年内，面向欧盟提供非高风险 AI 功能的团队，可执行义务主要是 Art.50 透明度与标识；把「附件 III 高风险合规项目」排到 2027 年属于法规允许。但**不能据此推迟 Art.9-15 的设计工作**——技术文档、日志、人类监督接口一旦写进架构，2027 年再改的成本远高于现在。**前提**：Regulation (EU) 2026/1744 的延期日期不再变动；**失效信号**：若 2027 年前 Omnibus 再次调整时间表（目前无此迹象，仅作风险提示），排期需重估。
 
 ```mermaid
 gantt
-    title EU AI Act 分阶段执行时间线
+    title EU AI Act 分阶段执行时间线（2026-12 基准，含 Digital Omnibus 延期）
     dateFormat  YYYY-MM-DD
     axisFormat  %Y.%m
     section 基础框架
-    法案生效 (2024.8.1)                   :milestone, done, 2024-08-01, 0d
-    AI 素养义务 + 禁止性实践 (2025.2.2)       :milestone, done, 2025-02-02, 0d
+    法案生效 (2024.8.1)                        :milestone, done, 2024-08-01, 0d
+    AI 素养义务 + 禁止性实践 (2025.2.2)          :milestone, done, 2025-02-02, 0d
     section GPAI 模型
-    GPAI 模型义务全面适用 (2025.8.2)          :milestone, done, 2025-08-02, 0d
-    技术文档 / 版权合规 / 训练数据摘要         :done, 2025-08-02, 180d
-    section 高风险系统
-    高风险 AI 系统义务全面适用 (2026.8.2 原定)  :milestone, crit, 2026-08-02, 0d
-    Digital Omnibus 延期后 (2027.12.2)      :milestone, active, 2027-12-02, 0d
-    Art.9-15 合规执行期                     :active, 2026-08-02, 487d
-    section 透明度 (Art.50)
-    已上市 GPAI 透明度义务 (2026.12.2)         :milestone, 2026-12-02, 0d
-    生成内容溯源标记执行                      :2026-12-02, 365d
+    GPAI 模型义务 (2025.8.2)                   :milestone, done, 2025-08-02, 0d
+    技术文档 / 版权政策 / 训练数据摘要             :done, 2025-08-02, 180d
+    section 第三波 透明度与执法 (2026.8.2)
+    Art.50 透明度 + 市场监督执法权生效 (2026.8.2)  :milestone, done, 2026-08-02, 0d
+    已上市系统机器可读标记截止 (2026.12.2)         :milestone, crit, 2026-12-02, 0d
+    新增禁止性实践生效 (2026.12.2)                :milestone, crit, 2026-12-02, 0d
+    section 高风险系统 延期后
+    Annex III 独立高风险义务 (2027.12.2)          :milestone, active, 2027-12-02, 0d
+    Art.9-15 合规执行期                          :active, 2027-12-02, 480d
     section 嵌入式系统
-    Annex I 嵌入式安全组件 (2028.8.2)       :milestone, 2028-08-02, 0d
+    Annex I 嵌入式安全组件 (2028.8.2)            :milestone, 2028-08-02, 0d
 ```
 
 **代码生成工具的定性**：GitHub Copilot 等工具属于 GPAI 系统——生成合成文本（代码）。根据 AI Act：
 
 - **模型提供者**（OpenAI、Anthropic 等）承担 GPAI 义务：草拟技术文档（架构、参数、训练/测试数据、能源消耗、评估结果）；提供下游信息（能力和限制）；建立版权合规政策（尊重`robots.txt`和机器可读的权利保留声明）；发布训练数据摘要。
 - **平台运营者**（如 GitHub 集成 Copilot）承担透明度和部署者义务。
-- **下游开发者**将 AI 生成代码用于应用时，需自行分类其构建的系统是否落入高风险类别（就业/HR、信用评分、关键基础设施等）。若属于高风险，则须承担 Article 9-15 的全部义务。
+- **下游开发者**将 AI 生成代码用于应用时，需自行分类其构建的系统是否落入高风险类别（就业/HR、信用评分、关键基础设施等）。若属于高风险，则须承担 Article 9-15 的全部义务——注意**时间点已变**：附件 III 独立高风险系统的义务自 **2027-12-02** 起适用（原 2026-08-02）。
 
 **最关键的工程合规条款**：
 
@@ -2503,9 +2567,9 @@ gantt
 - **Article 12（日志与可追溯性）**：强制事件日志，用于事后审计和事故调查。
 - **Article 14（人类监督）**：高风险 AI 系统须在设计层面确保可被自然人有效监督——理解能力与限制、监测异常、正确解释输出、中断或覆盖系统、在特定情况下决定不使用系统。
 - **Article 15（准确性、稳健性与网络安全）**：适当水平的准确性、稳健性以应对错误/故障/不一致输入；抵御未授权第三方篡改。
-- **Article 50（透明度义务）**：聊天机器人须告知用户正在与 AI 交互（除非显而易见）；合成内容须嵌入机器可读的溯源标记（C2PA 标准正被主要提供商采用）；发布给公众的涉及公共利益事项的文本须披露为 AI 生成。
+- **Article 50（透明度义务）**：聊天机器人须告知用户正在与 AI 交互（除非显而易见）；合成内容须嵌入机器可读的溯源标记；发布给公众的涉及公共利益事项的文本须披露为 AI 生成。**2026-08-02 已生效**；对 2026-08-02 前已上市的生成式系统，机器可读标记的过渡期到 **2026-12-02**。委员会已发布 Art.50 适用指引与**自愿性**《AI 生成内容透明度行为准则》——准则本身不创设法律义务，但可作为合规举证材料（推断）。C2PA 是被主要提供商采用的主流实现路径之一，**不是法定唯一标准**。
 
-**执法与处罚**：禁止性实践违规——**3500 万欧元或全球年营业额 7%**（取较高者）；高风险系统不合规——**1500 万欧元或 3%**；向监管机构提供不准确信息——**750 万欧元或 1.5%**。AI Act 具有域外效力——只要有欧盟用户、欧盟员工或处理欧盟数据，即使公司总部不在欧洲也适用。
+**执法与处罚**（AI Act 第 99 条）：禁止性实践违规——**3500 万欧元或全球年营业额 7%**（取较高者）；不遵守其它义务（含高风险要求与 Art.50 透明度）——**1500 万欧元或 3%**；**向监管机构/公告机构提供不准确、不完整或误导性信息——750 万欧元或 1%**（第 99 条第 5 款；本章旧版误写为 1.5%，已更正）。条文见 [Regulation (EU) 2024/1689（EUR-Lex 官方文本）](https://eur-lex.europa.eu/eli/reg/2024/1689/oj/eng)。AI Act 具有域外效力——只要有欧盟用户、欧盟员工或处理欧盟数据，即使公司总部不在欧洲也适用。
 
 **工程团队的实操清单**：
 
@@ -2533,12 +2597,17 @@ gantt
 - **2025 年 9 月**：《人工智能安全治理框架》2.0 发布，新增"应用衍生安全风险"治理。
 - **2025 年 4 月**："清朗·整治 AI 技术滥用"专项行动：首批下架 3500 余个不合规 AI 产品，清理 96 万余条违法信息，封禁 3700 余个账号。常见违规类型：未备案/登记运营、缺乏生物特征编辑的合法依据、生成诱导成瘾内容、生成侵权内容（诽谤、隐私侵犯）。
 
+**2026 年关键进展**：
+
+- **2026-05-11**：《国务院 2026 年度立法工作计划》首次写入「加快推进人工智能健康发展综合性立法」；全国人大常委会 2026 年度立法工作计划将其列为**预备审议项目**。见 [正义网报道（2026-12-01）](https://www.jcrb.com/livenews/2026/202612/t20261201_1065124.html)。
+- **2026-09-07**：最高法发布《关于依法审理涉人工智能纠纷案件的意见》（法发〔2026〕10 号，共 20 条）——第 12 条生成内容侵权、**第 13 条涉 AI 开源软件责任**（见 11.1.5）、第 14 条 AI 发明、第 18 条 AIGC 证据规则。这是中国首部由最高审判机构发布的涉 AI 裁判规则文件，见 [金杜评述](https://www.kingandwood.com/cn/zh/insights/latest-thinking/commentary-on-the-supreme-people-s-court-s-opinions-on-the-trial-of-disputes-involving-artificial-intelligence-in-accordance-with-the-law-iii.html)（原文直链待确认）。
+
 **对代码生成工具的工程影响**：
 
 1. 面向中国大陆用户的代码助手须完成算法备案——这是进入市场的硬性前提。
 2. 训练数据中可能存在的 GPL/AGPL 代码构成 IP 合规风险——如训练数据包含中国《个人信息保护法》覆盖的个人信息，还涉及数据出境问题。
 3. 代码内容过滤和标识须从产品设计之初就内建——而非事后附加。
-4. **统一《人工智能法》**仍处于国务院立法计划中，预计将构建"AI 基本法+配套规则"的完整体系。
+4. **统一《人工智能法》已进入实质推进阶段**（见上「2026 年关键进展」），方向是"AI 基本法 + 配套规则"；配套的**司法**规则首批已于 2026-09 落地（11.1.5），立法与司法两条线正在并行。
 
 ---
 
@@ -2550,12 +2619,15 @@ gantt
 
 - **拜登时代（2023-2025）**：EO 14110（2023 年 10 月）要求 NIST 建立 AI 风险管理框架（AI RMF 1.0）、创建美国 AI 安全研究所、强制基础模型开发者向联邦政府报告安全测试结果。OMB M-24-10 要求联邦机构盘点 AI 系统、缓解"影响安全"用途的风险、建立治理委员会。
 - **特朗普时代（2025 年 1 月起）**：EO 14179（2025 年 1 月 23 日）正式**废除拜登 EO 14110**，要求审查并暂停所有阻碍创新的 AI 政策。核心哲学是"让百花齐放"——最小化监管，事后应对危害。**2025 年 12 月 11 日 EO**更激进：宣布美国 AI 政策目标是"通过最小负担的国家政策框架实现全球 AI 主导地位"，指示司法部成立 AI 诉讼工作组挑战州级 AI 法律，指示商务部和 FCC 评估并抢占州法。
+- **2026 年的后续（事实）**：白宫 2026-03 发布《National Policy Framework for AI》；DOJ 的 AI Litigation Task Force 据此对州法提起诉讼、提出 preemption 主张（含 Dormant Commerce Clause 路径）。联邦优先的边界仍未确定——它能否覆盖州法中的算法歧视/影响评估义务，取决于具体诉讼与国会授权基础。见 [Ropes & Gray：联邦优先的边界](https://www.ropesgray.com/en/insights/alerts/2026/03/examining-the-landscape-and-limitations-of-the-federal-push-to-override-state-ai-regulation)、[白宫 EO 原文（2025-12-11）](https://www.whitehouse.gov/presidential-actions/2025/12/eliminating-state-law-obstruction-of-national-artificial-intelligence-policy/)。
+- **对企业的影响（推断）**：在联邦优先未定案前，按「州法继续有效」建合规体系是更稳的默认假设；把州法义务当作可选项会承担回溯风险。**前提**：preemption 诉讼未出现终局胜诉；**失效信号**：最高法院或国会明确排除州法在算法歧视领域的适用。
 
 **国会立法**：参议院两党 AI 工作组（Schumer/Rounds/Young/Heinrich）2024 年 5 月发布路线图，呼吁每年 320 亿美元非国防 AI 研发投入。但**尚无一项综合性联邦 AI 法案通过**。H.R. 5388（《美国 AI 领导力与统一法案》，2025 年 9 月提出）试图建立统一联邦框架并临时优先州法，但被分派至 12 个委员会，尚未安排审议。**提案中的 10 年州 AI 监管暂停令**已从预算法案中被剥离。
 
 **州级 AI 法律**（填补联邦空白）：2024 年仅一年即有约 700 项 AI 相关法案在州级提出。最重要的包括：
 
-- **科罗拉多 CAIA（SB24-205）**：2026 年 2 月 1 日生效——对算法歧视实施"合理注意"义务，要求影响评估，遵循 NIST AI RMF 构成安全港。
+- **科罗拉多：SB24-205 已被替换（旧版此条已失效）**——2024 年的 CAIA（原定 2026-02-01 生效）被 **2026-05-14 签署的 S.B. 26-189** 取代并 repeal，2024 年法不再生效；新法 **2027-01-01** 生效。xAI 于 2026-04-09 起诉科罗拉多州总检察长要求阻止执行，法院已作出 stay（中止执行；**范围与期限待确认**）。新法要求州总检察长在 2027-01-01 前完成 rulemaking。见 [Ropes & Gray：科罗拉多缩减 AI 法](https://www.ropesgray.com/en/insights/alerts/2026/05/colorado-scales-back-ai-law-with-targeted-implications-for-health-care)、[Chambers：Colorado 2026](https://chambers.com/practice-guides/guides/artificial-intelligence-2026/usa-colorado/trends-and-developments)。
+- **科罗拉多的排期含义（推断）**：2026 年内该州不存在可执行的「合理注意/影响评估」义务，跨州合规排期应把它移到 2027 并标注「取决于诉讼与 rulemaking」。**前提**：新法生效日与 stay 状态不再变化；**失效信号**：stay 被解除且新法提前适用，或州议会再次修改生效日。
 - **加州 AB 2013**：2026 年 1 月 1 日生效——生成式 AI 开发者须发布训练数据文档（来源、预处理）。
 - **加州 SB 942**：月活超 100 万用户的服务须提供 AI 内容检测工具，合成内容标记潜在披露，每次违规罚款 5000 美元。
 - **纽约 RAISE 法案**（2025 年 12 月签署）：大型 AI 开发者须发布安全框架，严重事件须 72 小时内向 DFS 监督办公室报告。
@@ -2564,7 +2636,7 @@ gantt
 
 1. **NIST AI RMF 已成为实际上的行业标准**——联邦采购、州法合规、审计均引用该框架。工程师须维护模型卡（model cards）、风险登记册、评估记录和事件日志。
 2. **加州效应**——由于硅谷在 2019-2024 年获得的 GenAI 投资是纽约的 7 倍，加州法律（训练数据披露、合成内容标记）将成为功能性的全国标准。
-3. **版权拐点**——_Thomson Reuters v. Ross Intelligence_是**美国首例 AI 版权训练的实质胜诉判例**（2025 年 2 月 11 日，特拉华联邦地区法院，Bibas 法官），驳回了"为训练 AI 使用受版权保护数据属于合理使用"的抗辩。该案虽针对非生成式 AI（Ross 的 NLP 法律搜索引擎），但已被包括_Concord Music Group v. Anthropic_在内的生成式 AI 案件中引用作为有说服力的权威判例。
+3. **版权拐点：Ross 案已走完三审前两级**——_Thomson Reuters v. Ross Intelligence_ 一审（2025-02-11，特拉华联邦地区法院，Bibas 法官）认定 Ross 对 headnotes（律师撰写的编辑性摘要）的使用不构成合理使用，是美国首例在 AI 训练语境下就合理使用作出实体判断、并支持权利人的胜诉判例；**第三巡回 2026-09 维持原判**，**2026-12-02 驳回 panel/en banc 重审申请**；Ross 表示将向最高法院申请调卷令（certiorari），**是否受理待确认**。见 [Courthouse News：第三巡回拒绝重审](https://www.courthousenews.com/third-circuit-skips-redo-of-landmark-ai-copyright-case/)。**边界（事实）**：该案针对**非生成式** AI（Ross 的法律检索 NLP 系统），且标的 headnotes 是他人撰写的编辑性内容——不能直接外推为「训练生成式代码模型不构成合理使用」。该案已被 _Concord Music Group v. Anthropic_ 等生成式 AI 案件引用作有说服力的权威，但「被引用」不等于「被采纳」（推断）。
 4. **联邦优先的结局决定合规架构**——如果联邦优先成功，企业可建立一套全国性合规体系。如果优先失败，50 州各自为政，工程团队须追踪数百部州法。
 
 ---
@@ -2703,9 +2775,11 @@ _Doe 1 et al. v. GitHub Inc. et al._（案号 4:22-cv-06823，北加州联邦地
 | 2024.1 | Tigar 法官驳回大部分 DMCA 索赔，允许违约和许可证违规索赔继续 |
 | 2024.7.5 | 终局性驳回 DMCA §1202(b) 索赔、惩罚性赔偿和不当得利——原告未能举出任一逐字匹配示例 |
 | 2024.7.27 | 原告自愿撤销对 OpenAI 的指控，仅剩 GitHub 和微软为被告 |
-| 2025-2026 | 第九巡回上诉法院判决待出。仅两项索赔存活：违约 + 开源许可证违规 |
+| 2025-2026 | 第九巡回上诉（**No. 24-7700**）；2026.2 口头辩论 |
+| 2026.9.16 | **第九巡回判决**：维持驳回 DMCA §1202(b) 输出理论；明确**拒绝**把 identicality（逐字相同）当独立要件；输入理论因未保留被认定 forfeited |
+| 2026.9- | 违约 + 开源许可证违规两项索赔在地区法院继续审理；二审未终结这些主张 |
 
-关键启示：① DMCA 索赔需逐字相同代码（实质性相似不够）；② Copyleft 许可证(GPL/AGPL)违约索赔独立于版权索赔；③ 企业需建立 AI 代码溯源机制。Copilot ~1% 情况下生成 150+ 字符逐字匹配，但匹配的是"某个人"而非特定原告的代码——法院驳回的核心逻辑。2025 年 _Thomson Reuters v. Ross Intelligence_（美国首例 AI 版权训练实质胜诉，驳回"合理使用"抗辩）已被 _Concord Music Group v. Anthropic_ 等生成式 AI 案件引用，可能影响 Copilot 案上诉走向。
+关键启示：① **二审已否定「逐字相同门槛」**——DMCA 输出理论在纯生成架构下难以成立，但理由是「输出是新作品」而非「没有逐字复制」，因此「没抄成逐字」不能当作对版权侵权/许可证违约索赔的抗辩；② Copyleft 许可证(GPL/AGPL)违约索赔独立于版权索赔，且 2026-09-07 中国最高法意见第 13 条已把开源许可条件写入司法规则（11.1.5）；③ 企业需建立 AI 代码溯源机制。Copilot 约 1% 情况下生成 150+ 字符逐字匹配（GitHub 约 2023 年数据，原始链接待确认），但匹配的是"某个人"而非特定原告的代码。2025-2026 年的 _Thomson Reuters v. Ross_（第三巡回 2026-09 维持、重审被拒）与 _Bartz v. Anthropic_（15 亿美元和解、上诉中）共同构成判例背景，但不改变 Copilot 案二审的具体结论。
 
 **L4 企业组织转型实证案例**
 
@@ -2734,7 +2808,9 @@ _Doe 1 et al. v. GitHub Inc. et al._（案号 4:22-cv-06823，北加州联邦地
 
 ---
 
-> 来源：GitHub Copilot 诉讼案、欧盟 AI Act、中国生成式 AI 监管、IBM 数据泄露报告
+> 来源：Doe v. GitHub（第九巡回 No. 24-7700）、Bartz v. Anthropic 集体和解、Thomson Reuters v. Ross、欧盟 AI Act（Reg. 2024/1689）与 Digital Omnibus（Reg. 2026/1744）、中国最高法法发〔2026〕10 号、中国生成式 AI 监管、IBM 数据泄露报告
+
+> **修订记录（2026-12-03）**：依 `audit/2026Q4/05-currency.md` §2（4b）修订 —— ① 11.1.1 与 L4 时间线改为第九巡回 2026-09-16 判决口径，并撤销「逐字相同门槛」结论；② 11.2.1 高风险义务时间表与甘特图改为 2027-12-02 / 2028-08-02；③ 11.2.1 罚则第三档 1.5% → 1%（第 99 条）；④ 11.2.3 与 L4 补 Ross 案第三巡回维持、重审被拒；⑤ 新增 11.1.4（Bartz 和解与上诉）；⑥ 新增 11.1.5（中国最高法意见第 13 条），并替换科罗拉多州法条目。原定稿 2026-06-18。
 
 \newpage
 
@@ -3566,7 +3642,7 @@ Markdown 已成为 AI Agent 指令、规格和知识库中的常见载体，但�
 
 ---
 title: "第十四章：Agent Harness 与运行时基础设施"
-date: "2026-06-18"
+date: "2026-12-03"
 lang: zh-CN
 ---
 
@@ -3575,9 +3651,11 @@ lang: zh-CN
 > **📌 TL;DR — 本章核心发现** · ⏱ 25 分钟（全章深读）
 >
 > 1. **Harness 类似 Agent 的运行时与控制平面** — “操作系统”是帮助理解权限、工具、状态和生命周期的类比，不是统一行业分层
-> 2. **MCP 互操作性正在扩大** — 它是重要协议选项，但生态规模、注册表治理和跨厂商兼容性仍需持续验证
+> 2. **MCP 已进入无状态时代** — 2026-07-28 规范取消握手与会话，工具目录改为按 TTL 缓存；发现层由官方 Registry 主导，存量安全统计需重测
 > 3. **Harness 可靠性需要防御纵深** — 幻觉工具调用、权限泄露路径、上下文污染、Agent 崩溃恢复，Harness 层必须提供独立于模型稳健性的安全保障
 > 4. **Meta-Harness（AI 管理 AI 的规则）是 2026 Q2 的新趋势** — 三阶段自动化（Init → Audit → Retrospective），但自治理陷阱和成熟度评估仍是开放问题
+
+> **2026-12-03 复核**：本章定稿于 2026-07-26。2026Q4 核查（`audit/2026Q4/05-currency.md`、`08-e-group.md`）后，本目录已更新两处结构性变化：① MCP 升级为 2026-07-28 **无状态**规范，工具注册/发现/鉴权假设随之改变（[14.2](142-工具注册与MCP协议.md)）；② Agent 产品形态收敛——Cursor 3 → SpaceX 收购 → 更名 Grok Build，云端并行单位从"8 个 Agent"变为"数十至数百"（[14.1](141-Harness架构模型.md)）。"Cursor 内部约 35% 合并 PR"已补回限定语。
 
 ---
 
@@ -3586,7 +3664,7 @@ lang: zh-CN
 | 文件 | 内容 |
 |------|------|
 | [141-Harness 架构模型](141-Harness架构模型.md) | CLI/IDE/Cloud 三条演进路径、五层架构模型、部署拓扑对比 |
-| [142-工具注册与 MCP 协议](142-工具注册与MCP协议.md) | MCP 生态爆发（9700 万 SDK 下载/21K+服务器）、标准化进展、工具定义规范 |
+| [142-工具注册与 MCP 协议](142-工具注册与MCP协议.md) | MCP 2026-07-28 无状态规范（MRTR/头路由/缓存/授权硬化）、官方 Registry 规模、工具注册与鉴权影响 |
 | [143-权限模型与沙盒](143-权限模型与沙盒.md) | 7 级权限谱系、四种沙盒方案对比、权限泄露路径与最小权限强制方案 |
 | [144-上下文与状态管理](144-上下文与状态管理.md) | 上下文窗口预算分配、三层记忆架构、上下文污染检测与隔离 |
 | [145-Agent 生命周期管理](145-Agent生命周期管理.md) | 正式状态机、长时间运行监控、崩溃恢复与断点续传（Dapr Agents/Devin） |
@@ -3603,6 +3681,8 @@ Agent Harness 基础设施正在从“模型包装器”向可治理运行时转
 
 2026 年 Q2 的新趋势是 **Meta-Harness（AI 管理 AI 的规则）** 概念的出现，将 Harness 工程本身纳入 AI 辅助的范围——但仍以人为最终裁决者。
 
+2026 年下半年的两处结构性变化改变了本章的事实基础：MCP 在 2026-07-28 转为无状态协议（工具注册从"连接时会话内发现"变为"按 TTL 缓存的请求级发现"），Agent 产品形态从"IDE 内嵌 / 云端两条线"收敛为"统一 Agent 工作台 + 云端并行"（Cursor 3 → Grok Build）。
+
 ---
 
 ## 交叉引用
@@ -3618,7 +3698,7 @@ Agent Harness 基础设施正在从“模型包装器”向可治理运行时转
 
 ---
 
-> **来源汇总**：VILA-Lab arxiv 2604.14228；MCP Spec 2025-11-25；OWASP Agentic Skills Top 10(2026/03)；CNCF Dapr Agents v1.0；Claude Code 官方文档；社区逆向工程分析（Agiflow、dev.to）；arxiv 2604.11088（Agent 规则研究）
+> **来源汇总**：VILA-Lab arxiv 2604.14228（单产品代码行占比）；MCP Spec 2026-07-28（现行）与 2025-11-25（历史）；AAIF 治理说明；OWASP Agentic Skills Top 10(2026/03)；CNCF Dapr Agents v1.0；Claude Code 官方文档；Cursor 3 / Grok Build 官方公告；ZenML Cursor × Temporal 案例；社区逆向工程分析（Agiflow、dev.to）；arxiv 2604.11088（Agent 规则研究）
 
 ---
 
@@ -3642,7 +3722,7 @@ Agent Harness 基础设施正在从“模型包装器”向可治理运行时转
 
 ---
 title: "14.1 Harness 架构模型"
-date: "2026-06-18"
+date: "2026-12-03"
 lang: zh-CN
 ---
 
@@ -3650,24 +3730,28 @@ lang: zh-CN
 
 > Harness 是 AI 编程 Agent 的"操作系统"——位于大模型 API 和开发者之间，负责工具调用拦截、权限检查、上下文组装和状态持久化。2025-2026 年分化出三条清晰的演进路径。
 
+> **2026-12-03 复核说明**：本章正文定稿于 2026-07-26。本页已按 2026Q4 时效核查（`audit/2026Q4/05-currency.md`、`08-e-group.md`）更新产品事实与数字：更正处给出可点开链接；「事实」与「推断」分开标注；未能取得一手源的写「待复核」。
+
 ---
 
 ## 14.1.1 三条演进路径
 
 2025-2026 年，AI 编程 Agent 的运行时架构分化出三条路径：**CLI 原生型**、**IDE 嵌入型**和**云端自治型**。三条路径共享同一核心逻辑（Agent Loop），但在沙盒隔离、上下文管理和用户交互模式上存在根本性分歧。
 
+> **2026-12 复核（推断）**：三条路径作为分析框架仍成立，但产品层正在收敛——本地 Agent 与云端 Agent 已收进同一侧栏并支持双向 handoff（Cursor 3），云端侧的管理单位也从"单个会话"变为"数十至数百个并行 Agent + 多人共享项目"（Grok Build）。因此下图与下表应读作**能力理想型**，而非互斥的产品分类。
+
 ```mermaid
 flowchart TB
     subgraph CLI["🖥️ CLI 原生型"]
         C1[Claude Code] --- C2[Codex CLI]
-        C3["while-loop 架构<br/>98.4% 确定性基础设施<br/>仅 1.6% AI 决策逻辑"]
+        C3["while-loop 架构<br/>98.4% 确定性基础设施<br/>仅 1.6% AI 决策逻辑<br/>（Claude Code 单库样本）"]
     end
     subgraph IDE["💻 IDE 嵌入型"]
-        I1[Cursor Agent] --- I2[Windsurf Cascade]
-        I3["Shadow Workspace + Git Worktree<br/>最多 8 Agent 并行<br/>即时代码补全 + Agent 模式"]
+        I1["Cursor 3 / Grok Build 桌面端"] --- I2[Windsurf Cascade]
+        I3["统一 Agents 工作台<br/>多仓 + local↔cloud handoff<br/>插件市场（MCP/skills/subagents）"]
     end
     subgraph Cloud["☁️ 云端自治型"]
-        D1[Devin] --- D2[Cursor Cloud Agents]
+        D1[Devin] --- D2["Cursor Cloud / Grok Build Cloud"]
         D3["Hypervisor 级 VM 隔离<br/>Temporal 工作流引擎<br/>工单→PR 全生命周期"]
     end
     CLI -->|"终端优先<br/>CI/CD 无头执行"| USE1[开发者在本地终端操作]
@@ -3697,33 +3781,41 @@ queryLoop() {
 }
 ```
 
-VILA-Lab 对约 51.2 万行 TypeScript 源码的逆向分析揭示了一个关键发现：**仅 1.6% 的代码是 AI 决策逻辑，其余 98.4% 是确定性基础设施**——权限门控、上下文管理、工具路由、崩溃恢复和 Compaction 逻辑。这意味着 Harness 的可靠性不取决于模型，而取决于这 98.4% 的工程质量。
+VILA-Lab 对 Claude Code v2.1.88 约 51.2 万行 TypeScript 源码的逆向分析显示：**仅 1.6% 的代码是 AI 决策逻辑，其余 98.4% 是确定性基础设施**——权限门控、上下文管理、工具路由、崩溃恢复和 Compaction 逻辑（[VILA-Lab 仓库](https://github.com/VILA-Lab/Dive-into-Claude-Code)、[arXiv:2604.14228](https://arxiv.org/abs/2604.14228)）。
 
-**Codex CLI**（Apache 2.0，2025 年 4 月发布）同样采用 Agent Loop，但基于 OpenAI Responses API（非 Chat Completions），默认模型为 o4-mini。其关键差异化在于：(1) 多提供商支持（OpenAI/Azure/Gemini/Ollama/DeepSeek 等），(2) 开源可审计的沙盒实现，(3) macOS Seatbelt + Linux Docker 的双平台沙盒策略。
+> **口径限定（2026-12 复核）**：这是**单一产品、单一代码库**的代码行占比，不能推出"所有 Harness 的可靠性都取决于 98.4% 的工程质量"这一普遍命题（2026Q4 核查 E14 已将此列为"局部数据被外推"）。可以支持的推断是：在该产品中，可靠性投入主要落在确定性基础设施，而不是模型决策代码。
+
+**Codex CLI**（Apache 2.0，2025 年 4 月发布）同样采用 Agent Loop，但基于 OpenAI Responses API（非 Chat Completions）；发布时默认模型为 o4-mini，2026 年默认模型已多次更迭（**当前默认模型待复核**）。其关键差异化在于：(1) 多提供商支持（OpenAI/Azure/Gemini/Ollama/DeepSeek 等），(2) 开源可审计的沙盒实现，(3) macOS Seatbelt + Linux Docker 的双平台沙盒策略。
+
+2026 年 CLI 形态的增量主要在**后台化**：Claude Code 于 2026-05 起提供 `claude agents`、`claude --bg` 与 `/workflows`——会话可在后台运行，无需挂着终端，并支持 attach/detach（[Claude Code changelog](https://code.claude.com/docs/en/changelog)）；Codex CLI 的 `codex exec` 是标准 headless 入口（[Codex headless 指南](https://devhints.io/codex-headless-tasks)）。"CI/CD 无头执行"已从 CLI 型的一个用途，变成独立的形态特征（后台/多会话/远程接管）。
 
 ### IDE 嵌入型：工作区隔离 + 并行 Agent
 
-**Cursor 2.0** 引入了 **Shadow Workspace** 机制——通过 FUSE（用户态文件系统）实现写时复制（Copy-on-Write）代理文件夹。每个后台 Agent 获得独立的文件系统视图，Agent 写入操作先进入 Shadow 层，人类审查通过后才合并回实际文件系统。配合 Git Worktree，最多支持 **8 个 Agent 并行执行**——每个在独立的分支和工作树中运行，互不干扰。
+**Cursor 2.0**（2025）引入了 **Shadow Workspace** 机制——通过 FUSE（用户态文件系统）实现写时复制（Copy-on-Write）代理文件夹。每个后台 Agent 获得独立的文件系统视图，Agent 写入操作先进入 Shadow 层，人类审查通过后才合并回实际文件系统。配合 Git Worktree，最多支持 **8 个 Agent 并行执行**——每个在独立的分支和工作树中运行，互不干扰。这是 2.0 时期的架构。
 
-**Windsurf Wave 13**（2026 年 2 月）推出 **5 路并行 Cascade Agent**，采用同样的 Git Worktree 隔离策略，但增加了专用终端面板——每个 Agent 拥有独立的终端会话，开发者可以实时观察每个 Agent 的命令执行。
+**Cursor 3**（[2026-04-02 发布](https://cursor.com/blog/cursor-3)）把交互层重建为以 Agent 为中心的**统一工作台**：多仓工作区、本地与云端 Agent 同列一个侧栏、支持 local↔cloud 双向 handoff，并提供插件市场（MCPs/skills/subagents）。此后主体易主并更名：SpaceX 于 2026-06-16 签约、**2026-08-14 完成对 Anysphere（Cursor）的收购**（[Gigazine 报道](https://gigazine.net/gsc_news/en/20260816-spacex-officially-closes-cursor-acquisition)）；**2026-11-30 Cursor 更名为 Grok Build**（[官方公告](https://grok.com/news/cursor-is-now-grok-build)）：桌面端即原 Cursor，TUI 为原 Grok Build TUI 叠加 Cursor agent harness，官方定位是"为管理数十至数百个并行 Agent 而设计"，并提供 Agents SDK、Projects（多人共享上下文）、computer use 与 SSH 长时运行。**"最多 8 个 Agent"是 Cursor 2.0 的对外数字，Grok Build 未给硬上限。**
+
+**Windsurf Wave 13**（2026 年 2 月）推出 **5 路并行 Cascade Agent**，采用同样的 Git Worktree 隔离策略，但增加了专用终端面板——每个 Agent 拥有独立的终端会话，开发者可以实时观察每个 Agent 的命令执行（该数字截至 2026-02；2026 下半年版本是否有更新，**待复核**）。
 
 IDE 嵌入型的核心优势是 **免配置体验**：开发者无需离开 IDE 即可从"代码补全"平滑过渡到"Agent 自主执行"，上下文自动从当前文件、项目结构和 Git 历史中组装。
 
 ### 云端自治型：完全隔离 + 异步执行
 
-**Devin** 运行于云端 VM 沙盒中，采用**计划→执行→验证**三段式架构。配备专有的 SWE-1.6 执行模型（约 950 tokens/sec），从工单（Issue/Ticket）解析需求、规划实施方案、执行代码变更、运行测试验证、提交 PR——全流程无需人类实时参与。关键安全设计是 **Hypervisor 级 VM 隔离**，支持跨异步间隙的状态快照和恢复。
+**Devin** 运行于云端 VM 沙盒中，采用**计划→执行→验证**三段式架构。报告期引用的执行模型 **SWE-1.6**（约 950 tokens/sec）已被 **SWE-2** 取代（Cognition，[2026-09-10](https://explainx.ai/blog/cognition-swe-2-devin-frontier-coding-september-2026)）：据二手报道，SWE-2 在 FrontierCode 1.1 上 50.0%、Terminal-Bench 2.1 上 92.8%，且较 Fable 5.1 便宜 64%（Cognition 未在公开模型页给出全部数字，**待一手确认**）。从工单（Issue/Ticket）解析需求、规划实施方案、执行代码变更、运行测试验证、提交 PR——全流程无需人类实时参与。关键安全设计是 **Hypervisor 级 VM 隔离**，支持跨异步间隙的状态快照和恢复。
 
-**Cursor Cloud Agents** 基于 Temporal 工作流引擎，每日处理 **5000 万+ Actions**。35% 的合并 PR 由 Cloud Agents 生成——开发者提交任务后关闭 IDE，Agent 在云端继续工作数小时，完成后通过 PR 通知开发者审查。
+**Cursor Cloud Agents**（2026-11-30 起随 Cursor 并入 Grok Build 品牌）基于 Temporal 工作流引擎：每日 **5000 万+ Temporal actions**、**700 万+ workflows**，从自研编排（约 90% 可靠性）迁移到 Temporal 后 activity 成功率超过 99%（[ZenML 案例](https://www.zenml.io/llmops-database/building-and-operating-agentic-ai-coding-products-at-scale-with-temporal)）。
+
+> **口径更正（事实，2026-12）**：原文"35% 的合并 PR 由 Cloud Agents 生成"删去了限定语。Cursor 披露的原始口径是——**其内部合并 PR 中约三分之一（约 35%）由 Cloud Agents 产生**，这是**单公司内部仓库**数据（同上来源；另见 [byteiota 引 CEO](https://byteiota.com/cursor-35-cloud-agents-isolated-vms/)），不能外推为行业占比。该断言在 2026Q4 核查中被列为"局部数据被外推"的典型（`audit/2026Q4/08-e-group.md` E15），本页已补回限定。
 
 | 维度 | CLI 原生型 | IDE 嵌入型 | 云端自治型 |
 |------|-----------|-----------|-----------|
-| **代表** | Claude Code, Codex CLI | Cursor, Windsurf | Devin, Cursor Cloud |
+| **代表** | Claude Code, Codex CLI | Cursor 3（Grok Build 桌面端）, Windsurf | Devin, Cursor Cloud（Grok Build Cloud） |
 | **沙盒** | 进程级 / OS 级 (Seatbelt) | Git Worktree + FUSE | Hypervisor VM |
-| **并行度** | 1 Agent（本地） | 最多 8 Agent | 无限制（云端弹性） |
-| **交互模式** | 终端 REPL | IDE 内无缝 | 异步（PR 回调） |
-| **最佳场景** | CI/CD 无头执行、脚本化 | 日常全栈开发 | 大规模重构、跨仓库变更 |
-| **上下文** | 显式文件 Read 触发 | 自动从 IDE 收集 | 从 Issue/PR 描述组装 |
-| **安全模型** | 7 级信任谱系 + ML 分类器 | Shadow Workspace + 审查合并 | VM 全隔离 + 网络策略 |
+| **并行度** | 1 Agent（本地）；可后台/远程会话 | 多 Agent 并行（Cursor 2.0 为 8；Grok Build 称数十至数百） | 无限制（云端弹性） |
+| **交互模式** | 终端 REPL + 后台会话 | 统一 Agents 侧栏 + local↔cloud handoff | 异步（PR 回调）+ 多人共享项目 |
+| **最佳场景** | CI/CD 无头执行（`claude -p`/`codex exec`/`--bg`）、脚本化 | 日常全栈开发、跨仓任务 | 大规模重构、跨仓库变更、长时运行 |
+| **上下文** | 显式文件 Read 触发 | 自动从 IDE/工作区收集 | 从 Issue/PR 描述组装 |
+| **安全模型** | 7 级信任谱系 + ML 分类器 | Shadow Workspace（2.0）+ 审查合并 | VM 全隔离 + 网络策略 |
 
 ---
 
@@ -3770,7 +3862,7 @@ flowchart LR
 
 Claude Code 内置 6 种工具类型（Read/Edit/Bash/Glob/Grep/WebSearch），每种工具有独立的输入 Schema 和输出格式。Cursor 通过 Composer Agent 模式提供多文件编辑能力——一个 Agent 调用可同时修改多个文件。Devin 拥有完整 Shell + 编辑器 + 浏览器工具链，使其能执行"打开浏览器查看前端渲染效果 → 修改代码 → 刷新验证"的完整闭环。
 
-**MCP（Model Context Protocol）** 将工具层从"内置"扩展为"开放生态"——9700 万 SDK 下载、21K+ 服务器（详见 [14.2 工具注册与 MCP 协议](142-工具注册与MCP协议.md)）。
+**MCP（Model Context Protocol）** 将工具层从"内置"扩展为"开放生态"——Tier-1 SDK 月下载已接近 5 亿次（2026-07，TS/Python 累计破 10 亿），官方 Registry 的 latest 条目在 2026-12-01 为 79,330 条（详见 [14.2 工具注册与 MCP 协议](142-工具注册与MCP协议.md)）。
 
 ### ② 权限层 — Agent 的"门禁"
 
@@ -3818,13 +3910,13 @@ Agent 行为的 Trace/Log/Metrics 三支柱、Token 成本归因和幻觉工具�
 
 2. **纵深防御原则**：安全边界不在 Prompt 层（本质是建议性的），而在工具层→权限层→沙盒层的逐层强制执行。即使模型被注入恶意指令，仍需要穿透三层防御才能造成实际损害。
 
-3. **确定性优先原则**：98.4% 的代码是确定性基础设施（非 AI 逻辑），意味着 Harness 的行为可审计、可复现、可验证。当 Agent 行为异常时，问题可以定位到具体的 Harness 层而非"AI 的幻觉"。
+3. **确定性优先原则**：在 Claude Code 这一样本中，98.4% 的代码是确定性基础设施（非 AI 逻辑），意味着其行为可审计、可复现、可验证（单产品样本，不外推）。当 Agent 行为异常时，问题可以定位到具体的 Harness 层而非"AI 的幻觉"。
 
-> **核心推论**：Harness 的可靠性不再依赖于模型的稳健性，而是依赖于权限门控的细粒度、沙盒隔离的强度和观测审计的完整性。这是从"信任模型"到"信任工程"的范式转移。
+> **核心推论（推断）**：对这类 Harness 而言，可靠性更多取决于权限门控的细粒度、沙盒隔离的强度和观测审计的完整性，而不是模型本身的稳健性。这是从"信任模型"到"信任工程"的范式转移——但"98.4%"是单产品代码行占比，不是行业常数。
 
 ---
 
-> **来源**：VILA-Lab《Dive into Claude Code》(arxiv 2604.14228，51.2 万行 TS 源码逆向)；Simon Willison 对 Codex CLI 的分析 (2025/04/16)；Cursor 2.0 Changelog (Shadow Workspace + FUSE)；Windsurf Wave 13 公告 (2026/02)；Cognition Devin 架构文档；Claude Code 官方文档（权限谱系 + Hook 系统）
+> **来源**：VILA-Lab《Dive into Claude Code》（[arXiv:2604.14228](https://arxiv.org/abs/2604.14228)，v2.1.88 约 51.2 万行 TS 逆向分析，单产品）；[Cursor 3 发布](https://cursor.com/blog/cursor-3)（2026-04-02）；[Cursor is now Grok Build](https://grok.com/news/cursor-is-now-grok-build)（2026-11-30）；[SpaceX 完成收购 Cursor](https://gigazine.net/gsc_news/en/20260816-spacex-officially-closes-cursor-acquisition)（2026-08-14）；[ZenML：Cursor × Temporal](https://www.zenml.io/llmops-database/building-and-operating-agentic-ai-coding-products-at-scale-with-temporal)（5000 万 actions/日、内部约 1/3 合并 PR）；[Cognition SWE-2 报道](https://explainx.ai/blog/cognition-swe-2-devin-frontier-coding-september-2026)（2026-09-10）；[Claude Code changelog](https://code.claude.com/docs/en/changelog)；[Codex headless 指南](https://devhints.io/codex-headless-tasks)；Claude Code 官方文档（权限谱系 + Hook 系统）；Windsurf Wave 13 公告（2026-02）。
 
 ---
 
@@ -3838,52 +3930,101 @@ Agent 行为的 Trace/Log/Metrics 三支柱、Token 成本归因和幻觉工具�
 
 ---
 title: "14.2 工具注册与 MCP 协议"
-date: "2026-06-18"
+date: "2026-12-03"
 lang: zh-CN
 ---
 
 ## 14.2 工具注册与 MCP 协议
 
-> Model Context Protocol（MCP）在 2025-2026 年经历了从社区协议到工业级标准的跃迁，是 Agent 工具生态最重要的基础设施变革。
+> Model Context Protocol（MCP）在 2025-2026 年从社区协议成为工业级标准。2026-07-28 的第五版规范把协议核心改为**无状态请求/响应**，工具注册、发现与鉴权的工程假设随之改变。
+
+> **2026-12-03 复核说明**：本页定稿于 2026-07-26，原文停在 2025-11-25 规范与旧生态口径。现按 2026Q4 核查（`audit/2026Q4/05-currency.md` §1.3）重写：规范语义、治理与规模数字均已更新；区分「事实」与「推断」，未能取得一手源的标「待复核」。
 
 ---
 
-## 14.2.1 生态爆发数据
+## 14.2.1 生态规模（2026-12 口径）
 
-MCP 创下 AI 协议史上最快采纳速度——SDK 月下载量从 2024.11 的 10 万→2025.4 的 800 万→2026.3 的 **9700 万**（970×/18 个月）。去重公共服务器从 ~3（2024.10）→6,878（2025.11）→**21,000+**（2026 中，2,200% 增长）。GitHub 生态 300K+ Stars，89.4% 采用 2025-03-26 稳定协议，93% 使用 Streamable HTTP。2025.12 正式捐献给 Linux Foundation AAIF（联合创始：Anthropic/Block/OpenAI，白金：AWS/Google/Microsoft/Cloudflare/GitHub/Bloomberg）。
+**下载与部署（事实）**
 
-安全态势严峻：**38.7% 服务器无需认证、43% 存在命令注入 RCE、仅 8.5% 用 OAuth、仅 2.4% 实施速率限制**——Palo Alto Unit 42 和 Red Hat 一致指出 MCP"从第一天起优先互操作性而非安全"。中位工具数 5 个/服务器，70% 的服务器来自 B2B 企业，81% 的发布者员工 <200 人。
+- Tier-1 SDK（TypeScript / Python / Go / C#）月下载在 2026-07 已"接近 5 亿次"，TypeScript 与 Python SDK 累计下载均突破 10 亿（[MCP 官方博客：2026-07-28 规范](https://blog.modelcontextprotocol.io/posts/2026-07-28/)）。
+- 2026-03 的 **9,700 万次/月**是厂商自报的 Python + TypeScript 合计值（[下载量报道](https://api.news.bitcoin.com/mcp-in-2026-97-million-downloads-and-growing-crypto-infrastructure-from-bitgo-to-coingecko/)）；从 2024-11 的约 10 万起算为 **16 个月**（旧稿写"18 个月"，已更正）。旧稿的"2025-04 达 800 万"未取得一手源，已删除。
+- 官方 Registry 在 **2026-12-01** 快照有 **79,330** 条 latest server 条目、**48,221** 个命名空间（其中 1,189 条标记 deprecated；90.7% 的命名空间只有 1 个 server），见 [官方 Registry 数据统计](https://dev.to/fast_data_asap/who-actually-publishes-the-official-mcp-registry-79330-servers-and-one-namespace-accounts-for-1936)。
+- **口径提示**：另一第三方统计按"唯一 server"去重，2026-07-28 为 **18,843** 个唯一服务器、60,374 条版本记录（[Scalix：State of the MCP Ecosystem 2026](https://scalix.world/research/state-of-mcp-2026)）。79,330 与 18,843 的差异来自"latest 条目"与"唯一服务"两种口径，引用时必须写明口径。
 
----
+**目录与发现（事实）**
 
-## 14.2.2 标准化进展
+旧稿的"21,000+ 公共服务器、33+ 注册表"是**目录收录数**与碎片化叙事：MCP.so 的 21,000+ 是目录条目（含未验证、重复、失效项），并非活跃服务器数。2026 年的发现层已变为**官方 Registry 主导 + 长尾 namespace**；Glama、MCP.so、PulseMCP、Smithery 等仍作为补充目录存在，微软、AWS、GitHub、Cloudflare、Stripe 等均发布官方 MCP 服务器。
 
-2025 年中期，MCP 通过 SEP-932 建立了正式治理模型，定义了 Specification Enhancement Proposal（SEP）流程、工作组和利益群体（SEP-1302）。关键里程碑：
+**安全统计（旧口径，待重测）**
 
-- **2025 年 11 月 25 日**：引入异步操作（Tasks）实验性支持（SEP-1686）、Sampling 中的工具调用（SEP-1577）、OAuth Client ID 元数据文档（SEP-991）、Server `.well-known`发现机制、JSON Schema 2020-12 作为默认 Schema 方言（SEP-1613）、SDK 分层体系（SEP-1730）
-- **2026 年 5 月**：IETF Internet-Draft（`draft-morrison-mcp-tool-surface-names-registry-00`）提出为 MCP 工具表面名称建立 IANA 注册表——采用 ABNF 规范（小写 ASCII、下划线分隔、最长 64 字符），旨在解决跨服务工具名称冲突问题
-
----
-
-## 14.2.3 工具定义规范
-
-最佳实践已趋收敛：
-
-- 使用 JSON Schema 2020-12 定义工具输入参数，包含 `title`/`description`/`type`/`properties`/`required` 字段
-- 输入验证在 MCP Server 端进行，错误通过结构化错误码返回（非纯文本）
-- Tool annotations 机制通过 `readOnlyHint`/`destructiveHint`/`idempotentHint` 等语义标记辅助 Agent 做出安全决策
-- Claude Code 的 tools 体系直接内置在 Agent 循环中，MCP Server 工具通过 `mcpServers` 配置动态加载——前者零延迟但不可扩展，后者可扩展但有 RPC 开销
-- Claude Code 在启动时将允许的工具列表注入 System Prompt；MCP 则通过 `tools/list` 方法在连接时动态发现
+"38.7% 服务器无需认证、43% 存在命令注入 RCE、仅 8.5% 用 OAuth、仅 2.4% 实施速率限制"是 2025 年针对**存量服务器**的测量。2026-07-28 规范强制授权硬化（见 14.2.2），存量比例与统计口径都会变化——**这组数字不得用于描述 2026-12 的生态**，重测前标「待复核」。
 
 ---
 
-## 14.2.4 生态碎片化
+## 14.2.2 标准化进展：从有状态到无状态
 
-33+ 个注册表和市集（Glama 21,500+、MCP.so 20,000+、PulseMCP 12,650、Smithery 7,000-8,000 等）形成了碎片化的发现景观。微软、AWS、GitHub、Cloudflare、Stripe 等均发布了官方 MCP 服务器。
+**历史节点（事实）**：2025 年中期 MCP 通过 SEP-932 建立 SEP（Specification Enhancement Proposal）流程、工作组与利益群体（SEP-1302）。**2025-11-25** 引入 Tasks 实验性支持（SEP-1686）、Sampling 中的工具调用（SEP-1577）、OAuth Client ID 元数据（SEP-991）、Server `.well-known` 发现、JSON Schema 2020-12 作为默认 Schema 方言（SEP-1613）、SDK 分层（SEP-1730）。
+
+**现行规范：2026-07-28（第 5 个正式版本，事实）**——核心变化是**无状态化**（[官方博客](https://blog.modelcontextprotocol.io/posts/2026-07-28/)、[Anthropic：Bringing MCP 2026-07-28 to Claude](https://claude.com/resources/articles/bringing-mcp-2026-07-28-to-claude)）：
+
+- **取消握手与会话**：退役 `initialize` / `initialized` 交换和 `Mcp-Session-Id` 头（SEP-2575、SEP-2567）。每个请求自带协议版本、客户端身份与能力（放在 `_meta`）；客户端如想先了解服务端能力，可调用可选的 `server/discover` RPC，但**不再是必需步骤**。任何请求都可以落在普通轮询负载均衡后的任意实例上，无需共享存储。
+- **Multi Round-Trip Requests（MRTR，SEP-2322）**：取代原先需要长连接才能实现的 server→client 请求（`sampling/createMessage`、`elicitation/create`、`roots/list`）。服务端在工具调用中途需要用户确认或补充参数时，返回 `resultType: "input_required"` 及所需请求；客户端带上 `inputResponses` **重试原调用**。
+- **头路由（SEP-2243）**：Streamable HTTP 请求必须带 `Mcp-Method` 与 `Mcp-Name` 头，网关/限流/WAF 可直接按头路由与计量，不必解析 JSON body。
+- **列表结果可缓存（SEP-2549）**：`tools/list`、`prompts/list`、`resources/list`、`resources/read` 返回 `ttlMs` 与 `cacheScope`，客户端可据此缓存工具目录并让上游 Prompt 缓存在重连后保持稳定。
+- **授权硬化**：授权服务器应按 RFC 9207 返回 `iss`，客户端兑换 code 前必须校验（SEP-2468）；DCR（动态客户端注册）正式弃用、转向 **CIMD**（Client ID Metadata Documents），DCR 仅保留向后兼容；客户端凭据绑定签发它的授权服务器（SEP-2352）；DCR 中设置 `application_type` 以修复桌面/CLI 的 `localhost` 回调被拒问题（SEP-837）。
+- **Tasks 移入扩展**：`io.modelcontextprotocol/tasks`，提供轮询式 `tasks/get` 与新的 `tasks/update`（SEP-2663）；变更通知改由单一 `subscriptions/listen` 流按类型订阅。
+- **弃用与迁移窗口**：Roots、Sampling、Logging 弃用（SEP-2577），旧 HTTP+SSE 传输弃用，均保证至少 **12 个月**可用；新实现不应再采用。TypeScript / Python / Go / C# 四个 Tier-1 SDK 同日支持新规范，Rust SDK 处于 beta。
+
+**治理（事实）**：AAIF（Agentic AI Foundation）于 **2025-12-09** 在 Linux Foundation 下成立，创始项目包括 **MCP、goose、AGENTS.md**；技术委员会章程于 **2026-03-03** 通过（[AAIF 治理说明](https://safeguard.sh/resources/blog/agentic-ai-foundation-explained-linux-foundation-governance-for-mcp-and-agent-standards)、[LF《Open Source and the Future of AI》2026 报告](https://www.linuxfoundation.org/hubfs/Research%20Reports/Open%20Source%20and%20the%20Future%20of%20AI_Report_2026.pdf)）。旧稿只写"2025.12 捐献给 AAIF"，漏掉了治理架构与 AGENTS.md 同属 AAIF 的事实。
+
+**并行提案（非规范）**：2026-05 的 IETF Internet-Draft（`draft-morrison-mcp-tool-surface-names-registry-00`）提议为工具表面名称建立 IANA 注册表（小写 ASCII、下划线分隔、最长 64 字符）。截至 2026-12 它仍是提案，**不是 MCP 规范的组成部分**。
 
 ---
 
-> **来源**：MCP Spec 2025-11-25 Changelog；IETF 草案 draft-morrison-mcp-tool-surface-names-registry-00；Zarq AI《State of AI Assets Q1 2026》；Graham Dues《MCP in 2026: The numbers behind the ecosystem explosion》
+## 14.2.3 工具定义与注册：无状态化带来的影响
+
+无状态化不只是传输层改动，它改变了"工具如何被注册、发现、授权和串联"的默认假设：
+
+| 环节 | 2025-11-25 及以前 | 2026-07-28 起 | 工程动作 |
+|------|------------------|--------------|---------|
+| **连接建立** | `initialize`/`initialized` 握手，`Mcp-Session-Id` 标识会话 | 无握手、无会话；请求自带 `_meta` | 删除会话存储与会话粘滞；按请求做鉴权 |
+| **工具目录** | 连接时 `tools/list` 一次，之后长连接内假定不变 | 每次请求独立；`tools/list` 结果带 `ttlMs`/`cacheScope` | 按 TTL 缓存目录；把工具 Schema 当版本化契约发布 |
+| **调用路由** | 网关解析 JSON body 才能知道调用哪个工具 | `Mcp-Method`/`Mcp-Name` 头路由 | 网关/WAF/限流按头配置；工具名全局确定、带 namespace |
+| **需要用户输入的工具** | server 反向发 `sampling`/`elicitation`，依赖长连接 | MRTR：返回 `input_required`，客户端带 `inputResponses` 重试 | 工具实现改为"可重入"：同一请求多次到达必须幂等 |
+| **长任务** | 实验性 Tasks（核心内） | Tasks 扩展（`tasks/get`、`tasks/update`） | 长任务显式建模为 Task，不靠挂起的连接 |
+| **跨调用状态** | 会话内隐式状态 | 无协议级会话；由工具显式签发 handle，模型把 handle 作为参数回传 | 状态外置到数据库/对象存储；handle 要可审计、可过期 |
+| **鉴权** | 会话级、DCR 注册 | 每请求校验；RFC 9207 `iss` 校验、CIMD、凭据绑定 issuer | 授权服务器与资源服务器解耦；按工具粒度授权 |
+
+**【推断】对工具注册的五条影响**（依据上表的一手规范变化，非厂商承诺）：
+
+1. **工具描述成为唯一契约**：没有会话上下文可依赖，`title`/`description`/输入 Schema/错误码必须自包含、可独立理解；注册表条目需要版本号与弃用标记。
+2. **目录缓存变成一等公民**：`ttlMs`/`cacheScope` 让"注册一次、全球缓存"可行，但也要求工具变更走显式的缓存失效流程，否则会出现"目录已更新、客户端仍用旧 Schema"的错配。
+3. **水平扩展不再需要会话粘滞**：任意实例可处理任意请求，注册/发现服务可按普通无状态 HTTP 服务部署——这是 2026 年 MCP 服务器托管成本下降的主要机制之一。
+4. **网关成为授权执行点**：`Mcp-Method`/`Mcp-Name` 头让网关能在不解析 body 的情况下做路由与粗粒度授权；细粒度参数校验仍需服务端完成。
+5. **迁移成本集中在"依赖会话"的服务器**：曾把用户身份、分页游标、OAuth 上下文塞进 `Mcp-Session-Id` 的实现需要重写为显式 handle 或 token；这是 2026 下半年 MCP 服务器升级的主要工作量。
+
+**工具定义规范（仍然成立，事实）**：
+
+- 用 JSON Schema 2020-12 定义输入参数，包含 `title`/`description`/`type`/`properties`/`required`。
+- 输入验证在 MCP Server 端进行，错误通过结构化错误码返回（非纯文本）。
+- Tool annotations（`readOnlyHint`/`destructiveHint`/`idempotentHint` 等）辅助 Agent 做安全决策；annotations 是提示，不是强制。
+- Claude Code 的内置 tools 直接在 Agent 循环中调用（零 RPC 开销），MCP Server 工具通过 `mcpServers` 配置加载；后者可扩展但有 RPC 与序列化开销。启动时注入允许工具列表与连接时动态发现的分工仍然存在，但**发现结果现在应按 TTL 缓存**，而不是"连接时一次、永久有效"。
+
+---
+
+## 14.2.4 生态格局：官方 Registry 主导 + 长尾目录
+
+2026 年的注册与发现层不是"33+ 个市集平起平坐"，而是**官方 Registry 主导 + 长尾目录补充**：
+
+- 官方 Registry 提供 latest 条目、命名空间与 deprecated 标记，成为客户端与网关的默认发现源（79,330 条 / 48,221 命名空间，2026-12-01）。
+- Glama、MCP.so、PulseMCP、Smithery 等目录继续存在，价值在搜索、评分与人工策展，但其条目数不能当作活跃服务器数。
+- 厂商官方服务器（微软、AWS、GitHub、Cloudflare、Stripe 等）让"官方维护"成为选型时的信任信号。
+
+**治理缺口（事实 + 待补）**：截至 2026-12，发布者验证、工具描述签名、rug-pull（工具定义被替换）检测与 MCP Server SBOM 尚未形成跨 registry 的标准；官方 Registry 只解决"有没有"，不解决"可不可信"。供应链侧的攻防与检测工具见 [第 10 章：安全工程](../10-安全工程/README.md)。
+
+---
+
+> **来源**：[MCP 2026-07-28 规范博客](https://blog.modelcontextprotocol.io/posts/2026-07-28/)（无状态核心、MRTR、头路由、缓存、授权、Tasks 扩展、弃用）；[Anthropic：Bringing MCP 2026-07-28 to Claude](https://claude.com/resources/articles/bringing-mcp-2026-07-28-to-claude)；[官方 Registry 2026-12-01 快照统计](https://dev.to/fast_data_asap/who-actually-publishes-the-official-mcp-registry-79330-servers-and-one-namespace-accounts-for-1936)；[Scalix：State of the MCP Ecosystem 2026](https://scalix.world/research/state-of-mcp-2026)（唯一 server 口径）；[AAIF 治理说明](https://safeguard.sh/resources/blog/agentic-ai-foundation-explained-linux-foundation-governance-for-mcp-and-agent-standards)；[LF《Open Source and the Future of AI》2026](https://www.linuxfoundation.org/hubfs/Research%20Reports/Open%20Source%20and%20the%20Future%20of%20AI_Report_2026.pdf)；2025-11-25 规范 Changelog 与 IETF 草案 `draft-morrison-mcp-tool-surface-names-registry-00`（历史/提案）；Zarq AI《State of AI Assets Q1 2026》与 Graham Dues《MCP in 2026》（2025 存量数据，待复核）。
 
 ---
 
@@ -3952,7 +4093,7 @@ OWASP Agentic Skills Top 10 平台对比（2026 年 3 月更新）揭示了两�
 
 ---
 title: "14.4 上下文与状态管理"
-date: "2026-06-18"
+date: "2026-12-03"
 lang: zh-CN
 ---
 
@@ -3964,7 +4105,9 @@ lang: zh-CN
 
 ## 14.4.1 上下文窗口预算分配
 
-Claude Code 基于 200K Token 上下文窗口（Opus 4/Sonnet 4），推荐预算分配：
+> **2026-12 复核（事实）**：本节预算表写于 Opus 4/Sonnet 4 的 **200K 窗口**时代。2026-12 的一线模型名义窗口普遍为 1M——Claude Opus 5.5（1M / 128K 输出）、GPT-6 Astra（1,050,000 / 922K 输入）、Gemini 4 Argon（1M）、DeepSeek V4.1（1M）。下表的 200K 与百分比只能作为**保守基线**，不能当作当前模型的分母；按 1M 重新分配时，应把"名义窗口"与"有效上下文预算"分开（有效上下文远小于名义窗口，压缩触发点由产品策略决定，**待确认**）。
+
+Claude Code 在 Opus 4/Sonnet 4 时代的 200K 预算分配（历史基线）：
 
 | 组件 | 大小 | 占窗口比例 |
 |------|------|:---:|
@@ -3973,7 +4116,7 @@ Claude Code 基于 200K Token 上下文窗口（Opus 4/Sonnet 4），推荐预�
 | Auto MEMORY.md | ~1,200-2,000 Token | ~1% |
 | **合计** | **~6,000-9,600 Token** | **~5%** |
 
-实际会话中的分布：System Prompt + CLAUDE.md 占 3-8%（5K-15K）、已读文件占 25-60%（50K-120K）、对话历史占 15-40%（30K-80K）、生成响应占 10-25%（20K-50K）。自动压缩在约 95%填充（190K Token）时触发，压缩会保留 CLAUDE.md、MEMORY.md 和当前编辑文件，但会丢失路径作用域规则和嵌套子目录 CLAUDE.md。
+实际会话中的分布：System Prompt + CLAUDE.md 占 3-8%（5K-15K）、已读文件占 25-60%（50K-120K）、对话历史占 15-40%（30K-80K）、生成响应占 10-25%（20K-50K）。自动压缩在约 95%填充（190K Token）时触发，压缩会保留 CLAUDE.md、MEMORY.md 和当前编辑文件，但会丢失路径作用域规则和嵌套子目录 CLAUDE.md（190K 是 200K 时代的阈值；1M 窗口下的自动压缩阈值与保留策略以当前产品文档为准，**待确认**）。
 
 Anthropic 平台级的 Context Editing 能力（`clear_tool_uses_20250919`）在 100 轮网页搜索评估中将 Token 消耗降低**84%**，结合 Memory Tool 后 Agent 性能提升**39%**。
 
@@ -4158,7 +4301,7 @@ Devin 定义了递增的四级恢复策略，从自动化到人工介入：
 
 ---
 title: "14.6 多 Agent 编排引擎"
-date: "2026-06-18"
+date: "2026-12-03"
 lang: zh-CN
 ---
 
@@ -4172,9 +4315,9 @@ lang: zh-CN
 
 **Claude Code Workflow** 采用计划-执行模式：主 Agent 在 plan 模式下生成任务分解，通过`TaskCreate`/`TaskUpdate`工具管理结构化任务表，子 Agent（`AgentTool`）独立执行并汇报进度。每个子 Agent 拥有独立上下文窗口（约 7x Token 开销但上下文安全），支持最多 10 个并行子 Agent，通过 POSIX `flock()`实现零外部依赖的多实例协调。
 
-**Cursor Cloud Agents** 基于 Temporal 工作流引擎实现大规模编排：每个 Agent 获得独立云端 VM，子 Agent（Child Workflows）复用父环境但拥有全新上下文，采用 Signal-with-Start 模式向运行中或新启动的工作流注入后续提示。实验性 Planner/Worker/Judge 模式针对超长任务（数周）：Planner 作为架构师持续探索代码库并派生子规划者，Worker 纯粹执行直至提交，Judge 周期性评估进展。
+**Cursor Cloud Agents**（2026-11-30 起随 Cursor 并入 Grok Build 品牌）基于 Temporal 工作流引擎实现大规模编排：每个 Agent 获得独立云端 VM，子 Agent（Child Workflows）复用父环境但拥有全新上下文，采用 Signal-with-Start 模式向运行中或新启动的工作流注入后续提示。实验性 Planner/Worker/Judge 模式针对超长任务（数周）：Planner 作为架构师持续探索代码库并派生子规划者，Worker 纯粹执行直至提交，Judge 周期性评估进展。Grok Build（2026-11-30）把并行单位提升到"数十至数百个 Agent"，并提供 Projects（多人共享上下文）与子 Agent 之间的直接消息传递（[官方公告](https://grok.com/news/cursor-is-now-grok-build)）。
 
-**Windsurf Wave 13** 的 5 路并行 Cascade Agent 通过 Git Worktree 隔离和 Arena Mode（双 Agent 盲比输出）实现开发期编排。
+**Windsurf Wave 13** 的 5 路并行 Cascade Agent 通过 Git Worktree 隔离和 Arena Mode（双 Agent 盲比输出）实现开发期编排（该数字截至 2026-02；后续版本是否有更新，**待复核**）。
 
 **Devin** 采用层级化多 Agent 系统：管理者 Devin 拆分大型任务→派生子 Devin→内部 MCP 协调→Map-Reduce-Manage 模式，关键原则是写入保持单线程（额外 Agent 贡献智能而非并行代码更改）。
 
@@ -4189,6 +4332,8 @@ lang: zh-CN
 | **消息传递** | Claude Code 子 Agent 的 summary 回传、Cursor 的 Temporal Signal | 任务委托，清晰的所有权分离 |
 | **共享状态** | Dapr Agents 的 Pub/Sub 消息总线、Glink Engine 的 JSONL 事件黑板 | 松散耦合的多 Agent 协作，至少一次投递保证 |
 | **黑板模式** | Parsica Ventures 的中央事件追加日志、OAO 的不可变事件溯源日志 | 天然崩溃恢复——从事件日志重放即可重建完整运行时状态 |
+
+**2026-12 补充（事实）**：Agent 互操作层已收敛为三层——**MCP**（Agent↔Tool，AAIF）、**A2A**（Agent↔Agent，Linux Foundation；2026-04 支持组织 150+，进入 Microsoft/AWS 平台并见企业生产使用，[LF 新闻稿](https://www.linuxfoundation.org/press/a2a-protocol-surpasses-150-organizations-lands-in-major-cloud-platforms-and-sees-enterprise-production-use-in-first-year)）、**AGENTS.md**（指令层，AAIF；60,000+ 项目采用，[LF Agentic AI 标准中心报道](https://itbrief.co.uk/story/linux-foundation-launches-agentic-ai-open-standards-hub)）。旧稿"A2A/ACP/ANP 三足鼎立"的 2025 格局应降级为历史对照；ACP/ANP 的 2026 现状未取得一手源，**待确认**。
 
 ---
 
@@ -4206,7 +4351,7 @@ YAML frontmatter 是声明式 Agent 配置中的一种常见模式，Claude Code
 
 ---
 
-> **来源**：Claude Code Subagents/Custom Agents 文档；Tembo《Claude Code Subagents: A 2026 Practical Guide》；Cursor 社区论坛 Long-Running Multi-Agent 线程；Windsurf Wave 13 公告；Cognition 生产多 Agent 模式；Dapr Agents 文档
+> **来源**：Claude Code Subagents/Custom Agents 文档；Tembo《Claude Code Subagents: A 2026 Practical Guide》；[Cursor is now Grok Build](https://grok.com/news/cursor-is-now-grok-build)（2026-11-30）；Cursor 社区论坛 Long-Running Multi-Agent 线程；Windsurf Wave 13 公告（2026-02）；Cognition 生产多 Agent 模式；Dapr Agents 文档
 
 ---
 
@@ -4659,7 +4804,7 @@ Meta-Harness 概念与多个现有主题交叉：
 
 ---
 title: "第十五章：模型选型与评估"
-date: "2026-06-18"
+date: "2026-12-03"
 lang: zh-CN
 ---
 
@@ -4667,10 +4812,12 @@ lang: zh-CN
 
 > **📌 TL;DR — 本章核心发现** · ⏱ 25 分钟（全章深读）
 >
-> 1. **编码能力排名快速更迭** — SWE-bench Verified/Pro 排行榜是动态战场，Claude Code 在确定性代码生成上领先（98.4%），但不同模型在不同语言/任务上优劣各异
+> 1. **编码能力排名快速更迭** — SWE-bench Verified 已于 2026-09-01 归档（97.00% 饱和），主矩阵改为 SWE-bench Pro V2 / Terminal-Bench 2.x / DeepSWE；Pro V2 头部 99.4%（Claude Opus 5），不存在"单一最佳模型"。旧稿"Claude Code 98.4%"是把代码库中确定性基础设施的行占比误当模型得分，已更正
 > 2. **选型决策需要多维框架** — 不能只看基准分数，需综合评估：编码能力 × 成本 × 延迟 × 上下文窗口 × 工具调用可靠性 × 安全合规
-> 3. **模型路由（Model Router）是成本优化的关键架构** — 简单任务用便宜模型，复杂任务自动升级到高端模型，可节省 40-60% 成本而不显著影响质量
-> 4. **Prompt Caching 对成本结构有革命性影响** — 长对话/多轮 Agent 场景下，缓存可降低 90% 输入成本，直接影响模型选型决策
+> 3. **模型路由（Model Router）是成本优化的关键架构** — 简单任务用便宜模型，复杂任务自动升级到高端模型，旧版估算可节省 40-60% 成本（2026-12 价目下需重算，标「待复核」）
+> 4. **Prompt Caching 对成本结构有革命性影响** — 缓存读取可享 90-97.5% 折扣（Opus 5.5 $4→$0.20），但旧版 $910 vs $3,761 的账单对照已失效
+
+> **2026-12-03 复核**：本章定稿于 2026-07-26。2026Q4 核查（`audit/2026Q4/05-currency.md` §1.1、§3，`04-references.md`）后：主基准由 SWE-bench Verified 换为 SWE-bench Pro V2 / Terminal-Bench / DeepSWE；模型矩阵与价目按官方页重建（Opus 5.5 / GPT-6 Astra / Gemini 4 Argon / DeepSeek V4.1）；Pyramid MoA 由 61% / 93.0% 更正为 42.9% / 68.1%；Adevinta 试点降级为案例，补 2026 年 4,867 人 RCT 基线。
 
 ### 第 1 层：现状与工具
 
@@ -4684,7 +4831,7 @@ lang: zh-CN
 - [15.4 成本管理与优化](./154-成本管理与优化.md)
 - [15.5 微调与定制](./155-微调与定制.md)
 
-> 综合来源：SWE-bench Verified/Pro Leaderboards (2026); LiveCodeBench (2026.4); Aider-Polyglot Edit; Claude Code Language Benchmark; Adevinta Enterprise Pilot (2025); MorphLLM Cost Calculator (2026); Digital Applied TCO Analysis (2026); arXiv:2601.06007 Prompt Caching; DeepSeek V4 Pro Pricing (2026)
+> 综合来源：SWE-bench Pro V2 榜单（2026-11-13）；Vals AI SWE-bench Verified 归档（2026-09-01）；Terminal-Bench 2.x；DeepSWE；Management Science 三场 RCT（2026）；Adevinta Enterprise Pilot（2025，案例）；Anthropic / OpenAI / Google / DeepSeek 官方定价页（2026-12）；arXiv:2601.06007 Prompt Caching
 
 ---
 
@@ -4721,39 +4868,73 @@ lang: zh-CN
 
 ---
 title: "15.1 编码模型能力对比"
-date: "2026-06-18"
+date: "2026-12-03"
 lang: zh-CN
 ---
 
 ## 15.1 编码模型能力对比
 
-> ⚠️ **内容警告（2026-06-17 审计）**：本节中大量具体模型版本号和基准测试得分在当前时间点无法通过公开数据源验证。以下数据反映 AI 辅助研究过程中的潜在幻觉——具体模型版本名（如 "Opus 4.8"、"GPT-5.5"）和精确得分在独立审计中确认不存在于公开排行榜。**这些数字应被视为占位符，不应在未经验证的情况下引用。** 我们正在等待官方 SWE-bench、LiveCodeBench 等排行榜发布可验证的数据。
->
-> 当前已确认存在的模型系列：Claude Opus 4 / Sonnet 4（Anthropic）、GPT-4o / o3 / o4-mini（OpenAI）、Gemini 2.5（Google）、DeepSeek-V3 / R1（DeepSeek）、Grok 3（xAI）、Qwen3（Alibaba）、Llama 4（Meta）。
->
-> 来源：15-模型选型与评估 | 拆分自 README.md | 2026-06-14
+> **2026-12-03 复核说明**：本节最初的"内容警告（2026-06-17 审计）"针对的是当时无法验证的模型版本名与分数——那个判断在当时成立。2026Q4 核查（`audit/2026Q4/04-references.md`、`05-currency.md` §1.1/§3、`08-e-group.md` E17–E19）重新取证后，本节已整体换用**可点开的一手榜单与官方页**：能核到分数的写分数并注明基准与日期；核不到的写「待复核」，不再保留无法溯源的数字。
 
 ---
 
-## 15.1.1 编码模型基准格局（2026 年现状）
+## 15.1.1 编码模型基准格局（2026-12 现状）
 
-2026 年，编码模型评估的基准格局正在快速演变：**HumanEval 已基本饱和**（前沿模型普遍超 90%）；**SWE-bench Verified 面临数据污染争议**（部分模型可从任务 ID 复现原始补丁）；**LiveCodeBench、SWE-bench Pro 和 APEX-SWE 成为更受关注的替代基准**。
+### 主基准已经换代（事实）
+
+**SWE-bench Verified 已弃用并归档**，不能再作为选型主矩阵：
+
+- **2026-02-23，OpenAI 停止上报该基准**：审计发现至少 **59.4%** 的题目存在测试设计缺陷（功能正确的提交被判错），且榜单"increasingly contaminated"（仅凭任务 ID 即可复现任务描述与参考补丁），官方建议改用 SWE-bench Pro（[OpenAI：Why we no longer evaluate SWE-bench Verified](https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/)）。
+- **2026-09-01，Vals AI 将其归档为 saturated**：500 题，最高 **97.00%**（Claude Opus 5 + mini-swe-agent）、第二 **96.40%**（DeepSeek V4 Pro 0813）、第三 **96.20%**（GPT-5.6 Sol），此后不再跑新模型（[Vals AI 归档页](https://www.vals.ai/benchmarks/swebench)）。
+- **HumanEval 更早饱和**：前沿模型 pass@1 普遍 >90%，已无区分度。
+
+### 现行主矩阵（三类基准 + 自建回归集）
+
+| 基准 | 测什么 | 2026-12 状态 | 适用决策 |
+|------|--------|-------------|---------|
+| **SWE-bench Verified** | 真实 GitHub issue 修复（500 题） | **已归档**（2026-09-01，97.00% 饱和） | 仅作历史对照，不用于选型 |
+| **SWE-bench Pro V2**（Scale AI） | 642 个专业仓库 issue，新增测试与全量回归必须同时通过；在 Claude Code/Codex/mini-swe-agent 中跑，无网络、≤250 turns | **现行主榜，但已近饱和**：2026-11-13 头部 **99.4%**（Opus 5） | 筛选"能力上限"；头部模型之间已难区分 |
+| **Terminal-Bench 2.x / 4.x** | 端到端终端任务（装环境、跑命令、改文件、验证） | 社区榜已推进到 4.x；Cognition SWE-2 报 92.8% on 2.1（二手） | 终端/工具使用型 Agent 选型 |
+| **DeepSWE**（Datacurve） | 长时程原创任务；用**人工撰写的行为验证器**替代"原修复自带的测试" | 2026-05-26 发布、2026-07-08 arXiv；分数见 [DeepSWE v1.1 榜](https://fireworks.ai/specialized-intelligence-index/benchmarks/code-generation/deepswe-v1-1)（待复核） | 抗污染、长时程任务 |
+| **EC-SWE**（ExpertCrowd-SWE） | 100 个专家撰写、多文件、陌生大仓库任务 | 2026-11 预印本（[arXiv:2611.13246](https://arxiv.org/html/2611.13246v1)） | 检验"陌生仓库 + 多文件"能力 |
+| **自建回归集** | 你的仓库、你的任务分布（100–500 条） | 无公开榜，需自建 | 最终选型与版本切换门禁 |
+
+**为什么替换主基准（事实 → 推断）**：
+
+1. **污染与测试缺陷使分数失真**：Verified 的 59.4% 缺陷率意味着"通过率"里混入了大量误判，跨模型比较不再可比。
+2. **饱和使头部无区分度**：Verified 已 97.00%，Pro V2 已 99.4%（前三名相差 0.3 分）；用饱和榜做选型，等于用噪声排序。
+3. **分数依赖 harness**：AgentBeats（[arXiv:2606.13608](https://ar5iv.labs.arxiv.org/html/2606.13608)，2026-06）指出同一模型在不同专有 harness 下排名不可复现。**推断**：单一榜单分数不能直接映射到"你的 Agent 产品"的表现，必须用自建回归集复核。
+
+**选型建议（推断）**：先用 Pro V2 / Terminal-Bench 做候选集筛选（能力上限 + 工具使用），再用 DeepSWE / EC-SWE 看长时程与陌生仓库表现，最后用自己的 100–500 条回归集做门禁——不要把任何一个公开榜当唯一依据。
 
 ### 编码模型格局概述
 
-当前编码模型市场的主要参与者（模型系列已确认存在）：
-
 | 梯队 | 代表模型 | 特点 |
 |------|---------|------|
-| **第一梯队** | Claude Opus 4 / Sonnet 4, GPT-4o, o3 | 综合编码能力最强，Agent 场景首选 |
-| **第二梯队** | Gemini 2.5 Pro, DeepSeek-V3/R1 | 特定场景（长上下文/开源）优势 |
-| **开源梯队** | Llama 4, Qwen3, DeepSeek | 自托管、隐私敏感场景 |
+| **第一梯队** | Claude Opus 5.5 / Sonnet 5.5, GPT-6 Astra, Gemini 4 Argon | 均 1M 级上下文；Pro V2 头部 99% 上下；适合 Agent 主循环 |
+| **第二梯队** | Claude Fable 5.2, GPT-6.1 Sol, Kimi K3 | Fable 定位高价位深度推理；Kimi K3 为 Pro V2 上最强开源模型（97.7%） |
+| **开源梯队** | DeepSeek-V4-Pro-0813 / V4.1-Flash-1017, GLM 5.3, MiniMax M3.1 Flash, Muse Spark Open | 可自托管/低成本；DeepSeek 为 MIT 权重；各家许可条款需逐一核对 |
 
-> ⚠️ **注意**：以下原文档中的具体排行榜数据和得分在审计中被标记为无法验证。保留框架结构供后续填充真实数据。
-| 7 | **Gemini 3 Flash** | **76.2%** | Google | |
-| 8 | **DeepSeek-V4** | **76.2%** | DeepSeek | 开源第一（MIT 许可证） |
+> **待复核**：Llama 4、Mistral Large 3 属 2025–2026H1 版本，2026H2 的继任型号、许可与基准分数未在本轮取得一手源；Meta 在 Pro V2 榜上的 Muse 系列（Muse Wonder 1.0 96.7%）与 Llama 的产品线关系亦待确认。
 
-> ⚠️ 以下原文档中的 SWE-bench/LiveCodeBench/Codeforces/SWE-bench Pro 排行榜中的模型版本号和具体得分在审计中无法验证。保留框架供后续填充可验证数据。
+### 模型-基准得分（SWE-bench Pro V2，2026-11-13）
+
+| 排名 | 模型 | 分数 | 厂商 | 备注 |
+|:---:|------|:---:|------|------|
+| 1 | **Claude Opus 5** | **99.4%** | Anthropic | 2026-09 前旗舰；当前旗舰 Opus 5.5（1M）的 Pro V2 分数待复核 |
+| 2 | **Gemini 4 Argon** | **99.2%** | Google | 1M 上下文；官方价 $2/$10 |
+| 3 | **Claude Fable 5.1** | **99.1%** | Anthropic | 高价位推理档（$10/$50，旧价目） |
+| 4 | **Kimi K3** | **97.7%** | Moonshot AI | 开源最强；与 Inkling 2 Small 并列 |
+| 6 | **GPT-6 Astra** | **96.9%** | OpenAI | 1,050,000 上下文；$10/$50 |
+| 7 | **Muse Wonder 1.0** | **96.7%** | Meta | 许可与自托管条款待复核 |
+| 10 | **Claude Sonnet 5.5** | **95.8%** | Anthropic | 1M；$2/$10，性价比档 |
+| 18 | **Claude Haiku 5.5** | **87.2%** | Anthropic | 最低价位档（≤100K 输入 $0.10/$0.50） |
+| — | **Claude Opus 5.5** | **待复核** | Anthropic | 2026-09-22 发布，榜单未单列 |
+| — | **DeepSeek-V4-Pro-0813** | **待复核** | DeepSeek | 未进 Pro V2 前 18；归档版 Verified 为 96.40% |
+
+> **读表说明**：排名为 [Fireworks 汇总榜](https://fireworks.ai/specialized-intelligence-index/benchmarks/code-generation/swe-bench-pro-v2)（源头为 [Scale AI 官方榜](https://labs.scale.com/leaderboard/swe_bench_pro_public_v2?tab=full)）的原始序号，仅摘录部分模型；分数为 resolve rate（新测试通过 + 既有测试全通过）。同一模型换 harness 分数会变，跨榜不可直接相减。
+
+> **历史口径更正（2026Q4 核查 E18）**：旧表把"Gemini 3 Flash 76.2%"与"DeepSeek-V4 76.2%"并列，实为三处错位——**76.2% 是 Gemini 3 Pro 的 SWE-bench Verified 成绩**（[腾讯云引 Google 数据](https://cloud.tencent.com.cn/developer/article/2617768)）；Gemini 3 Flash 为 **78%**（[二手报道](https://zhuanlan.zhihu.com/p/1984822804827378905)）；DeepSeek-V4-Pro 官方为 **80.6%**（2026-04，[DeepSeek 官方](https://api-docs.deepseek.com/news/news260424/)）。旧表整表已由上面的 Pro V2 表替换。
 
 ---
 
@@ -4761,23 +4942,24 @@ lang: zh-CN
 
 不同编程语言在 AI 代码生成中的效率存在显著差异。综合多项研究，动态语言（Python、Ruby、JavaScript）的生成速度和成功率普遍优于静态语言（C、Haskell、Rust）。每个模型在不指定语言时倾向于默认选择 Python（训练数据中最丰富的语言）。
 
-> ⚠️ 原文档中按语言的具体成本和时间数据（来源标注为 Claude Code Language Benchmark 和 Aider-Polyglot Edit）在审计中无法独立验证。待补充可验证数据。
+> **2026-12 复核**：上述是**家族特征层面的推断**，不是本轮核查的实测结论。按语言的系统对比仍缺一手数据——Aider-Polyglot Edit 等榜单以旧模型为主，2026 旗舰未被覆盖；具体语言-模型矩阵**待复核**。
 
 ## 15.1.3 按任务类型的差异化表现
 
-不同模型在不同类型的编码任务上各有所长。总体趋势：
-- **Bug 修复/重构**：Claude 系列在 SWE-bench 类任务上表现突出
-- **算法/竞赛编程**：DeepSeek 系列在 LiveCodeBench 类基准上有竞争力
-- **全栈/多工具编排**：GPT-4o 系列在终端操作和多工具协调上表现领先
-- **长上下文分析**：Gemini 系列的长上下文窗口是差异化优势
+不同模型在不同类型的编码任务上各有所长（**推断**，依据榜单类型与厂商定位）：
 
-> ⚠️ 原文档中按任务类型的最佳模型推荐和具体数据（来源标注为 Dev.to、ABP.io、Portkey.ai 等）在审计中无法独立验证。以上趋势描述基于广泛报道的模型家族特征，具体模型版本推荐待补充可验证基准数据。
+- **Bug 修复/重构**：Claude Opus 5 / Sonnet 5.5 在 SWE-bench Pro V2 头部（99.4% / 95.8%）
+- **终端/多工具编排**：GPT-6 Astra（Pro V2 96.9%）与 Terminal-Bench 类任务；Grok Build 的 harness 亦以"数百并行 Agent"为卖点
+- **算法/竞赛编程**：DeepSeek V4.1 系列与 GPT-6 Astra 有竞争力；2026 的 LiveCodeBench 分数**待复核**（旧稿数据未保留）
+- **长上下文分析**：一线模型名义窗口均达 1M（Opus 5.5、Gemini 4 Argon、DeepSeek V4.1；GPT-6 Astra 为 1.05M），差异转向缓存折扣与有效上下文，而非"谁有长窗口"
 
-_参考来源（部分待验证）: [Aider-Polyglot Edit Leaderboard](https://llm-stats.com/benchmarks/aider-polyglot-edit), [Multi-SWE-bench](https://llm-stats.com/benchmarks/multi-swe-bench)__
+> **2026-12 复核**：旧稿按任务类型引用的 Dev.to、ABP.io、Portkey.ai 数据未取得一手源，已删除；以上为家族特征描述，具体型号推荐需用 15.1.1 的基准组合 + 自建回归集验证。
+
+_参考来源（部分待验证）: [Aider-Polyglot Edit Leaderboard](https://llm-stats.com/benchmarks/aider-polyglot-edit), [Multi-SWE-bench](https://llm-stats.com/benchmarks/multi-swe-bench)_
 
 **L4 企业实证：Adevinta 77 人试点 (2025)**
 
-Adevinta（全球在线分类广告巨头，旗下含 Leboncoin、eBay Classifieds 等）于 2025 年 5-6 月进行了最严格的 AI 编码工具企业试点——77 名工程师，165 个真实任务，3 款工具盲评：
+Adevinta（全球在线分类广告巨头，旗下含 Leboncoin、eBay Classifieds 等）于 2025 年 5-6 月进行了 77 名工程师、165 个真实任务、4 周的 AI 编码工具试点。需要明确其方法边界：**非随机、非盲评**，工具按团队分配，工时由工程师自估——因此它是**单公司案例**，不是 RCT（[Adevinta 官方](https://adevinta.com/techblog/a-pragmatic-evaluation-of-software-engineering-ai-tooling/)、[作者博客](https://manuelsh.github.io/blog/2026/pragmatic-evaluation-ai-tooling/)）：
 
 | 指标 | Claude Code | Cursor | Copilot |
 |------|-------------|--------|---------|
@@ -4786,11 +4968,15 @@ Adevinta（全球在线分类广告巨头，旗下含 Leboncoin、eBay Classifie
 | 用户评分 | **4.2/5** | 3.6/5 | 2.8/5 |
 | 功能开发生产力 | **+26%** | 负值 | 负值 |
 
-唯一在"功能开发"（最常见任务类型）上展现正生产力的工具是 Claude Code。重构和代码迁移表现最佳（~40-49% 生产力提升）。核心结论：工具选择比模型选择对生产力的影响更大——Claude Code 的计划-执行架构在复杂多文件任务上的优势源于"先理解再编码"的模式，而非 LLM 本身的差异。
+唯一在"功能开发"（最常见任务类型）上展现正生产力的工具是 Claude Code；重构和代码迁移表现最佳（~40-49% 生产力提升）。**归因更正**：原文把差距归因于"默认模型选择（Claude Code 自动选择更强模型）、约 60× 的 token 消耗与计价方式"，而不是"计划-执行架构优于 LLM 本身"——旧稿的归因与原文相反，已更正。
+
+**2026 年的实证基线（事实）**：单公司试点之上，目前最强证据是 Cui、Demirer、Jaffe、Musolff、Peng、Salz 在 Microsoft、Accenture 与匿名 Fortune 100 做的三场随机对照试验，合计 **4,867 名开发者**：AI 组完成任务数 **+26.08%**（标准误 10.3%）；经验较少者采纳率与增益更高；单场试验噪声大、跨场并不完全一致（[Management Science 论文](https://pubsonline.informs.org/doi/abs/10.1287/mnsc.2025.00535)、[SSRC 摘要](https://just-tech.ssrc.org/citation/the-effects-of-generative-ai-on-high-skilled-work-evidence-from-three-field-experiments-with-software-developers/)）。METR 的后续实验则显示分化：原班开发者用时 **-18%**（CI 38% 改善 至 9% 变差）、新招募 **-4%**，作者自评因选择效应"只构成很弱的证据"（[Safeguard 2023–2026 受控研究汇总](https://safeguard.sh/resources/blog/ai-coding-tools-developer-productivity-studies-2023-2026)）。DORA 2026-01 的《The ROI of AI-Assisted Software Development》进一步提出 **J 曲线**与**验证税**：写代码省下的时间可能在验证环节重新花掉（[InfoQ 报道](https://www.infoq.com/news/2026/05/dora-roi-ai-assisted-dev-report/)）。
+
+**结论（推断）**：2026 的证据形态是"+26% 中位、区间分化、速度与质量/学习效应不同步"，不能再引用"~43% 提效"作为单点基线；Adevinta 应降级为"早期单厂商案例"。工具/harness 选择的影响大于多数模型差异——这个方向仍成立，但效应量必须按上述区间表述。
 
 **L4 Token 效率对比 (相同任务, 2026.5)**
 
-1,500 行 Rust 项目添加跨模块日志的受控测试：
+1,500 行 Rust 项目添加跨模块日志的受控测试（**单一实测样本，非 RCT、非盲测**，数字仅作机制示意）：
 
 | 指标 | Claude Code | Cursor |
 |------|-------------|--------|
@@ -4798,7 +4984,7 @@ Adevinta（全球在线分类广告巨头，旗下含 Leboncoin、eBay Classifie
 | 首编成功率 | ✅ 零 bug | ❌ 隐藏 bug（删除函数依赖） |
 | 调试时间 | 0 | 40 分钟 |
 
-Claude Code 消耗 ~13× 更少 Token 且一次通过。Cursor 的对话式模型反复重传上下文导致 Token 膨胀。跨任务类型（重构/功能/测试/调查）中 Claude Code 的 Token 效率为 Cursor 的 **4-5.5×**。
+Claude Code 消耗 ~13× 更少 Token 且一次通过；Cursor 的对话式模型反复重传上下文导致 Token 膨胀（2026-05 的 Cursor 版本；2026-11 后产品已更名 Grok Build，行为可能变化）。跨任务类型（重构/功能/测试/调查）中"4-5.5×"的结论来自同一组非盲实测，**不可外推为普遍规律，待复核**。
 
 ---
 
@@ -4812,38 +4998,38 @@ Claude Code 消耗 ~13× 更少 Token 且一次通过。Cursor 的对话式模�
 
 ---
 title: "15.2 模型选型决策框架"
-date: "2026-06-18"
+date: "2026-12-03"
 lang: zh-CN
 ---
 
 ## 15.2 模型选型决策框架
 
-> ⚠️ **内容警告（2026-06-17 审计）**：本节引用的部分模型版本号（"Claude Opus 4.8"、"GPT-5.5"、"DeepSeek V4" 等）在公开信息中无法查证。选型框架的方法论结构（六维矩阵、路由策略等）具有参考价值，但具体模型推荐和排名数据不应直接引用。请以各模型提供商官方发布的最新版本信息为准。
->
-> 来源：15-模型选型与评估 | 拆分自 README.md | 2026-06-14
+> **2026-12-03 复核说明**：本节定稿于 2026-07-26。原"内容警告（2026-06-17 审计）"针对当时无法核验的模型版本；2026Q4 核查（`audit/2026Q4/05-currency.md` §1.1、`04-references.md`）已重建模型矩阵与价目。六维框架与路由方法论保留；具体型号、价格与分数按下文更新，缺一手源的标「待复核」。
 
 ---
 
 ## 15.2.1 六维选型矩阵
 
-```mermaid
-xychart-beta
-    title "编码模型能力-成本二维定位（2026 Q2）"
-    x-axis "成本 ($ / 1M output tokens)" [0, 5, 10, 15, 20, 25, 30]
-    y-axis "SWE-bench Verified 得分 (%)" 70 --> 95
-    line "性价比基准线" [70, 76, 80, 82, 85, 87, 88]
-    scatter "Claude (Anthropic)" [15, 88.6]
-    scatter "GPT-5 (OpenAI)" [12, 82.6]
-    scatter "Gemini 3 (Google)" [5, 79.8]
-    scatter "DeepSeek V4" [0.87, 76.2]
-    scatter "Llama 4 (Meta)" [0.5, 75]
-    scatter "Mistral (EU)" [1, 72]
-```
+**能力-成本定位（2026-12 口径）**
+
+原图以 SWE-bench Verified 为纵轴、2026Q2 价目为横轴——两个轴都已失效（基准归档、价目换代），故改为下表。分数单列并注明对应模型与日期，避免把不同代际的分数与价格混在同一个坐标点上：
+
+| 模型（版本） | 定价（输入/输出，USD/1M） | 上下文 | SWE-bench Pro V2（2026-11-13） | 备注 |
+|------|------|------|------|------|
+| **Claude Opus 5.5** | $4 / $20（缓存读取 $0.20） | 1M / 128K 输出 | **待复核**（Opus 5 为 99.4%） | 2026-09-22 发布；自适应思考常开 |
+| **Claude Sonnet 5.5** | $2 / $10（缓存读取 $0.10） | 1M / 128K 输出 | **95.8%** | 性价比档 |
+| **Claude Fable 5.2** | $8 / $40（缓存读取 $0.20） | 1M / 128K 输出 | **待复核**（Fable 5.1 为 99.1%） | 高价位深度推理 |
+| **GPT-6 Astra** | $10 / $50（缓存读取 $1）；>272K 输入按 2× 输入/缓存、1.5× 输出 | 1,050,000 / 922K 输入 | **96.9%** | 2026-09 上线 |
+| **Gemini 4 Argon** | $2 / $10（缓存输入 95% 折扣，约 $0.10 为按折扣推算） | 1M | **99.2%** | 2026-10-14 起提供 |
+| **DeepSeek-V4-Pro-0813** | 峰时 $1.32 / $3.96；谷时 $0.66 / $1.98（缓存命中 峰 $0.044 / 谷 $0.022） | 1M / 384K 输出 | **待复核**（Pro V2 未进前 18；归档 Verified 96.40%） | 峰谷计价；无视觉 |
+| **DeepSeek-V4.1-Flash-1017** | 峰时 $0.30 / $1.20；谷时 $0.15 / $0.60（缓存命中 峰 $0.006 / 谷 $0.003） | 1M / 384K 输出 | **待复核** | 支持视觉；低成本档 |
+
+> **读表说明**：价格取各厂商官方定价页（2026-12 抓取）；Pro V2 分数对应"榜单上的那个模型版本"，与当前旗舰价格不同代时已单列（如 Opus 5 的 99.4% 不写在 Opus 5.5 行）。**推断**：旗舰同代之间分数差已小于 1 分，成本/延迟/缓存的权重应高于分数差。
 
 | 维度 | 权重（代码场景） | 评估要点 |
 |------|----------------|---------|
 | **能力（Capability）** | 40% | 目标任务的基准得分、多语言覆盖、任务类型匹配 |
-| **成本（Cost）** | 25% | 输入/输出/缓存定价、Token 化效率（同文本不同模型 Tokens 数差异可达 35%） |
+| **成本（Cost）** | 25% | 输入/输出/缓存定价、Token 化效率（同文本不同模型 Tokens 数差异可达 30%+；Claude 4.7+ 新分词器官方约 30%） |
 | **延迟（Latency）** | 15% | 首 Token 时间(TTFT)、每秒 Token 数(TPS)、流式支持 |
 | **隐私（Privacy）** | 10% | 数据是否用于训练、BAA 可用性、自托管能力、GDPR 合规 |
 | **合规（Compliance）** | 5% | SOC 2/HIPAA/EU AI Act、数据驻留要求 |
@@ -4853,24 +5039,24 @@ xychart-beta
 
 | 模型/提供商 | 核心优势 | 主要短板 | 最佳场景 |
 |------------|---------|---------|---------|
-| **Claude (Anthropic)** | SWE-bench 最高(88.6%)；精准修复；最小 diff；长上下文(1M)；缓存 90%折扣 | 价格高($5-25/M)；终端/自动化能力较弱；无原生代码执行 | 复杂 Bug 修复、重构、架构设计、安全审计 |
-| **GPT-5 (OpenAI)** | 全能型；终端/DevOps 领先(75.1%)；多工具编排(67.2%)；CRUD 生成快 | SWE-bench 落后 Claude(82.6% vs 88.6%)；长上下文定价翻倍 | 全栈开发、终端自动化、原型设计、数据分析 |
-| **Gemini 3 (Google)** | LiveCodeBench 高(90.8%)；多模态独特优势；价格适中($0.5-2/M) | SWE-bench 稍逊(79.8%)；企业生态不如前两者 | 多模态调试、成本敏感高质量场景、跨产品生态 |
-| **DeepSeek V4** | LiveCodeBench/Codeforces 第一(93.5%/3206)；开源 MIT；极低价格($0.14-0.87/M)；1M 上下文 | SWE-bench 稍逊(76.2%)；合规/数据主权顾虑(中国)；企业支持有限 | 仓库级重构、高容量批处理、成本极度敏感、需自托管 |
-| **Llama 4 (Meta)** | 开源(社区许可)；可自托管；能力接近 GPT-5.4 91-96% | 能力 gap 4-15%；多步推理仍逊于闭源 | 隐私敏感场景、中等复杂度任务、数据不得出境 |
-| **Mistral (欧洲)** | Apache 2.0 许可；EU 数据主权；多语言(80+语言)；法国军方采纳 | 能力不及前沿闭源；生态较小 | GDPR 严格合规、欧盟政府/军工、需无限制许可 |
+| **Claude (Anthropic)** | Opus 5.5 / Sonnet 5.5 双档；Pro V2 头部（Opus 5 99.4%）；1M 上下文；缓存读取约为基价 2.5-10% | 旗舰 $4/$20、Fable $8/$40 仍高于 Gemini/DeepSeek；终端/自动化能力非其宣称重点 | 复杂 Bug 修复、重构、架构设计、安全审计 |
+| **GPT-6 Astra (OpenAI)** | 全能型；1,050,000 上下文；computer use / MCP / 工具生态完整；Pro V2 96.9% | >272K 输入按 2× 输入/缓存、1.5× 输出计费；Pro V2 分数低于 Claude/Gemini 头部 | 全栈开发、终端自动化、原型设计、长文档 |
+| **Gemini 4 Argon (Google)** | Pro V2 99.2%；1M 上下文；$2/$10；缓存输入 95% 折扣 | 企业生态与工具链成熟度仍不如 OpenAI/Anthropic（推断） | 成本敏感的高质量编码、多模态调试、长上下文 |
+| **DeepSeek V4（V4-Pro-0813 / V4.1-Flash-1017）** | 1M 上下文；MIT 权重；峰谷计价使谷时成本极低；Flash 支持视觉 | Pro V2 未进前 18；合规/数据主权顾虑（中国）；Pro 无视觉 | 仓库级重构、高容量批处理、成本极度敏感、需自托管 |
+| **Meta（Llama 4 / Muse）** | 开源/可自托管；Muse Wonder 1.0 在 Pro V2 为 96.7% | Llama 4 为 2025 版本；Muse 系列的许可与产品线关系待复核 | 隐私敏感场景、中等复杂度任务、数据不得出境 |
+| **Mistral (欧洲)** | Apache 2.0 许可；EU 数据主权；多语言 | 2026 旗舰未进 Pro V2 前 18；分数与价格待复核 | GDPR 严格合规、欧盟政府/军工、需无限制许可 |
 
-_来源: [futureagi.com LLM Benchmarks 2026](https://futureagi.com/blog/llm-benchmarking-compare-2025/), [AI Vanguard Llama 4 vs GPT-5.4](https://aivanguard.tech/llama-4-vs-gpt-5-4-open-source-vs-proprietary-2026/), [DataVLab](https://datavlab.ai/post/best-open-source-llm-2026-decision-framework)_
+_来源: [Anthropic 定价](https://platform.claude.com/docs/en/about-claude/pricing)、[Claude Opus 5.5 模型页](https://platform.claude.com/docs/en/models/opus-5-5/overview)、[GPT-6 Astra 模型页](https://developers.openai.com/api/docs/models/gpt-6-astra)、[Gemini 4 Argon 发布](https://blog.google/intl/zh-tw/products/explore-get-answers/introducing-gemini-4-argon/)、[DeepSeek 定价](https://api-docs.deepseek.com/quick_start/pricing)、[SWE-bench Pro V2 榜单](https://fireworks.ai/specialized-intelligence-index/benchmarks/code-generation/swe-bench-pro-v2)。Llama / Mistral 的 2026 分数与价格待复核。_
 
 ## 15.2.3 模型路由策略：实践案例与成本数据
 
-多个 2026 年的生产系统验证了**层次化模型路由**的巨大价值。核心模式是"80/15/5"工作负载分布：
+多个 2026 年的生产系统验证了**层次化模型路由**的价值。核心模式是"80/15/5"工作负载分布（这是**方法论模板**，不是 2026-12 的实测分布）：
 
 | 任务类型 | 占比 | 成本/Token | 示例 |
 |---------|------|-----------|------|
-| 常规任务 | ~70-80% | $0.14-0.50/M | 文件操作、状态检查、格式化、简单问答 |
-| 中等任务 | ~15% | $1-5/M | 代码生成、摘要、草稿 |
-| 复杂任务 | ~5% | $10-75/M | 调试、架构设计、新问题 |
+| 常规任务 | ~70-80% | $0.15-1.32/M（DeepSeek Flash/Pro 谷时-峰时） | 文件操作、状态检查、格式化、简单问答 |
+| 中等任务 | ~15% | $2-10/M（Gemini 4 Argon、Claude Sonnet 5.5） | 代码生成、摘要、草稿 |
+| 复杂任务 | ~5% | $4-50/M（Claude Opus 5.5、Fable 5.2、GPT-6 Astra） | 调试、架构设计、新问题 |
 
 ```mermaid
 flowchart LR
@@ -4882,10 +5068,10 @@ flowchart LR
     end
     subgraph BACKEND["🤖 多模型后端"]
         direction LR
-        B1["🟢 DeepSeek V4<br/>$0.14/M<br/>(常规任务)"]
-        B2["🟡 Gemini 3<br/>$5/M<br/>(中等任务)"]
-        B3["🔴 Claude<br/>$15/M<br/>(复杂调试)"]
-        B4["🔵 GPT-5<br/>$12/M<br/>(全栈开发)"]
+        B1["🟢 DeepSeek V4.1 Flash<br/>$0.30/$1.20<br/>(常规任务)"]
+        B2["🟡 Gemini 4 Argon<br/>$2/$10<br/>(中等任务)"]
+        B3["🔴 Claude Opus 5.5<br/>$4/$20<br/>(复杂调试)"]
+        B4["🔵 GPT-6 Astra<br/>$10/$50<br/>(全栈开发)"]
     end
     TASK["📥 用户请求"] --> ROUTER
     ROUTER -->|"80% 常规 →"| B1
@@ -4904,26 +5090,28 @@ flowchart LR
 | **GitHub Copilot (HyDRA)** — 生产部署 | 5 模型池+4 维能力匹配(推理/代码生成/调试/工具调用) | **54.1%成本节省**（等质量模式）；72.5%（激进模式）| 等质量匹配；激进模式仅失 3.2 分 |
 | **RouteNLP** — 企业客服(ACL 2026) | 难度感知路由+一致性级联 | **58%成本降低**；p99 延迟从 1847ms→387ms | 91%响应接受率维持 |
 | **Brick** — 空间能力路由 | 6 维能力评分+每查询难度估计 | **4.71 倍成本降低**（中性模式）；**22.15 倍**（最低成本模式）| 中性模式 74.11%准确率 vs 最佳单模型 75.02% |
-| **Pyramid MoA** — 分层集成 | 小模型集成+仅困难问题升级到大模型 | **61%计算减少**（GSM8K） | 93.0% vs 98.0% Oracle |
+| **Pyramid MoA** — 分层集成 | 小模型集成+仅困难问题升级到大模型 | **最高 42.9% 计算节省**（GSM8K/MMLU economy 模式） | 接近 68.1% Oracle（economy 模式 63.2%）；MBPP 拦截 81.6% bug |
 
-**一个具体的数字案例**：纯高级模型策略在 100K tokens/天下约花费**$225/月**；层次化路由降至约**$19/月** — 约**10 倍成本降低**。
+> **Pyramid MoA 数字更正（2026-12）**：本章旧引"61% 计算减少 / 93.0% vs 98.0% Oracle"来自论文 **v1 摘要**（2026-02-23）；**v3（2026-04-12）**已修订为——GSM8K/MMLU 上接近 **68.1%** 的 Oracle 基线、economy 模式最高 **42.9%** 计算节省（准确率 63.2%），MBPP 上拦截 **81.6%** bug（62/76，v3）。以 v3 为准，见 [arXiv:2602.19509v3](https://arxiv.org/abs/2602.19509v3)。HyDRA / RouteNLP / Brick 的数字为论文或厂商自报，本轮未独立复核。
 
-_来源: [HyDRA (arXiv:2605.17106)](https://export.arxiv.org/abs/2605.17106), [RouteNLP (ACL 2026)](https://browse-export.arxiv.org/abs/2604.23577), [Brick (arXiv:2606.13241)](https://export.arxiv.org/abs/2606.13241), [Pyramid MoA (arXiv:2602.19509)](https://arxiv.org/abs/2602.19509v1)_
+**关于"10 倍成本降低"的旧案例**：旧版"纯高级模型 $225/月 → 层次化路由 $19/月"基于 2026Q2 价目，**已失效**。按 2026-12 价目重算，需先确定任务分布、缓存命中率与峰谷时段，公式为：混合单价 = Σ(各档占比 × 该档有效单价)，其中有效单价要计入缓存命中折扣与长上下文加价（如 GPT-6 的 >272K 加价、Gemini 4 的缓存 95% 折扣）。**重算结果待复核**，不沿用旧数字。
+
+_来源: [HyDRA (arXiv:2605.17106)](https://export.arxiv.org/abs/2605.17106), [RouteNLP (ACL 2026)](https://browse-export.arxiv.org/abs/2604.23577), [Brick (arXiv:2606.13241)](https://export.arxiv.org/abs/2606.13241), [Pyramid MoA v3 (arXiv:2602.19509)](https://arxiv.org/abs/2602.19509v3)_
 
 ---
 
 ## 15.2.4 模型适配器层分析：DeepSeek V4 Pro × Claude Code 案例
 
-> ⚠️ 数据来自社区实测（2026 年 Q2），非 DeepSeek 官方确认。P2 的"11%"基于 N=19 小样本复现（95% CI: 1.4%-33.1%）。SWE-bench 得分变化频繁，以实时基准为准。
+> **方法限定**：以下适配问题来自社区实测（2026 年 Q2，DeepSeek-V4-Pro 早期版本），非 DeepSeek 官方确认；P2 的"11%"基于 N=19 小样本复现（95% CI: 1.4%-33.1%），属**个案证据**。2026-08-13 GA 的 **V4-Pro-0813** 已更换模型快照，部分问题可能已修复——**待复核**；SWE-bench 得分变化频繁，以实时榜单为准。
 
 ### 适配架构
 
-DeepSeek V4 Pro 通过 Anthropic 兼容 API（`https://api.deepseek.com/anthropic`）接入 Claude Code，路径上经历两次协议转换：
+DeepSeek-V4-Pro-0813（2026-08-13 GA；模型 ID `deepseek-v4-pro`，1M 上下文）通过 Anthropic 兼容 API（`https://api.deepseek.com/anthropic`）接入 Claude Code，路径上经历两次协议转换：
 
 ```text
 Claude Code Harness (TypeScript, Anthropic 格式)
   → DeepSeek 服务端: Anthropic → OpenAI 内部格式
-  → DeepSeek V4 Pro (OpenAI Function Calling 训练)
+  → DeepSeek-V4-Pro-0813 (OpenAI Function Calling 训练)
   → DeepSeek 服务端: OpenAI → Anthropic 格式
   → Claude Code 解析
 ```
@@ -4950,14 +5138,16 @@ Claude Code Harness (TypeScript, Anthropic 格式)
   "env": {
     "ANTHROPIC_BASE_URL": "https://api.deepseek.com/anthropic",
     "ANTHROPIC_MODEL": "deepseek-v4-pro[1M]",
-    "CLAUDE_CODE_SUBAGENT_MODEL": "deepseek-v4-flash"
+    "CLAUDE_CODE_SUBAGENT_MODEL": "deepseek-flash"
   }
 }
 ```
 
-成本优化：子 Agent 用 Flash（省 70%+ 成本）；主 Agent 用 Pro[1M]（1M 上下文）；视觉/联网场景回退到原生 Claude。
+> 配置说明：`[1M]` 是 Harness 侧的上下文标记，模型 ID 为 `deepseek-v4-pro`；子 Agent 模型名 2026-11 起推荐 `deepseek-flash`（旧名 `deepseek-v4-flash` 仍兼容，但官方已退役对应旧快照、请求由 V4.1-Flash-1017 承接）。
 
-**完整性评估**：严谨性差距由三个因素构成——~35% Harness 设计差异（行动优先姿态）、~40% 适配层损耗（协议转换 bug）、~25% 模型能力差异。仅消除适配层损耗即可提升体验严谨性约 40%。
+成本优化：子 Agent 用 Flash（按 [DeepSeek 官方定价](https://api-docs.deepseek.com/quick_start/pricing) 的 2026-12 峰时价目，输出 $3.96 → $1.20，省约 70%）；主 Agent 用 Pro（1M 上下文）；视觉/联网场景回退到原生 Claude 或 DeepSeek-V4.1-Flash（Flash 支持视觉，Pro 不支持）。
+
+**完整性评估（作者估计，推断）**：严谨性差距由三个因素构成——~35% Harness 设计差异（行动优先姿态）、~40% 适配层损耗（协议转换 bug）、~25% 模型能力差异。仅消除适配层损耗即可提升体验严谨性约 40%——这是**估计值，非实测**，随 Harness/模型版本变化。
 
 > 参考：GitHub Issues（deepseek-ai/DeepSeek-V3#1244 #1269 #1397）；[完整分析](../../references/deepseek-claude-code-harness-analysis.md)
 
@@ -4973,15 +5163,13 @@ Claude Code Harness (TypeScript, Anthropic 格式)
 
 ---
 title: "15.3 评估基础设施"
-date: "2026-06-18"
+date: "2026-12-03"
 lang: zh-CN
 ---
 
 ## 15.3 评估基础设施
 
-> ⚠️ **内容警告（2026-06-17 审计）**：本节中部分产品收购/融资声明（如"Promptfoo 被 OpenAI 收购"、"Langfuse 被 ClickHouse 收购"）、arXiv 论文引用和具体数据点无法通过公开来源验证。Eval Harness 工具（Langfuse、Braintrust 等）真实存在，但具体功能描述可能需要对照当前产品文档核实。
->
-> 来源：15-模型选型与评估 | 拆分自 README.md | 2026-06-14
+> **2026-12-03 复核说明**：本节定稿于 2026-07-26。2026Q4 核查（`audit/2026Q4/04-references.md`）推翻了原稿"3 个法官为最优面板"的结论并删除了无依据的"EU AI Act 要求法官校准"；Promptfoo 收购仍未取得双方一手公告，标为「待确认」。Eval Harness 工具（Langfuse、Braintrust 等）真实存在，但具体功能与定价请以当前产品文档为准。
 
 ---
 
@@ -5002,7 +5190,7 @@ lang: zh-CN
 | **Prompt 优化** | 手动 | 手动 | Loop AI 辅助 | **一等公民** | — |
 | **合规认证** | — | GDPR 友好 | SOC 2 Type II, HIPAA | — | — |
 
-**关键事件**：Promptfoo 于 **2026 年 3 月被 OpenAI 收购**，开源 npm 包保持 Apache 2.0，企业版整合入 OpenAI Frontier。
+**关键事件**：据多方报道，Promptfoo 于 **2026 年 3 月被 OpenAI 收购**，开源 npm 包保持 Apache 2.0，企业版整合入 OpenAI Frontier（2026Q4 复核仍未取得双方一手公告，**待确认**）。
 
 **常见搭配模式**（2026 年多团队实践）：
 
@@ -5041,9 +5229,11 @@ _来源: [futureagi.com Best Prompt Testing Frameworks 2026](https://futureagi.c
 
 1. **人类锚定不可协商** — LLM 法官是次要工具，不是主要真相源
 2. **每周/每月校准** — 对照 200-500 条人类标注的黄金集（2-3 人标注）
-3. **3 个法官为最优面板大小** — 分别来自 Anthropic/OpenAI/Google 不同家族
+3. **优先 1 个强法官 + 人类锚定，而不是堆面板** — 9 个前沿法官只提供约 2 个独立投票的信息量，最佳单法官可匹敌甚至超过整组；"3 个法官"不是最优面板，多法官只应作为稳健性检查
 4. **机制性缓解优于提示工程** — 位置随机化、跨家族轮换、长度归一化是关键
-5. **合规驱动** — EU AI Act 2027 年分阶段执行使可证明的法官校准成为监管要求
+5. **合规与审计驱动** — 内部治理与客户审计要求可证明的校准记录；截至 2026-12，未见 EU AI Act 对 LLM 法官校准的明文要求（旧稿"监管要求"表述已删除，**待确认**）
+
+> **更正（2026-12）**：旧稿写"3 个法官为最优面板大小"，与 Nine Judges 论文结论相反——9 法官≈2 个有效独立票、最佳单法官可匹敌整组（[arXiv:2605.29800](https://browse-export.arxiv.org/abs/2605.29800)）。该条属于 2026Q4 核查列为 P0 的"结论反了"，已改写。
 
 _来源: [Geometry of LLM-as-Judge (arXiv:2606.03043)](https://export.arxiv.org/abs/2606.03043), [Nine Judges, Two Effective Votes (arXiv:2605.29800)](https://browse-export.arxiv.org/abs/2605.29800), [futureagi.com LLM-as-Judge Best Practices 2026](https://futureagi.com/blog/llm-as-judge-best-practices-2026/)_
 
@@ -5059,7 +5249,7 @@ _来源: [Geometry of LLM-as-Judge (arXiv:2606.03043)](https://export.arxiv.org/
 | **ai-eval-cli** | Node.js | 供应商中立；19 种断言类型；Agent 工具调用测试；多运行稳定性控制(中位数/置信区间) | 活跃 |
 | **AgentAssay** | Python | SPRT 统计假设检验；三值判定(PASS/FAIL/INCONCLUSIVE)；78-100%成本降低 | 2026 年 3 月 Zenodo |
 | **AI Eval Forge** | Python | 零依赖；混合检查(精确/子串/正则/Token-F1/JSON/引用覆盖) | 2026 年 5 月 Zenodo |
-| **Promptfoo** | TypeScript | 被 OpenAI 收购；YAML 配置；CI 出口码；30+红队插件 | 2026 年 3 月收购后活跃 |
+| **Promptfoo** | TypeScript | 据报被 OpenAI 收购（待确认）；YAML 配置；CI 出口码；30+红队插件 | 2026 年 3 月后活跃 |
 
 **PRISM 框架（arXiv:2605.15665, 2026 年 5 月）**：将 Prompt 工程视为持续性可靠性工程问题，自动从自然语言需求生成测试用例，模拟多轮对话，诊断根因，**每日调度运行**在 24 小时窗口内检测 LLM 行为漂移。声称 35 个企业对话 Agent 达到 99%生产可靠性，Prompt 编写时间从 2 天缩短至<30 分钟。
 
@@ -5090,70 +5280,71 @@ _来源: [Geometry of LLM-as-Judge (arXiv:2606.03043)](https://export.arxiv.org/
 
 ---
 title: "15.4 成本管理与优化"
-date: "2026-06-18"
+date: "2026-12-03"
 lang: zh-CN
 ---
 
 ## 15.4 成本管理与优化
 
-> ⚠️ **内容警告（2026-06-17 审计）**：本节中所有具体模型版本号及定价数据在当前时间点无法验证。模型定价变动频繁且部分引用的模型版本在公开市场中不存在。以下内容保留 Token 经济学的方法论框架，但具体定价数字不应直接引用。**请以各模型提供商的官方定价页面为准。**
->
-> 来源：15-模型选型与评估 | 拆分自 README.md | 2026-06-14
+> **2026-12-03 复核说明**：本节定稿于 2026-07-26，原"内容警告（2026-06-17 审计）"针对当时无法验证的模型版本与价格。2026Q4 核查（`audit/2026Q4/05-currency.md` §1.1）后，定价表已按各厂商**官方定价页**（2026-12 抓取）重建；Token 经济学方法论保留，核不到一手价目的条目标「待复核」。
 
 ---
 
 ## 15.4.1 Token 经济学基础
 
-> ⚠️ 原文档中的定价对比表使用了无法验证的模型版本号。Token 经济学分析方法论保留，具体价格数据待补充可验证来源。
-
 ### 通用定价模式
 
-- **输入 vs 输出价格比**：输出 Token 价格通常为输入的 2-8 倍（因输出需自回归生成，计算量更大）
-- **缓存折扣**：支持 Prompt Caching 的模型可提供 50-90% 的输入 Token 折扣（重复使用相同系统提示和上下文时）
-- **长上下文溢价**：部分模型对超出基础窗口的上下文收取更高费用
+- **输入 vs 输出价格比**：输出 Token 价格通常为输入的 3-5 倍（因输出需自回归生成，计算量更大）
+- **缓存折扣**：支持 Prompt Caching 的模型可提供 90-97.5% 的输入 Token 折扣（重复使用相同系统提示和上下文时）
+- **长上下文溢价**：部分模型对超出阈值的上下文加价（如 GPT-6 Astra >272K 输入按 2× 输入/缓存、1.5× 输出计费）
+- **峰谷计价**：DeepSeek 按 UTC 时段计价，谷时为峰时半价（详见下表）
 - **开源 vs 闭源**：自托管开源模型可消除 API 调用费，但需承担 GPU/推理基础设施成本
 - **价格趋势**：整体呈下降趋势，竞争加剧促使频繁降价
 
+**旗舰档（2026-12 官方价目，USD / 1M tokens）**
+
 | 模型 | 输入 (每 1M Tokens) | 输出 (每 1M Tokens) | 缓存输入 (每 1M) | 上下文窗口 |
 |------|--------------------|--------------------|----------------|-----------|
-| **Claude Opus 4.6** | $5.00 | $25.00 | $0.50 | 200K |
-| **GPT-5.5** | $5.00 | $30.00 | $0.50 | 1M+ |
-| **GPT-5.4 Pro** | $30.00 | $180.00 | $2.50 | 1M |
-| **GPT-5.4** | $2.50 | $15.00 | $0.25 | 128K-1M |
-| **Gemini 3.1 Pro** (≤200K) | $2.00 | $12.00 | $0.20 | 1M |
-| **Gemini 3.1 Pro** (>200K) | $4.00 | $18.00 | $0.20 | 1M |
+| **Claude Opus 5.5** | $4.00 | $20.00 | $0.20 | 1M / 128K 输出 |
+| **Claude Fable 5.2** | $8.00 | $40.00 | $0.20 | 1M / 128K 输出 |
+| **GPT-6 Astra** | $10.00 | $50.00 | $1.00 | 1.05M（>272K 输入按 2×/1.5×） |
+| **Gemini 4 Argon** | $2.00 | $10.00 | 95% 折扣（约 $0.10，按折扣推算） | 1M |
+| **DeepSeek-V4-Pro-0813（峰时）** | $1.32 | $3.96 | $0.044 | 1M / 384K 输出 |
+| **DeepSeek-V4.1-Flash-1017（峰时）** | $0.30 | $1.20 | $0.006 | 1M / 384K 输出 |
+
+> DeepSeek 谷时为峰时 **50%**：V4-Pro 谷时 $0.66 / $1.98（缓存命中 $0.022）；V4.1-Flash 谷时 $0.15 / $0.60（缓存命中 $0.003）。峰时段为 01:00-04:00 与 06:00-10:00 UTC，周一至周五（不含中国法定节假日）。来源：[DeepSeek 官方定价](https://api-docs.deepseek.com/quick_start/pricing)。
 
 ### 中端模型（最佳性价比）
 
 | 模型 | 输入 (每 1M Tokens) | 输出 (每 1M Tokens) | 缓存输入 (每 1M) |
 |------|--------------------|--------------------|----------------|
-| **Claude Sonnet 4.6** | $3.00 | $15.00 | $0.30 |
-| **GPT-5.4 Mini** | $0.75 | $4.50 | $0.075 |
-| **GPT-4.1** | $2.00 | $8.00 | $0.25 |
-| **Gemini 3 Flash** | $0.50 | $3.00 | $0.15 |
-| **DeepSeek V4 Pro** ★ | $0.435 | $0.87 | $0.004 |
-| **Mistral Large 3** | $0.50 | $1.50 | n/a |
+| **Claude Sonnet 5.5** | $2.00 | $10.00 | $0.10 |
+| **Claude Haiku 5.5（≤100K 输入）** | $0.10 | $0.50 | $0.01 |
+| **Claude Haiku 5.5（>100K 输入）** | $0.50 | $2.50 | $0.05 |
+| **DeepSeek-V4.1-Flash-1017（峰时）** | $0.30 | $1.20 | $0.006 |
+| 其余 2026 中端（Gemini 3.8 Flash / GPT-6.1 Sol / Mistral Large 3 等） | 待复核 | 待复核 | 待复核 |
 
 ### 预算模型（最低价）
 
 | 模型 | 输入 (每 1M Tokens) | 输出 (每 1M Tokens) |
 |------|--------------------|--------------------|
-| **DeepSeek V4 Flash** | $0.14 | $0.28 |
-| **GPT-5.4 Nano** | $0.20 | $1.25 |
-| **GPT-4.1 Nano** | $0.10 | $0.40 |
-| **Gemini 2.5 Flash-Lite** | $0.10 | $0.40 |
+| **Claude Haiku 5.5（≤100K）** | $0.10 | $0.50 |
+| **DeepSeek-V4.1-Flash-1017（峰时 / 谷时）** | $0.30 / $0.15 | $1.20 / $0.60 |
+| **DeepSeek-V4-Pro-0813（峰时 / 谷时）** | $1.32 / $0.66 | $3.96 / $1.98 |
+| 其余 2026 预算档（Gemini Flash-Lite / GPT-6 Nano 等） | 待复核 | 待复核 |
 
-★ DeepSeek V4 Pro 75%促销折扣于 2026 年 5 月转为**永久性**。
+> 旧稿"DeepSeek V4 Pro 75% 促销于 2026-05 转永久"的表述已被 **2026 年峰谷计价**取代，不再适用。
 
-> **价格极大差异**：从 $0.10/M 到 $30/M 输入，**600 倍价格范围**。输出 Token 通常是输入 Token 的 2-8 倍价格。DeepSeek V4 Flash 的输出价格($0.28/M)比 GPT-5.4($15/M)低约**53 倍**。
+> **价格区间**：输入单价从 $0.10（Haiku 5.5）到 $10（GPT-6 Astra），约 **100 倍**；输出从 $0.50 到 $50，约 **100 倍**。DeepSeek Flash 峰时输出 $1.20，约为 GPT-6 Astra（$50）的 **1/42**；谷时 $0.60，约 **1/83**（按官方价目折算）。
 
 **隐藏成本警告**：
 
 - 推理/思考 Tokens 按输出计费
-- Anthropic Opus 4.7 Tokenizer 对相同文本可能消耗**高达 35%更多 Tokens**
-- Gemini 在超过 200K 上下文后提高费率
+- **Claude 4.7 及之后**使用新分词器，对相同文本约多耗 **30%** Tokens（[Anthropic 定价页](https://platform.claude.com/docs/en/about-claude/pricing) 明示"approximately 30% more tokens"）；旧稿"35%"已更正
+- GPT-6 Astra 超过 272K 输入后整单按 2× 输入/缓存、1.5× 输出计费——长上下文 Agent 的实际单价可能翻倍
+- DeepSeek 峰谷价差 2 倍：同一工作负载在峰时与谷时的账单不同，容量规划需按时段拆分
 
-_来源: [MorphLLM Cost Calculator](https://www.morphllm.com/llm-cost-calculator), [TokenMix AI](https://dev.to/tokenmixai/llm-api-pricing-in-2026-i-put-every-major-model-in-one-table-3lk9), [CloudZero](https://www.cloudzero.com/blog/llm-api-pricing-comparison/), [TNW DeepSeek Price Cut](https://thenextweb.com/news/deepseek-v4-pro-75-percent-price-cut-permanent)_
+_来源: [Anthropic 定价](https://platform.claude.com/docs/en/about-claude/pricing)、[Claude Opus 5.5 模型页](https://platform.claude.com/docs/en/models/opus-5-5/overview)、[OpenAI GPT-6 Astra 模型页](https://developers.openai.com/api/docs/models/gpt-6-astra)、[Gemini 4 Argon 发布](https://blog.google/intl/zh-tw/products/explore-get-answers/introducing-gemini-4-argon/)、[DeepSeek 官方定价](https://api-docs.deepseek.com/quick_start/pricing)。_
 
 ## 15.4.2 Prompt Caching 策略对比
 
@@ -5163,13 +5354,13 @@ _来源: [MorphLLM Cost Calculator](https://www.morphllm.com/llm-cost-calculator
 |------|----------------------|------------|
 | **控制模型** | 显式 `cache_control` 标记 | 完全自动，无需标记 |
 | **缓存断点** | 最多 4 个显式断点 | 单个自动前缀匹配 |
-| **最小 Tokens** | 1,024 (Sonnet) / 4,096 (Opus, Haiku) | 1,024（所有模型） |
-| **缓存写入成本** | 1.25 倍基础输入(5 分钟 TTL) / 2.0 倍(1 小时) | **免费**（无写入溢价） |
-| **缓存读取折扣** | **约 90%减免**（支付基础输入费率的 10%） | **50-75%减免**（因模型而异） |
+| **最小 Tokens** | 1,024 (Sonnet) / 4,096 (Opus, Haiku)（2026-12 文档值，待复核） | 1,024（所有模型，待复核） |
+| **缓存写入成本** | 1.25 倍基础输入(5 分钟 TTL) / 2.0 倍(1 小时) | **1.25 倍**（GPT-6 Astra：$10 → $12.50） |
+| **缓存读取折扣** | **约 90-97.5%减免**（Opus 5.5 $4→$0.20；Sonnet 5.5 $2→$0.10；Fable 5.2 $8→$0.20） | **90%减免**（GPT-6 Astra：$10 → $1） |
 | **TTL** | 5 分钟（默认）或 1 小时（显式） | 5-10 分钟（不透明，自动调整） |
 | **可见性** | `cache_read_input_tokens` + `cache_creation_input_tokens` | `usage.prompt_tokens_details.cached_tokens` |
 
-**同等工作负载的成本对比**（Gupta et al., arXiv:2601.06007 — 250K token 可缓存前缀，20 次迭代）：
+**同等工作负载的成本对比**（Gupta et al., [arXiv:2601.06007](https://browse-export.arxiv.org/abs/2601.06007v1) — 250K token 可缓存前缀，20 次迭代）：
 
 | 策略 | 缓存后成本 | vs 未缓存 |
 |------|-----------|----------|
@@ -5178,25 +5369,35 @@ _来源: [MorphLLM Cost Calculator](https://www.morphllm.com/llm-cost-calculator
 | Gemini 3.1 Pro | $6.95 | -73% |
 | GPT-5.5（自动缓存，50-75%折扣） | $13.65 | -47% |
 
-**规模化月度对比**（100K token 系统提示, 1,000 请求/天）：
+> **口径提示**：上表是**论文原始测算**，模型为 Sonnet 4.5 / GPT-5.5 / Gemini 3.1 等旧版本；2026-12 价目下需重算（**待复核**）。保留它是为了说明"显式缓存 vs 自动缓存"的成本结构，不是当前价目。
 
-| 场景 | 月度成本 |
+**规模化月度对比（按 2026-12 官方价目折算，理想化）**
+
+假设 100K token 系统提示、1,000 请求/天（≈3B 输入 tokens/月），不计输出与缓存写入：
+
+| 场景 | 月度输入成本 |
 |------|---------|
-| GPT-5.5，无缓存 | $15,000 |
-| GPT-5.5，自动缓存 | $3,761 |
-| Claude Sonnet 4.6，无缓存 | $9,000 |
-| **Claude Sonnet 4.6，5 分钟缓存** | **$910** |
+| GPT-6 Astra，无缓存 | **$30,000**（3B × $10/M） |
+| GPT-6 Astra，全部命中缓存 | **$3,000**（3B × $1/M） |
+| Claude Opus 5.5，无缓存 | **$12,000**（3B × $4/M） |
+| Claude Opus 5.5，全部命中缓存 | **$600**（3B × $0.20/M） |
+| Gemini 4 Argon，全部命中缓存 | **$300**（3B × 约 $0.10/M，按 95% 折扣推算） |
+| DeepSeek-V4.1-Flash（峰时），全部命中缓存 | **$18**（3B × $0.006/M） |
+
+> 上述是**理论上限**（100% 命中、不计缓存写入与 TTL 过期）。真实账单要乘命中率，并加上写入成本（Anthropic 1.25×/2×，OpenAI 1.25×）。
 
 **命中率陷阱**：在实际生产中，缓存命中率在测试中看起来很好但到生产环境可能降至 30%，原因是多租户（用户特定内容在缓存前缀中）、TTL 与流量模式不匹配、部署期间 Prompt 模板变更导致的静默失效。
 
 **选型建议**：
 
-- **OpenAI 自动缓存**：简单工作负载首选，零工程投入
-- **Anthropic 显式缓存**：生产级长提示系统首选（90% vs 50%折扣），在高容量下总成本优势约**3-4 倍**
+- **OpenAI 自动缓存**：简单工作负载首选，零工程投入；但 GPT-6 的缓存写入按 1.25× 计费，短 TTL 场景要算净收益
+- **Anthropic 显式缓存**：生产级长提示系统首选（缓存读取约为基价 2.5-10%，即 90-97.5% 折扣）；按 2026-12 价目，同等 3B 输入下 Opus 5.5 全命中约 $600 vs GPT-6 全命中约 $3,000，约 **5 倍**差距（推算，未计写入与命中率）
 
-_来源: [Don't Break the Cache (arXiv:2601.06007)](https://browse-export.arxiv.org/abs/2601.06007v1), [UsageBox](https://usagebox.com/articles/prompt-caching-cost-optimization-claude-gpt-gemini-2026), [Dev.to Production Guide](https://dev.to/alexcloudstar/prompt-caching-in-2026-anthropic-vs-openai-vs-gemini-for-production-apps-433i)_
+_来源: [Don't Break the Cache (arXiv:2601.06007)](https://browse-export.arxiv.org/abs/2601.06007v1), [Anthropic 定价与缓存](https://platform.claude.com/docs/en/about-claude/pricing), [OpenAI GPT-6 Astra](https://developers.openai.com/api/docs/models/gpt-6-astra), [UsageBox](https://usagebox.com/articles/prompt-caching-cost-optimization-claude-gpt-gemini-2026), [Dev.to Production Guide](https://dev.to/alexcloudstar/prompt-caching-in-2026-anthropic-vs-openai-vs-gemini-for-production-apps-433i)_
 
 ## 15.4.3 自托管 vs API 模型 TCO 对比
+
+> **口径提示（2026-12）**：本节 TCO 数字为 **2025 年测算**，示例模型（GPT-4o、Llama 4）与价格均已过时。**四线模型与盈亏平衡方法仍然成立**；具体金额（GPU 租金、工程师薪资、月 Token 量拐点）需按 2026-12 行情重算，**待复核**。
 
 **关键认知纠正**：TCO 不是两线对比（API 费用 vs GPU 租金），而是**四线模型**：
 
@@ -5207,7 +5408,7 @@ _来源: [Don't Break the Cache (arXiv:2601.06007)](https://browse-export.arxiv.
 | **推理工程师** | **25-30%** | 年薪$250K-$360K（约$20K-$30K/月）— **这是决定一切的隐藏线** |
 | **迁移机会成本** | 可变 | 2 个月从 API 迁移到自托管 = 2 个月不交付产品 |
 
-**盈亏平衡点**（多来源共识）：
+**盈亏平衡点**（2025 年多来源共识，待按 2026 价目重算）：
 
 | 月度 Token 量 | 推荐方案 | 理由 |
 |-----------|---------|------|
@@ -5217,20 +5418,20 @@ _来源: [Don't Break the Cache (arXiv:2601.06007)](https://browse-export.arxiv.
 | 5B+ tokens/月 | **自托管大胜**(3-7 倍便宜) | API 费达$140K-$200K/月；自托管约$50-60K |
 | 10B+ tokens/月 | **自托管决定性优势**(4-10 倍节省) | 不自托管的唯一理由是产品速度 |
 
-**具体 TCO 示例**：中型 SaaS，50M tokens/天（1.5B/月），25M 输入+25M 输出：
+**具体 TCO 示例**（2025 年测算，模型与价格已过时；保留方法）：中型 SaaS，50M tokens/天（1.5B/月），25M 输入+25M 输出：
 
-| 成本类别 | GPT-4o API | 自托管 Llama 4 (2×预留 H100) |
+| 成本类别 | GPT-4o API（2025 价） | 自托管 Llama 4 (2×预留 H100) |
 |---------|-----------|--------------------------|
 | 月 API/GPU 成本 | ~$18,750 | ~$4,200 |
 | DevOps/MLOps (0.5 FTE) | $0 | $6,000-$8,000 |
 | **月度总计** | **~$18,750** | **~$10,200-$12,200** |
 | **年度总计** | **~$225,000** | **~$122,400-$146,400** |
 
-节省 **35-45%**。在 100M+ tokens/天时，节省达到**60-70%**。
+节省 **35-45%**。在 100M+ tokens/天时，节省达到**60-70%**（以上数字均为 2025 口径，**待复核**）。
 
 **战略启示**：
 
-1. Llama 4 Maverick 在标准基准上仅落后 GPT-5.4 约 4-9%，对分类/摘要/提取/RAG 工作负载足够
+1. 开源模型与前沿闭源的差距需按 2026-12 的榜单重新评估（2025 年"Llama 4 Maverick 落后 GPT-5.4 约 4-9%"的对比已过时；当前开源最强为 Kimi K3、DeepSeek V4.1 等，见 [15.1](151-编码模型能力对比.md)）
 2. 工程师时间才是真正的约束 — 年薪$250-360K 的推理工程师常比 GPU 集群本身更贵
 3. **混合架构是 2026 年成熟方案**：稳态流量到自托管，尖峰 2-5%到闭源 API
 4. **"开源免费"叙事是假的** — MLOps 团队年成本$300-600K
@@ -5238,24 +5439,22 @@ _来源: [Don't Break the Cache (arXiv:2601.06007)](https://browse-export.arxiv.
 
 _来源: [Digital Applied TCO Analysis](https://www.digitalapplied.com/blog/self-host-frontier-models-tco-analysis-2026), [SitePoint](https://www.sitepoint.com/opensource-vs-commercial-llms-the-complete-guide-2026/), [AI Vanguard](https://aivanguard.tech/llama-4-vs-gpt-5-4-open-source-vs-proprietary-2026/), [dev.to Kael Research](https://dev.to/kaeltiwari/open-source-vs-proprietary-llms-the-real-cost-breakdown-15d0)_
 
-**L4 2026 年 LLM API 定价全览（$/1M tokens）**
+**L4 2026-12 LLM API 定价总览（$/1M tokens）**
 
 | 层级 | 模型 | 输入 | 输出 | 适用场景 |
 |------|------|------|------|---------|
-| 旗舰 | Claude Opus 4.8 | $5.00 | $25.00 | 最优 Agent 推理 |
-| 旗舰 | GPT-5.4 | $2.50 | $15.00 | 强复合推理 |
-| 旗舰 | GPT-5.4 Pro | $30.00 | $180.00 | 极限推理* |
-| 旗舰 | Gemini 3.1 Pro | $2.00 | $12.00 | 长上下文/多模态 |
-| 旗舰 | DeepSeek V4 Pro | $0.44 | $0.87 | 最便宜旗舰 |
-| 中端 | Claude Sonnet 4.6 | $3.00 | $15.00 | 最佳性价比编码 |
-| 中端 | DeepSeek V3.2 | $0.26 | $0.38 | 最佳性价比 |
-| 轻量 | Gemini 2.5 Flash Lite | $0.10 | $0.40 | 高容量分类 |
-| 轻量 | DeepSeek V4 Flash | $0.14 | $0.28 | 高速+低成本 |
-| 轻量 | Llama 4 Scout | $0.11 | $0.34 | 10M 上下文 |
+| 旗舰 | Claude Opus 5.5 | $4.00 | $20.00 | 最优 Agent 推理 |
+| 旗舰 | Claude Fable 5.2 | $8.00 | $40.00 | 高难度深度推理 |
+| 旗舰 | GPT-6 Astra | $10.00 | $50.00 | 强复合推理/终端 |
+| 旗舰 | Gemini 4 Argon | $2.00 | $10.00 | 长上下文/多模态 |
+| 旗舰 | DeepSeek-V4-Pro-0813（峰时） | $1.32 | $3.96 | 最便宜旗舰 |
+| 中端 | Claude Sonnet 5.5 | $2.00 | $10.00 | 最佳性价比编码 |
+| 中端 | DeepSeek-V4.1-Flash-1017（峰时） | $0.30 | $1.20 | 最佳性价比 |
+| 轻量 | Claude Haiku 5.5（≤100K） | $0.10 | $0.50 | 高容量分类 |
+| 轻量 | DeepSeek-V4.1-Flash-1017（谷时） | $0.15 | $0.60 | 高速+低成本 |
+| 轻量 | Gemini 3.8 Flash / GPT-6.1 Sol | 待复核 | 待复核 | 待补 |
 
-*GPT-5.4 Pro 隐藏"思考"Token 按输出费率计费
-
-**关键成本乘数**：① 输出 Token 为输入 4-8× 价格；② Agent 循环每次重传完整历史（50 调用/会话可烧 1M+ 输入）；③ Tokenizer 差异（Anthropic 新分词器比旧版多耗 35%）；④ 推理 Token 额外计费。**TCO 估算**：10 人团队 Sonnet 4.6 无优化 $13.5K-$22.5K/月；启用压缩+缓存 $5.4K-$9K/月；切换 DeepSeek V3.2 $900-$1.5K/月。层级路由+压缩+缓存可降本 **60-80%**。
+**关键成本乘数**：① 输出 Token 为输入 3-5× 价格；② Agent 循环每次重传完整历史（50 调用/会话可烧 1M+ 输入）；③ Tokenizer 差异（Claude 4.7+ 比旧版多耗约 **30%**）；④ 推理 Token 额外计费（GPT-6 支持 reasoning tokens）。**TCO 估算**：旧版"10 人团队 Sonnet 4.6 无优化 $13.5K-$22.5K/月；切换 DeepSeek V3.2 $900-$1.5K/月"基于 2026Q2 价目，已失效；按 2026-12 价目重算**待复核**。层级路由+压缩+缓存的降本方向仍成立（旧稿 60-80% 为估算，具体比例需按新价目重算）。
 
 ---
 
@@ -5269,15 +5468,13 @@ _来源: [Digital Applied TCO Analysis](https://www.digitalapplied.com/blog/self
 
 ---
 title: "15.5 微调与定制"
-date: "2026-06-18"
+date: "2026-12-03"
 lang: zh-CN
 ---
 
 ## 15.5 微调与定制
 
-> ⚠️ **内容警告（2026-06-17 审计）**：本节中的部分具体数据点（微调成本对比、盈亏平衡点等）引用了无法查证的来源（如 "Ivchenko 2026 Zenodo 19142775"）。LoRA/QLoRA/DPO/GRPO 等微调技术是真实存在的机器学习方法，但具体量化数据待补充可验证来源。
->
-> 来源：15-模型选型与评估 | 拆分自 README.md | 2026-06-14
+> **2026-12-03 复核说明**：本节定稿于 2026-07-26。原"内容警告（2026-06-17 审计）"针对当时无法查证的来源（如 Ivchenko 2026 Zenodo）；LoRA/QLoRA/DPO/GRPO 等方法仍成立，量化数据维持原口径并标「待复核」。文末总结中的模型版本与基准已按 2026Q4 核查更新（SWE-bench Verified → SWE-bench Pro V2）。
 
 ---
 
@@ -5436,15 +5633,15 @@ _来源: [Kuang et al., ACM TOSEM (2025)](https://dl.acm.org/doi/10.1007/s11704-
 
 ## 总结性建议
 
-1. **选型无"最佳"模型**：Claude Opus 4.8 (88.6%) 统治 SWE-bench（Bug 修复/重构），DeepSeek V4 Pro (93.5%) 统治 LiveCodeBench（算法），GPT-5.4 统治终端/多工具编排。按任务类型路由模型是最佳实践。
+1. **选型无"最佳"模型**：SWE-bench Verified 已归档（2026-09-01 饱和于 97.00%），现行主矩阵是 SWE-bench Pro V2 / Terminal-Bench / DeepSWE；Pro V2（2026-11-13）上 Claude Opus 5 99.4%、Gemini 4 Argon 99.2%、Fable 5.1 99.1%、GPT-6 Astra 96.9%，开源最高为 Kimi K3 97.7%。按任务类型路由模型仍是有效实践，但"某模型统治某榜"的写法已不成立（榜单饱和且分数依赖 harness）。
 
-2. **模型路由是 2026 年最大的成本杠杆**：GitHub Copilot(HyDRA)实现 54.1%成本节省同时保持质量；极端情况下可节省 90%+。
+2. **模型路由是 2026 年最大的成本杠杆**：GitHub Copilot(HyDRA)论文自报 54.1%成本节省同时保持质量；极端情况下可节省 90%+（论文自报未独立复核，且 2026-12 价目下需重算）。
 
-3. **缓存是你的第一个优化**：Anthropic 显式缓存 90%折扣可在规模化场景（1,000 请求/天×100K tokens）实现$910/月 vs OpenAI 自动缓存的$3,761/月 — 约 4 倍优势。
+3. **缓存是你的第一个优化**：2026-12 价目下，缓存读取约为基价的 2.5-10%（Anthropic Opus 5.5 $4→$0.20；OpenAI GPT-6 $10→$1）；同样 3B 输入/月的全命中理论上限为 Opus 5.5 约 $600、GPT-6 约 $3,000。旧版"$910 vs $3,761、约 4 倍优势"基于 2026Q2 价目，已失效，以 [15.4](154-成本管理与优化.md) 的新表为准。
 
-4. **微调盈亏平衡点上移至 50-100K 日调用**：Prompt 缓存降低了微调的经济驱动力。但对专有 API/框架适配仍然价值巨大。
+4. **微调盈亏平衡点上移至 50-100K 日调用**：Prompt 缓存降低了微调的经济驱动力。但对专有 API/框架适配仍然价值巨大（该拐点为 2026 年估计，**待复核**）。
 
-5. **评估基础设施已成熟**：Promptfoo（被 OpenAI 收购）+ Langfuse + Braintrust 构成 2026 年的标准栈。LLM-as-Judge 必须有人类锚定校准 — 高 LLM 间一致性不代表人类对齐（发现于 2026 年 6 月）。
+5. **评估基础设施已成熟**：Promptfoo（据多方报道被 OpenAI 收购，**待确认**）+ Langfuse + Braintrust 构成 2026 年的标准栈。LLM-as-Judge 必须有人类锚定校准 — 高 LLM 间一致性不代表人类对齐（2026-06）；且面板不是越大越好：9 个法官只约等于 2 个有效独立票，应优先 1 个强法官 + 人类锚定。
 
 ---
 
@@ -8752,7 +8949,7 @@ AI 让部分软件的原型和候选实现更容易获得，但没有自动解�
 
 | # | 来源 | 说明 |
 |---|------|------|
-| R1 | GitHub Octoverse. (2025). "State of the Octoverse Report." | AI 生成项目同比增长 206% |
+| R1 | GitHub Octoverse. (2025). "State of the Octoverse Report." | AI 生成项目中 **Shell 脚本使用量**同比增长 206%（易被误读为「AI 生成项目数」） |
 | R2 | Stack Overflow. (2025). "Developer Survey." | 开发者工具使用与 AI 态度调查 |
 | R3 | CircleCI. (2026). "State of Software Delivery Report." | 28M+ Workflows 分析，CI 成功率 70.8% |
 | R4 | DORA. (2025). "Accelerate State of DevOps Report." | AI 对交付绩效的影响 |
