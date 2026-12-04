@@ -23,7 +23,7 @@ lang: zh-CN
 
 ## 目录
 
-> 完整报告可通过 `python assemble.py full` 生成单文件版本（锚点链接），或 `python assemble.py pdf-ready` 生成 PDF 转换就绪版本。
+> 完整报告可通过 `python3 assemble.py full` 生成单文件版本（锚点链接），或 `mdtool build pdf-ready` 生成 PDF 转换就绪版本。
 
 ### 章节导航
 
