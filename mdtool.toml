@@ -21,6 +21,17 @@ basename = "研究报告"
 mindmap = "../research-map-enhanced.html"
 exclude = ["node_modules", "site/book", "reports/split"]
 
+# 附录索引：由工具链从源文件生成
+[[appendix]]
+kind = "mermaid"
+source = "topics"
+output = "reports/附录B-图表索引.md"
+
+[[appendix]]
+kind = "references"
+source = "reports/11-结论与参考文献.md"
+output = "reports/附录D-参考文献章节交叉索引.md"
+
 [check]
 lint_globs = [
   "topics/**/*.md",

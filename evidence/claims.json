@@ -78,13 +78,12 @@
       "scope": "以脚本从源文件扫描出的 mermaid 代码块为准；人工维护的图表说明不计入。",
       "source_class": "S",
       "sources": [
-        "reports/附录B-图表索引.md",
-        "gen_appendices.py"
+        "reports/附录B-图表索引.md"
       ],
       "status": "verified",
       "verified_at": "2026-12-03",
       "review_due": "2027-03-03",
-      "reproduce": "python3 gen_appendices.py --check"
+      "reproduce": "python3 -m mdtool --root . build appendices --check"
     },
     {
       "claim_id": "CLM-Q-001",

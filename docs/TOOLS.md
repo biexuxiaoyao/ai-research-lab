@@ -19,7 +19,7 @@ lang: zh-CN
 | `mdtool.checks.links` | 内部链接 / 图片 /（可选）外链体检 | mdtool / `check.sh` 第 3 层 |
 | `mdtool.checks.anchors` | 跨文档 `#锚点` 体检 | mdtool / `check.sh` 第 4 层 |
 | `mdtool.checks.claims` | **主张证据台账**校验（含隔离与逾期） | mdtool / `check.sh` 第 5 层 |
-| `gen_appendices.py` | 附录 B/D 从源文件**自动生成** | 人、`publish` 前置 |
+| `mdtool build appendices` | 附录 B/D 从源文件**自动生成**（配置见 `[[appendix]]`） | 人、`publish` 前置 |
 | `mdtool.render` | mermaid → PNG/SVG 预渲染 | 构建链内部调用 |
 | `hooks/pre-push` + `install.sh` | 推送前自动跑门禁 | git |
 
@@ -135,12 +135,12 @@ python3 check_links.py --external # 追加外链抽查（联网）
 
 ---
 
-## 7. `gen_appendices.py` — 附录自动生成
+## 7. `mdtool build appendices` — 附录自动生成
 
 ```bash
-python3 gen_appendices.py           # 写入附录 B/D
-python3 gen_appendices.py --check   # 只比对，不写文件（CI/门禁用）
-python3 gen_appendices.py --verbose # 列出每一条
+mdtool build appendices --check     # 只比对，不写文件（CI/门禁用）
+mdtool build appendices             # 写入附录 B/D
+mdtool build appendices --verbose   # 列出每一条
 ```
 
 - 附录 B：扫描 `topics/**` 的 ```mermaid 块，生成「章节 / 类型 / 标题 / 行号」索引；
@@ -201,7 +201,7 @@ mdtool build <target> ──> render（mermaid）──> node_modules/.bin/mmdc
                       └─> pandoc ──> epub / html / pdf-ready
                       └─> mdbook  ──> 站点
                       └─> Chrome   ──> pdf
-gen_appendices.py ──> 附录 B / 附录 D
+mdtool build appendices ──> 附录 B / 附录 D
 ```
 
 ---
@@ -218,7 +218,7 @@ bash check.sh
 # 2. 重新装配受影响产物
 mdtool build split
 mdtool build site
-python3 gen_appendices.py --check     # 附录是否需要重生成
+mdtool build appendices --check       # 附录是否需要重生成
 
 # 3. 发布前全量构建（7 类产物）
 mdtool build publish

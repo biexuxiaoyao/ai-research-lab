@@ -1,8 +1,8 @@
 ---
 title: "图表索引 (Chart Index)"
-date: "2026-12-03"
+date: "2026-12-04"
 lang: zh-CN
-generated: "本文件由 gen_appendices.py 生成，勿手工编辑"
+generated: "本文件由 mdtool 生成，勿手工编辑"
 ---
 
 ## 图表索引 (Chart Index)
@@ -56,6 +56,6 @@ pie title Mermaid 图表类型分布（25 张）
 ---
 
 <!-- claim:CLM-META-002 -->
-> **总计**：25 张 Mermaid 图表，覆盖 8 种图表类型，18 个章节 | **生成日期**：2026-12-03
+> **总计**：25 张 Mermaid 图表，覆盖 8 种图表类型，18 个章节 | **生成日期**：2026-12-04
 >
 > 口径说明：以上数字为 `topics/**/*.md` 的实测结果；`README.md` 与 `evidence/claims.json` 中的历史登记值不在本脚本写入范围，需另行同步。

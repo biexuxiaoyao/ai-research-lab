@@ -28,7 +28,6 @@ ai-research-lab/
 ├── assemble.py                # 项目适配器：大纲装配/统计/manifest 导出
 ├── check.sh                   # 门禁薄壳（转调 mdtool）
 ├── mdtool.toml                # 工具链配置（路径/构建/检查参数）
-├── gen_appendices.py          # 生成附录 B（图表索引）与附录 D（文献索引）
 ├── hooks/                     # 版本化的 git 钩子（pre-push 跑六层门禁）
 ├── topics/                    # 18 个方向的研究正文（L1 目录 + L2 子文件）
 ├── reports/                   # 总纲零部件、附录 A–D、装配产物、版权页、核查报告
@@ -72,7 +71,7 @@ bash check.sh                                # 六层全跑
 bash check.sh headings                       # 只跑某一层
 bash check.sh external                       # 外部链接抽查（联网；默认不在 all 里跑）
 PYTHONPATH=$MDTOOL_HOME python3 -m mdtool --root . check external   # 同上，单跑
-python3 gen_appendices.py --check            # 附录 B/D 是否与源文件一致（不写文件）
+PYTHONPATH=$MDTOOL_HOME python3 -m mdtool --root . build appendices --check   # 附录 B/D 是否一致
 python3 -m mdtool --root . check claims       # 台账校验（逾期即 exit 1）
 ```
 
@@ -127,9 +126,9 @@ python3 assemble.py status     # 文件数 / 行数 / 拆分健康度
 | 编号 | 文件 | 说明 |
 |---|---|---|
 | A | `reports/附录A-缩略语表.md` | 英文缩写全称与中文译名 |
-| B | `reports/附录B-图表索引.md` | Mermaid 图表索引（25 条 / 8 类，由 `gen_appendices.py` 生成） |
+| B | `reports/附录B-图表索引.md` | Mermaid 图表索引（25 条 / 8 类，由 `mdtool build appendices` 生成） |
 | C | `reports/附录C-待验证数据清单.md` | 待验证数据点与优先级（当前 27 条） |
-| D | `reports/附录D-参考文献章节交叉索引.md` | 文献 × 章节交叉索引（106 条，由 `gen_appendices.py` 生成） |
+| D | `reports/附录D-参考文献章节交叉索引.md` | 文献 × 章节交叉索引（106 条，由 `mdtool build appendices` 生成） |
 | E | `reports/12-术语表.md` | 核心概念定义 |
 | F | `reports/13-研究方法.md` | 研究设计、三层递归法、方法学局限 |
 | G | `reports/14-实践检查清单.md` | 转型检查清单 |
