@@ -100,7 +100,7 @@ lang: zh-CN
 
 原状：26 张 mermaid 图在 ePub 里是 `<pre class="mermaid"><code>flowchart LR …` 源码文本，图片资源 0 个。
 
-新增 `render_mermaid.py`：提取 ```mermaid 块 → 用 mermaid-cli（mmdc）+ 系统 Chrome 渲染 2 倍 PNG → 替换成图片引用。集成进 `assemble_epub()`，pandoc 加 `--resource-path` 使相对图片路径可解析。
+新增图表预渲染（原 `render_mermaid.py`，现为 `mdtool render`）：提取 ```mermaid 块 → 用 mermaid-cli（mmdc）+ 系统 Chrome 渲染 2 倍 PNG → 替换成图片引用。集成进 `assemble_epub()`，pandoc 加 `--resource-path` 使相对图片路径可解析。
 
 渲染过程中发现 3 类"能在 mdBook 里显示、但 mermaid-cli 拒绝"的写法，脚本按最小改动顺序自动清洗：
 
@@ -123,8 +123,8 @@ lang: zh-CN
 | 发现 | 证据 |
 |---|---|
 | **链路原本是断的** | `env-check` 显示 `xelatex ❌ 未安装`；`assemble.py` 也没有 `pdf` 子命令，只有 `pdf-ready` 与一段手工 pandoc 命令 |
-| 新增兜底 | `assemble.py pdf`：有 xelatex 走 pandoc，没有则用 Chrome/Chromium 无头打印 HTML |
-| 新增 `html` 模式 | `assemble.py html`：先把 mermaid 渲染成 **SVG**，再 pandoc 内联为 data URI，产出单文件 HTML |
+| 新增兜底 | `mdtool build pdf`：有 xelatex 走 pandoc，没有则用 Chrome/Chromium 无头打印 HTML |
+| 新增 `html` 模式 | `mdtool build html`：先把 mermaid 渲染成 **SVG**，再 pandoc 内联为 data URI，产出单文件 HTML |
 | 矢量校验 | PDF 321 页 / 10.6 MB：全文 `flowchart` 出现 **0** 次（图不再以源码形式出现），含 **5109 个矢量绘图对象**；文本本身一直是矢量（Chrome 打印不是位图） |
 
 > 更正上一版说法：Chrome 打印的 PDF **文字一直是矢量**，之前的问题不是"位图化"，而是**图没有渲染**——HTML/PDF 链路里 mermaid 仍是源码块。现在改走 SVG 后，图也是矢量的。
@@ -137,7 +137,7 @@ lang: zh-CN
 
 | 项 | 状态 |
 |---|---|
-| 编辑链接 404 | 已修：`assemble.py site` 原本写死 `/edit/main/`，改为读取当前分支（`master`） |
+| 编辑链接 404 | 已修：站点生成原本写死 `/edit/main/`，改为读取当前分支（现由 `mdtool build site` 承担） |
 | HTML 内部锚点 | 412 条 `href="#…"` 全部命中 1067 个 id，**0 失效** |
 | markmap 节点数 | 原先显示 624（按标题去重），与 `stats` 的 632 不一致 → 现在同时显示「632（去重标题 624）」 |
 | markmap 离线可用性 | **已修**：d3 / markmap-view / markmap-lib 三个 bundle 落地到 `assets/markmap/` 并由生成器内联，产物单文件自包含（1.1 MB，0 个外链 `<script src>`） |
@@ -175,7 +175,7 @@ errors: []
 
 | 项 | 状态 |
 |---|---|
-| `assemble.py publish` | 由 5 步扩到 **7 步**：site / ePub / pdf-ready / split / markmap / **自包含 HTML** / **PDF**；实测 7 个产出 |
+| `mdtool build publish` | 由 5 步扩到 **7 步**：site / ePub / pdf-ready / split / markmap / **自包含 HTML** / **PDF**；实测 7 个产出 |
 | 推送门禁 | 新增版本化钩子 `hooks/pre-push` + `hooks/install.sh`（`core.hooksPath=hooks`），推送前跑 `bash check.sh`，失败阻断 |
 | 耗时 | 六层门禁 **1.7s**，对 push 无感 |
 | 实测 | 故意引入一条死链 → 钩子 exit 1 并打印失败项；修复后 exit 0；`SKIP_CHECKS=1` 与 `git push --no-verify` 均可绕过 |

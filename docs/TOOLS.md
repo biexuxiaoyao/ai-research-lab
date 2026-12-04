@@ -20,7 +20,7 @@ lang: zh-CN
 | `mdtool.checks.anchors` | 跨文档 `#锚点` 体检 | mdtool / `check.sh` 第 4 层 |
 | `mdtool.checks.claims` | **主张证据台账**校验（含隔离与逾期） | mdtool / `check.sh` 第 5 层 |
 | `gen_appendices.py` | 附录 B/D 从源文件**自动生成** | 人、`publish` 前置 |
-| `render_mermaid.py` | mermaid → PNG/SVG 预渲染 | 已被 mdtool `render` 取代（保留兼容） |
+| `mdtool.render` | mermaid → PNG/SVG 预渲染 | 构建链内部调用 |
 | `hooks/pre-push` + `install.sh` | 推送前自动跑门禁 | git |
 
 ---
@@ -149,10 +149,10 @@ python3 gen_appendices.py --verbose # 列出每一条
 
 ---
 
-## 8. `render_mermaid.py` — 图表预渲染
+## 8. `mdtool render` — 图表预渲染
 
 ```bash
-python3 render_mermaid.py in.md [out.md] --format png|svg --assets DIR --scale 2 --limit N
+python3 -m mdtool --root . render in.md --format svg --assets DIR
 ```
 
 - `png`：ePub 用（兼容性优先）；`svg`：HTML/PDF 用（矢量）；
@@ -196,10 +196,11 @@ hooks/pre-push ──> check.sh ──┬─> markdownlint-cli2
                               ├─> check_claims.py ──> evidence/claims.json
                               └─> assemble.py full
 
-assemble.py epub/html/pdf ──> render_mermaid.py ──> node_modules/.bin/mmdc
-                                                      └─> 系统 Chrome
-
-assemble.py publish ──> site / epub / pdf-ready / split / markmap / html / pdf
+mdtool build <target> ──> render（mermaid）──> node_modules/.bin/mmdc
+                                                 └─> 系统 Chrome
+                      └─> pandoc ──> epub / html / pdf-ready
+                      └─> mdbook  ──> 站点
+                      └─> Chrome   ──> pdf
 gen_appendices.py ──> 附录 B / 附录 D
 ```
 
@@ -215,12 +216,12 @@ vim topics/11-法律合规与知识产权/README.md
 bash check.sh
 
 # 2. 重新装配受影响产物
-python3 assemble.py split
-python3 assemble.py pdf-ready reports/研究报告-pdf-ready.md
+mdtool build split
+mdtool build site
 python3 gen_appendices.py --check     # 附录是否需要重生成
 
 # 3. 发布前全量构建（7 类产物）
-python3 assemble.py publish
+mdtool build publish
 
 # 4. 提交（pre-push 会再跑一次门禁）
 git add -A && git commit -m "..." && git push

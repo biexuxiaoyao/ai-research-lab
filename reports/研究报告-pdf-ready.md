@@ -1,6 +1,6 @@
 ---
 title: 'AI 驱动软件工程范式变革 — 完整研究报告'
-date: '2026-12-03'
+date: '2026-12-04'
 lang: zh-CN
 toc: true
 toc-depth: 3

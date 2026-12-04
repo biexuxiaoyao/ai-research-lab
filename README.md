@@ -29,10 +29,10 @@ lang: zh-CN
 | **🌐 在线站点** | [GitHub Pages](https://biexuxiaoyao.github.io/ai-research-lab/) | mdBook 构建，全文搜索 + Mermaid 渲染 + 深色模式 |
 | **📱 ePub** | [`reports/AI驱动软件工程范式变革-v2.epub`](reports/AI驱动软件工程范式变革-v2.epub) | 定制排版，Kindle/Apple Books 兼容（不要在此写死体积，会随内容变化） |
 | **🖨️ HTML** | [`reports/AI驱动软件工程范式变革-v2.html`](reports/AI驱动软件工程范式变革-v2.html) | 自包含单文件，浏览器打印为 PDF |
-| **📄 PDF** | `reports/研究报告.pdf`（不纳入版本管理） | `python3 assemble.py pdf` 生成；无 xelatex 时用 Chrome 无头打印 |
-| **🗺️ 思维导图** | [`research-map-enhanced.html`](research-map-enhanced.html) | 交互式 Markmap，632 节点双栏布局 |
+| **📄 PDF** | `reports/研究报告.pdf`（不纳入版本管理） | `mdtool build pdf` 生成（Chrome 无头打印） |
+| **🗺️ 思维导图** | [`research-map-enhanced.html`](research-map-enhanced.html) | 交互式 Markmap，离线单文件（由 mdtool 生成） |
 | **📝 分卷阅读** | [`reports/split/`](reports/split/) | 18 个独立章节 Markdown |
-| **📋 源格式** | [`reports/研究报告-pdf-ready.md`](reports/研究报告-pdf-ready.md) | Pandoc 转换源（由 `assemble.py pdf-ready` 生成，YAML 元数据） |
+| **📋 源格式** | [`reports/研究报告-pdf-ready.md`](reports/研究报告-pdf-ready.md) | Pandoc 转换源（由 `mdtool build pdf-ready` 生成，YAML 元数据） |
 
 ---
 
@@ -123,11 +123,11 @@ lang: zh-CN
 python assemble.py status             # 健康报告（文件行数/状态）
 python assemble.py topic 01           # 装配指定主题
 python assemble.py full output.md     # 生成完整研究报告
-python assemble.py split              # 分卷输出（18 章独立文件）
-python assemble.py site               # 生成 mdBook 站点源文件
-python assemble.py epub               # 生成 ePub 电子书
-python assemble.py pdf-ready out.md   # 生成 Pandoc PDF 就绪文件
-python assemble.py publish            # 一键生成所有格式
+PYTHONPATH=$MDTOOL_HOME python3 -m mdtool --root . build split     # 分卷
+PYTHONPATH=$MDTOOL_HOME python3 -m mdtool --root . build site      # mdBook 站点
+PYTHONPATH=$MDTOOL_HOME python3 -m mdtool --root . build epub      # ePub
+PYTHONPATH=$MDTOOL_HOME python3 -m mdtool --root . build pdf       # PDF
+PYTHONPATH=$MDTOOL_HOME python3 -m mdtool --root . build publish   # 全部格式
 
 # 可视化
 npx markmap-cli RESEARCH-OUTLINE.md -o research-map.html

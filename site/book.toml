@@ -9,14 +9,12 @@ build-dir = "book"
 create-missing = false
 
 [output.html]
-site-url = "/ai-research-lab/"
+site-url = "/ai-research-lab"
 git-repository-url = "https://github.com/biexuxiaoyao/ai-research-lab"
 edit-url-template = "https://github.com/biexuxiaoyao/ai-research-lab/edit/master/{path}"
 default-theme = "light"
 preferred-dark-theme = "navy"
-mathjax-support = false
-additional-css = []
-no-section-label = true
+additional-js = ["mermaid-init.js"]
 
 [output.html.search]
 limit-results = 30

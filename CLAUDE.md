@@ -25,11 +25,10 @@ ai-research-lab/
 ├── README.md                  # 对外说明
 ├── RESUME-PROMPT.md           # 会话恢复提示词
 ├── RESEARCH-OUTLINE.md        # 研究大纲（Agent 状态地图，Markmap 兼容）
-├── assemble.py                # 装配 / 统计 / 发布工具（零依赖）
+├── assemble.py                # 项目适配器：大纲装配/统计/manifest 导出
 ├── check.sh                   # 门禁薄壳（转调 mdtool）
 ├── mdtool.toml                # 工具链配置（路径/构建/检查参数）
 ├── gen_appendices.py          # 生成附录 B（图表索引）与附录 D（文献索引）
-├── render_mermaid.py          # mermaid → PNG/SVG（ePub 用 PNG，HTML/PDF 用 SVG）
 ├── hooks/                     # 版本化的 git 钩子（pre-push 跑六层门禁）
 ├── topics/                    # 18 个方向的研究正文（L1 目录 + L2 子文件）
 ├── reports/                   # 总纲零部件、附录 A–D、装配产物、版权页、核查报告
@@ -51,13 +50,15 @@ python3 assemble.py topic 01                 # 按主题装配
 python3 assemble.py depth 3                  # 按深度装配
 python3 assemble.py path 1.1.1               # 按节点编号装配（支持 L3/L4）
 python3 assemble.py full <output.md>         # 全量装配（单文件 + 锚点）
-python3 assemble.py split [dir]              # 按章拆 18 个文件
-python3 assemble.py pdf-ready <output.md>    # PDF 就绪版
-python3 assemble.py site [dir]               # 生成 mdBook 站点
-python3 assemble.py markmap [output.html]    # 思维导图
-python3 assemble.py epub [output.epub]       # ePub（需要 Pandoc）
-python3 assemble.py pdf [output.pdf]         # 生成 PDF（xelatex 优先，缺失时用 Chrome 无头）
-python3 assemble.py publish                  # 一键发布（委托 mdtool，站点/导图由 mdtool.toml 接回）
+# 构建（全部由 mdtool 承担）
+PYTHONPATH=$MDTOOL_HOME python3 -m mdtool --root . build pdf-ready
+PYTHONPATH=$MDTOOL_HOME python3 -m mdtool --root . build split
+PYTHONPATH=$MDTOOL_HOME python3 -m mdtool --root . build site
+PYTHONPATH=$MDTOOL_HOME python3 -m mdtool --root . build epub
+PYTHONPATH=$MDTOOL_HOME python3 -m mdtool --root . build html
+PYTHONPATH=$MDTOOL_HOME python3 -m mdtool --root . build pdf
+PYTHONPATH=$MDTOOL_HOME python3 -m mdtool --root . build markmap
+PYTHONPATH=$MDTOOL_HOME python3 -m mdtool --root . build publish
 
 # 体检与统计
 python3 assemble.py stats                    # ★ 研究节点统计（文档里所有节点数以此为准）
@@ -65,7 +66,6 @@ python3 assemble.py status                   # 文件行数与拆分健康度
 python3 assemble.py suggest-splits           # 超阈值文件拆分建议
 python3 assemble.py index                    # 文件路径索引
 python3 assemble.py backlinks                # 反向链接报告
-python3 assemble.py env-check                # 发布环境检查
 
 # 质量门禁
 bash check.sh                                # 六层全跑
