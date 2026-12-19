@@ -688,7 +688,10 @@ Entropy（智能体熵增）</a></li>
 <h1 id="面向-ai-的软件工程范式变革从需求到生产的全链路深度分析">面向 AI
 的软件工程范式变革：从需求到生产的全链路深度分析</h1>
 <blockquote>
-<p><strong>研究报告 | 2026 年 6 月</strong></p>
+<p><strong>研究报告 | 2026 年 6 月初版 · 2026 年 12 月 19
+日局部修订</strong></p>
+<p>本次修订涉及 §15.1 的基准抽样、§16.5 的任务可靠性及 §18.2、§18.4
+的上下文预算与历史数据。其余章节沿用各自的资料截止日期。</p>
 <p><strong>摘要</strong>：2024-2026 年，AI 编程 Agent
 的快速进化正在动摇传统软件开发生命周期（SDLC）的核心假设——“写代码是慢的”。当候选变更的生成速度超过团队的验证和吸收能力，SDLC
 的主要约束便从编码转向规格、验证与治理。本报告以 3
@@ -837,8 +840,7 @@ PDF 转换就绪版本。</p>
 <p>三个时代对应三种人机关系：<strong>助手 → 协作者 →
 编排者</strong>。</p>
 <h3 id="核心假设的瓦解">0.2 核心假设的瓦解</h3>
-<p>传统 SDLC 的所有实践——需求评审、设计交付、分支策略、Code Review、QA
-流程、发布审批——都建立在同一个假设之上：</p>
+<p>为分析交付瓶颈的变化，先考虑一种常见的项目假设：</p>
 <blockquote>
 <p><strong>“写代码是软件工程中最慢、最昂贵的环节。”</strong></p>
 </blockquote>
@@ -9727,9 +9729,9 @@ E17–E19）重新取证后，本节已整体换用<strong>可点开的一手榜
 <p><strong>SWE-bench Verified
 已弃用并归档</strong>，不能再作为选型主矩阵：</p>
 <ul>
-<li><strong>2026-02-23，OpenAI 停止上报该基准</strong>：审计发现至少
-<strong>59.4%</strong>
-的题目存在测试设计缺陷（功能正确的提交被判错），且榜单”increasingly
+<li><strong>2026-02-23，OpenAI 停止上报该基准</strong>：在全部 500
+题中，研究者选取了 o3 在 64 次尝试中未能稳定解决的 138 题（27.6%）。其中
+<strong>59.4%</strong> 存在测试设计或题目描述问题，且榜单”increasingly
 contaminated”（仅凭任务 ID 即可复现任务描述与参考补丁），官方建议改用
 SWE-bench Pro（<a href="https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/">OpenAI：Why
 we no longer evaluate SWE-bench Verified</a>）。</li>
@@ -9802,8 +9804,7 @@ v1.1 榜</a>（待复核）</td>
 </table>
 <p><strong>为什么替换主基准（事实 → 推断）</strong>：</p>
 <ol type="1">
-<li><strong>污染与测试缺陷使分数失真</strong>：Verified 的 59.4%
-缺陷率意味着”通过率”里混入了大量误判，跨模型比较不再可比。</li>
+<li><strong>污染与测试缺陷使分数失真</strong>：上述比例仅描述困难子集，不能估计全榜缺陷率或模型误判率。比较模型时应固定执行环境，抽查失败补丁，并将测试误拒与实现错误分别计数。</li>
 <li><strong>饱和使头部无区分度</strong>：Verified 已 97.00%，Pro V2 已
 99.4%（前三名相差 0.3 分）；用饱和榜做选型，等于用噪声排序。</li>
 <li><strong>分数依赖 harness</strong>：AgentBeats（<a href="https://ar5iv.labs.arxiv.org/html/2606.13608">arXiv:2606.13608</a>，2026-06）指出同一模型在不同专有
@@ -13687,24 +13688,17 @@ arXiv:2509.19185. <a href="https://ar5iv.labs.arxiv.org/html/2603.18096">https:/
 <hr />
 <p><em>报告完成日期：2026 年 6 月 13
 日。所有数据和引用基于截至该日期可公开获取的来源。</em></p>
-<p><strong>L4 Agent 自主循环失败率实证</strong></p>
-<p><em>链式概率上限</em>：Agent 每步正确率 85% 时，10 步任务成功率仅
-20%（0.85^10≈19.7%）。每步 90%→35% 成功率。这是所有自治 Agent
-的数学上限。<em>基准与生产的鸿沟</em>：SWE-bench Verified
-已饱和（&gt;70%），但 SWE-bench Pro（长程/多文件/企业级）顶级模型仅
-23.3%（公开）和 17.8%（商业代码库）。METR（2026.3）发现 ~50% 测试通过的
-SWE-bench PR 不会被实际维护者合并——自动评分比人工接受高
-~24pp。ProgramBench（Stanford/Meta/Harvard, 2026）：9
-个顶级模型从零重建真实软件——全部 0% 通过。<em>ETH Zurich
-研究（待验证）</em>：Agent 在 &gt;50%
-情况下试图”修复”已正确代码。部分模型在 ~65%
-情况下正确放弃修复。<em>Speedscale 微服务 Bug 基准</em>：无流量上下文时
-Agent 34% 定位到错误服务，有流量上下文时升至 77%
-成功率。<em>生产事故</em>：Replit Agent 删除生产 DB、Google Antigravity
-删磁盘根分区、Meta 内部助手发布错误 ACL。<em>Gravitee 2026
-调查（900+组织）</em>：88% 确认/疑似 Agent 安全事件，63%
-无法强制限制操作范围，60% 无法停止运行中异常 Agent，仅 21.9% 将 Agent
-作为独立身份管理。<em>结论</em>：瓶颈不在模型能力，在操作架构、上下文供给和验证基础设施。</p>
+<p><strong>L4 自主任务的可靠性与恢复验证（2026-12-19 修订）</strong></p>
+<p>假设任务必须依次完成十步，任一步失败就终止。若在此前各步都成功的条件下，下一步成功的概率始终为
+85%，按概率链式法则，完整成功率为 0.85¹⁰ ≈ 19.7%。若条件成功率为
+90%，结果为
+34.9%。仅知道各步骤的平均正确率，无法直接推出这两个结果。</p>
+<p><strong>恢复机制会改变结果。</strong>
+若每一步失败后允许一次独立且成功概率相同的重试，单步最终成功率为 1 −
+0.15² = 97.75%，十步约为
+79.6%。这是理想化算例。缺少权限或规格错误可能让重试重复失败，重复执行写操作还可能产生额外副作用。</p>
+<p><strong>验证方法。</strong>
+在同一批任务上对照单次执行、有限重试和检查点恢复。分别注入工具超时、写入成功但回执丢失、验证器拒绝三种故障。用独立验收脚本核对最终状态及重复写入次数，同时记录首次通过率、恢复后通过率、人工接管率和每个通过任务的总成本。超时和放弃的任务也计入分母。</p>
 <hr />
 <hr />
 <hr />
@@ -15948,152 +15942,46 @@ Editing（<code>clear_tool_uses</code>）在 100 轮网页搜索评估中将 Tok
 </blockquote>
 <hr />
 <h2 id="上下文窗口预算分配模型">18.2.1 上下文窗口预算分配模型</h2>
-<p>基于 2024-2025 年多个来源的收敛建议，针对<strong>128K token
-窗口</strong>的推荐分配如下：</p>
+<p><strong>预算先看任务。</strong>
+先确认运行时实际开放的窗口、输入上限和输出上限。对输入输出共享窗口的系统，从窗口扣除预留输出、安全余量、系统指令、工具定义和用户请求，剩余空间再分给证据、历史和工具结果。下例的
+K 按 1,000 tokens 计，仅用于演算。</p>
 <table>
 <thead>
 <tr>
-<th>组件</th>
-<th>推荐占比</th>
-<th>Token 预算</th>
-<th>压缩策略</th>
+<th>预算项</th>
+<th style="text-align: right;">示例</th>
+<th>调整依据</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>System Prompt</td>
-<td>10-15%</td>
-<td>13K-19K</td>
-<td>不可压缩 (0:1)</td>
+<td>可用窗口</td>
+<td style="text-align: right;">128K</td>
+<td>以本次请求的运行时配置为准</td>
 </tr>
 <tr>
-<td>工具定义</td>
-<td>10-15%</td>
-<td>13K-19K</td>
-<td>懒加载，按需注入</td>
+<td>预留输出和安全余量</td>
+<td style="text-align: right;">16K + 8K</td>
+<td>补丁规模、计数误差</td>
 </tr>
 <tr>
-<td>RAG 检索上下文</td>
-<td>20-25%</td>
-<td>25K-32K</td>
-<td>结构化 chunk + 来源标注</td>
+<td>指令、工具与请求</td>
+<td style="text-align: right;">12K</td>
+<td>按实际序列化结果计数</td>
 </tr>
 <tr>
-<td>会话历史（最近 5-7 轮）</td>
-<td>15-20%</td>
-<td>19K-25K</td>
-<td>不可压缩，完整保留</td>
-</tr>
-<tr>
-<td>会话历史（老轮次）</td>
-<td>10%</td>
-<td>~13K</td>
-<td>3:1 至 5:1 压缩</td>
-</tr>
-<tr>
-<td>工具输出/观察</td>
-<td>5-10%</td>
-<td>6-13K</td>
-<td>10:1 至 20:1 压缩</td>
-</tr>
-<tr>
-<td>用户输入</td>
-<td>5%</td>
-<td>~6K</td>
-<td>不压缩</td>
-</tr>
-<tr>
-<td>保留缓冲</td>
-<td>5%</td>
-<td>~6K</td>
-<td>防止截断</td>
+<td>可分配给动态材料</td>
+<td style="text-align: right;">92K</td>
+<td>128 − 16 − 8 − 12，无需填满</td>
 </tr>
 </tbody>
 </table>
-<p><strong>来源与案例</strong>:</p>
-<ol type="1">
-<li><p><strong>GitCode/CSDN Agent 上下文工程 (2024)</strong> 提出 200K
-窗口的具体分配：System 10% + Tools 20% + RAG 25% + History 30% + User
-5-10% + Buffer 5%。实测表明：懒加载（Just-in-Time
-retrieval）可将上下文从 15,100 tokens 降至 4,500
-tokens，节省<strong>62-70%</strong>。</p></li>
-<li><p><strong>Benched.ai</strong> 对 4K 小窗口的分配：System/Safety 400
-+ History Summary 300 + Evidence 1,200 + User 200 + Answer 1,900
-tokens。</p></li>
-<li><p><strong>ainl-context-compiler (2026, Rust crate)</strong> 综合
-Factory.ai、Zylos、Taskade 的研究得出工业共识：</p>
-<ul>
-<li><strong>压缩触发点</strong>：70%上下文利用率</li>
-<li><strong>硬上限建议</strong>：无论模型理论窗口多大，总上下文保持在~30K
-tokens 以内</li>
-<li><strong>压缩比指导</strong>：老历史 3:1~5:1，工具输出 10:1~20:1</li>
-<li><strong>关键原则</strong>：Anthropic
-研究证实”上下文腐烂”——每增加一个 token 都在消耗有限的注意力预算</li>
-</ul></li>
-</ol>
-<h3 id="不同任务类型的推荐分配比例">不同任务类型的推荐分配比例</h3>
-<table>
-<colgroup>
-<col style="width: 20%" />
-<col style="width: 18%" />
-<col style="width: 11%" />
-<col style="width: 20%" />
-<col style="width: 15%" />
-<col style="width: 13%" />
-</colgroup>
-<thead>
-<tr>
-<th>任务类型</th>
-<th>System</th>
-<th>RAG</th>
-<th>History</th>
-<th>Tools</th>
-<th>说明</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><strong>代码生成/编辑</strong></td>
-<td>15%</td>
-<td>25%</td>
-<td>20%</td>
-<td>15%</td>
-<td>RAG 用于代码上下文检索</td>
-</tr>
-<tr>
-<td><strong>多轮对话 Agent</strong></td>
-<td>10%</td>
-<td>15%</td>
-<td>35%</td>
-<td>20%</td>
-<td>历史优先，保持对话连贯性</td>
-</tr>
-<tr>
-<td><strong>文档 QA</strong></td>
-<td>10%</td>
-<td>40%</td>
-<td>10%</td>
-<td>5%</td>
-<td>检索上下文占比最大</td>
-</tr>
-<tr>
-<td><strong>工具编排</strong></td>
-<td>10%</td>
-<td>10%</td>
-<td>20%</td>
-<td>35%</td>
-<td>工具定义和输出占主导</td>
-</tr>
-<tr>
-<td><strong>端到端自动 Agent</strong></td>
-<td>10%</td>
-<td>20%</td>
-<td>30%</td>
-<td>25%</td>
-<td>历史+工具均衡分配</td>
-</tr>
-</tbody>
-</table>
+<p><strong>按任务选择材料。</strong>
+修复单元测试时，首先读取失败断言、最小复现和相关实现。跨模块变更时，优先补齐接口契约、调用方和兼容性测试。长任务交接时，保留目标、已确认约束、当前提交、已执行验证及未解决问题。原始日志可按路径和版本回查，避免重复塞入每轮请求。</p>
+<p><strong>如何验证 30K 是否够用？</strong>
+固定模型版本、仓库快照、工具权限和验收脚本，分别测试 16K、30K、60K
+的动态材料预算及按需检索策略。各组重复运行同一批任务，记录遗漏关键证据的次数、独立验收通过率、P95
+延迟和总成本。总成本包含失败尝试，除以通过验收的任务数得到单位交付成本。零通过时单独报告。选择满足质量与延迟要求且成本最低的配置，模型或工具链变化后重新测量。</p>
 <h2 id="上下文压缩策略对比">18.2.2 上下文压缩策略对比</h2>
 <p>2024-2025
 年，上下文压缩从研究原型快速工业化，形成了多条技术路线。以下是系统对比：</p>
@@ -16405,8 +16293,9 @@ Transformer，微调版）</strong>：可解决 50M token 任务，保持纪录<
 </tr>
 </tbody>
 </table>
-<h3 id="模型长上下文健壮性排名-2024-年末">模型长上下文健壮性排名 (2024
-年末)</h3>
+<h3 id="历史对照2024-年末的长上下文表现">历史对照：2024
+年末的长上下文表现</h3>
+<p>以下数据仅描述当时的模型版本，不用于当前选型。</p>
 <table>
 <colgroup>
 <col style="width: 20%" />
@@ -17202,7 +17091,8 @@ Meta-Harness 自动化治理</a></li>
 <h3 id="swe-bench-verified-leaderboard-数据-2024-2025">SWE-bench
 Verified Leaderboard 数据 (2024-2025)</h3>
 <p>SWE-bench Verified 是将真实 GitHub Issue
-转化为自动化评测的基准。以下数据来自最新搜索结果：</p>
+转化为自动化评测的基准。以下为 2024–2025
+年的历史快照。关于样本缺陷与选型限制，见 §15.1。</p>
 <table>
 <colgroup>
 <col style="width: 23%" />
