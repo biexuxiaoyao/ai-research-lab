@@ -1,0 +1,18 @@
+G1 B vs A
+cache=0 output=1 delta=+3.60% wins=[3, 4, 7] leave-one-out=[-0.52%,+10.49%]
+cache=0 output=4 delta=-1.56% wins=[3, 4, 7] leave-one-out=[-5.84%,+5.22%]
+cache=0.1 output=1 delta=+65.47% wins=[] leave-one-out=[+59.45%,+75.13%]
+cache=0.1 output=4 delta=+42.11% wins=[4] leave-one-out=[+36.44%,+51.11%]
+cache=1 output=1 delta=+166.16% wins=[] leave-one-out=[+153.36%,+185.26%]
+G1 D vs C
+cache=0 output=1 delta=-13.91% wins=[3, 4, 5, 6, 7, 8] leave-one-out=[-18.39%,-9.41%]
+cache=0 output=4 delta=-8.44% wins=[3, 4, 5, 6, 7, 8] leave-one-out=[-13.73%,-4.91%]
+cache=0.1 output=1 delta=-8.78% wins=[3, 4, 6, 7, 8] leave-one-out=[-11.47%,-6.17%]
+cache=0.1 output=4 delta=-7.12% wins=[3, 4, 6, 7, 8] leave-one-out=[-10.73%,-3.79%]
+cache=1 output=1 delta=-5.91% wins=[3, 6, 7, 8] leave-one-out=[-7.81%,-2.20%]
+G2 D vs C
+cache=0 output=1 delta=-32.13% wins=[1, 2, 3, 4, 5, 6, 7, 8] leave-one-out=[-36.04%,-24.00%]
+cache=0 output=4 delta=-18.75% wins=[1, 4, 5, 6, 7, 8] leave-one-out=[-23.44%,-13.84%]
+cache=0.1 output=1 delta=-24.07% wins=[1, 2, 3, 4, 6, 7, 8] leave-one-out=[-28.37%,-17.89%]
+cache=0.1 output=4 delta=-15.85% wins=[1, 4, 5, 6, 7, 8] leave-one-out=[-20.13%,-9.22%]
+cache=1 output=1 delta=-7.69% wins=[6, 8] leave-one-out=[-12.60%,+7.50%]
